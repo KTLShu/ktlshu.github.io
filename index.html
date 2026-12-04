@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OneLeaf Studio · 一叶应用工坊 | 专注本地极致性能与隐私安全的工具软件</title>
-    <meta name="description" content="OneLeaf Studio (一叶应用工坊) 官方网站。代表作品：一叶文件秒搜、一叶批量重命名、一叶文档搜索。坚持 100% 本地运算、零隐私收集、极速纯净。">
-    <meta name="keywords" content="OneLeaf, 一叶应用工坊, 一叶文件秒搜, 一叶批量重命名, 一叶文档搜索, Android工具, 批量重命名, 文件秒搜, 文档全文搜索, app-ads.txt">
+    <meta name="description" content="OneLeaf Studio (一叶应用工坊) 官方网站。代表作品：黑盒闪搜、一叶批量重命名、一叶文档搜索。坚持 100% 本地运算、零隐私收集、极速纯净。">
+    <meta name="keywords" content="OneLeaf, 一叶应用工坊, 黑盒闪搜, BX File Search, 一叶批量重命名, 一叶文档搜索, Android工具, 批量重命名, 文件秒搜, 文档全文搜索, app-ads.txt">
     <meta name="author" content="OneLeaf Studio">
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="app_icon_fast_search.svg">
+    <link rel="icon" type="image/png" href="app_icon_search_512.png">
     <style>
         :root {
             --primary: #10B981;
@@ -442,6 +442,76 @@
             border-color: var(--primary);
         }
 
+        .apk-fold {
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .apk-fold > summary {
+            list-style: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .apk-fold > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .apk-fold[open] > summary {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .apk-fold-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background: var(--bg-page);
+            border: 1px dashed var(--border-color);
+        }
+
+        .play-channel .apk-fold {
+            display: none !important;
+        }
+
+        .btn-detail {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            padding: 10px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-detail:hover {
+            transform: translateY(-1px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        [data-theme="dark"] .btn-detail {
+            color: #6EE7B7;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            [data-theme="auto"] .btn-detail {
+                color: #6EE7B7;
+            }
+        }
+
         /* 未来扩展卡片插槽示例样式 */
         .app-card-placeholder {
             border: 2px dashed var(--border-color);
@@ -587,7 +657,7 @@
 <header>
     <div class="nav-container">
         <a href="index.html" class="brand-logo">
-            <img src="app_icon_fast_search.svg" alt="OneLeaf Logo" class="brand-icon">
+            <img src="app_icon_search_512.png" alt="OneLeaf Logo" class="brand-icon">
             <span>OneLeaf Studio</span>
         </a>
         <div class="nav-links">
@@ -615,12 +685,11 @@
 
         <!-- 应用 1：一叶批量重命名 -->
         <article class="app-card">
-            <img src="app_icon_batch_rename.svg" alt="一叶批量重命名图标" class="app-icon">
+            <img src="app_icon_batch_rename_512.png" alt="一叶批量重命名图标" class="app-icon">
             <div class="app-info">
                 <div class="app-header">
                     <h3 class="app-name" data-i18n="rename_name">一叶批量重命名</h3>
                     <span class="tag-pill featured" data-i18n="rename_tag">专业生产力</span>
-                    <span class="tag-pill">v1.0</span>
                 </div>
                 <p class="app-desc" data-i18n="rename_desc">
                     专为 Android 打造的专业文件与文件夹批量重命名利器。流水线多规则组合、正则表达式替换、递增补零编号、安全防重名诊断与一键撤销（Undo），文件整理轻而易举。
@@ -636,22 +705,27 @@
                         <span>Google Play</span>
                         <span data-i18n="btn_install">获取应用</span>
                     </a>
-                    <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_github">直链下载</a>
-                    <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror1">备用下载 1</a>
-                    <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror2">备用下载 2</a>
-                    <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror3">备用下载 3</a>
+                    <a href="./rename/" class="btn-detail" data-i18n="btn_details">查看详情与截图 ›</a>
                 </div>
+                <details class="apk-fold">
+                    <summary class="btn-secondary" data-i18n="btn_apk_fold">📦 直接下载 APK (GitHub / 镜像)</summary>
+                    <div class="apk-fold-list">
+                        <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_github">直链下载</a>
+                        <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror1">备用下载 1</a>
+                        <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror2">备用下载 2</a>
+                        <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror3">备用下载 3</a>
+                    </div>
+                </details>
             </div>
         </article>
 
-        <!-- 应用 2：一叶文件秒搜 -->
+        <!-- 应用 2：黑盒闪搜 -->
         <article class="app-card">
-            <img src="app_icon_fast_search.svg" alt="一叶文件秒搜图标" class="app-icon">
+            <img src="app_icon_search_512.png" alt="黑盒闪搜图标" class="app-icon">
             <div class="app-info">
                 <div class="app-header">
-                    <h3 class="app-name" data-i18n="search_name">一叶文件秒搜</h3>
+                    <h3 class="app-name" data-i18n="search_name">黑盒闪搜 (BX File Search)</h3>
                     <span class="tag-pill featured" data-i18n="search_tag">极速全盘索引</span>
-                    <span class="tag-pill">v1.0.8</span>
                 </div>
                 <p class="app-desc" data-i18n="search_desc">
                     全盘文件毫秒级瞬间秒搜工具。底层 C++ 原生遍历，突破 Android 11~17 隔离限制，支持免 Root 穿透 /Android/data 与 /Android/obb 目录，瞬间找出目标文件。
@@ -667,11 +741,17 @@
                         <span>Google Play</span>
                         <span data-i18n="btn_install">获取应用</span>
                     </a>
-                    <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_github">直链下载</a>
-                    <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror1">备用下载 1</a>
-                    <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror2">备用下载 2</a>
-                    <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror3">备用下载 3</a>
+                    <a href="./search/" class="btn-detail" data-i18n="btn_details">查看详情与截图 ›</a>
                 </div>
+                <details class="apk-fold">
+                    <summary class="btn-secondary" data-i18n="btn_apk_fold">📦 直接下载 APK (GitHub / 镜像)</summary>
+                    <div class="apk-fold-list">
+                        <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_github">直链下载</a>
+                        <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror1">备用下载 1</a>
+                        <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror2">备用下载 2</a>
+                        <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror3">备用下载 3</a>
+                    </div>
+                </details>
             </div>
         </article>
 
@@ -682,7 +762,6 @@
                 <div class="app-header">
                     <h3 class="app-name" data-i18n="docsearch_name">一叶文档搜索</h3>
                     <span class="tag-pill featured" data-i18n="docsearch_tag">全文正文检索</span>
-                    <span class="tag-pill">v1.1.4</span>
                 </div>
                 <p class="app-desc" data-i18n="docsearch_desc">
                     纯本地离线文档全文检索与工作台工具。无需联网上传云端，秒级穿透 PDF、Word、Excel、PPT 与多种编码纯文本内部正文，精准高亮定位所在页码、段落或表格单元格。
@@ -698,11 +777,17 @@
                         <span>Google Play</span>
                         <span data-i18n="btn_install">获取应用</span>
                     </a>
-                    <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_github">直链下载</a>
-                    <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror1">备用下载 1</a>
-                    <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror2">备用下载 2</a>
-                    <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror3">备用下载 3</a>
+                    <a href="./docsearch/" class="btn-detail" data-i18n="btn_details">查看详情与截图 ›</a>
                 </div>
+                <details class="apk-fold">
+                    <summary class="btn-secondary" data-i18n="btn_apk_fold">📦 直接下载 APK (GitHub / 镜像)</summary>
+                    <div class="apk-fold-list">
+                        <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_github">直链下载</a>
+                        <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror1">备用下载 1</a>
+                        <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror2">备用下载 2</a>
+                        <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-DocSearch-Play.apk" target="_blank" class="btn-secondary" data-i18n="btn_mirror3">备用下载 3</a>
+                    </div>
+                </details>
             </div>
         </article>
 
@@ -779,12 +864,12 @@
             rename_f2: "正则表达式与高级反向捕获",
             rename_f3: "毫秒级实时重名冲突诊断",
             rename_f4: "持久化历史快照与一键回滚撤销",
-            search_name: "一叶文件秒搜",
+            search_name: "黑盒闪搜 (BX File Search)",
             search_tag: "极速全盘索引",
-            search_desc: "全盘文件毫秒级瞬间秒搜工具。底层 C++ 原生遍历，突破 Android 11~15 隔离限制，支持免 Root 穿透 /Android/data 与 /Android/obb 目录，瞬间找出目标文件。",
+            search_desc: "全盘文件毫秒级瞬间秒搜工具。底层 C++ 原生遍历，突破 Android 11~17 隔离限制，支持免 Root 穿透 /Android/data 与 /Android/obb 目录，支持本机应用搜索与文本内容查找。",
             search_f1: "全盘百万文件瞬时毫秒级定位",
             search_f2: "免 Root 穿透 Android/data 目录",
-            search_f3: "多维度智能分类（图片/文档/音视频/APK）",
+            search_f3: "多维度智能分类（图片/文档/音视频/APK/应用）",
             search_f4: "内存常驻智能增量索引感知",
             docsearch_name: "一叶文档搜索",
             docsearch_tag: "全文正文检索",
@@ -794,6 +879,8 @@
             docsearch_f3: "微信 / QQ / 钉钉等常用目录一键直达",
             docsearch_f4: "100% 本地离线解析与增量索引缓存",
             btn_install: "获取应用",
+            btn_details: "查看详情与截图 ›",
+            btn_apk_fold: "📦 直接下载 APK (GitHub / 镜像)",
             btn_github: "直链下载",
             btn_mirror1: "备用下载 1",
             btn_mirror2: "备用下载 2",
@@ -831,12 +918,12 @@
             rename_f2: "Regular Expressions with Group Back-references",
             rename_f3: "Sub-millisecond Name Collision Diagnosis",
             rename_f4: "Persistent Transaction Snapshots & 1-Tap Undo",
-            search_name: "Leaf Fast Search",
+            search_name: "BX File Search",
             search_tag: "Instant Indexing",
-            search_desc: "Blazing fast on-device file search utility. Native C++ traversal penetrating Android 11~15 storage restrictions, offering Root-free access to /Android/data and instant lookup.",
+            search_desc: "Blazing fast on-device file & installed app search utility. Native C++ traversal penetrating Android 11+ storage restrictions, offering Root-free access to /Android/data and instant lookup.",
             search_f1: "Instant Millisecond Search across Millions of Files",
             search_f2: "Root-Free Penetration for Android/data & obb",
-            search_f3: "Smart Categories (Photos, Videos, Audio, Docs, APKs)",
+            search_f3: "Smart Categories (Photos, Videos, Audio, Docs, APKs, Apps)",
             search_f4: "In-Memory Incremental Indexing Engine",
             docsearch_name: "Leaf Doc Search",
             docsearch_tag: "Full-Text Search",
@@ -846,6 +933,8 @@
             docsearch_f3: "Quick Access to Download, Docs & Messaging Folders",
             docsearch_f4: "100% Local Offline Parsing & Incremental Index",
             btn_install: "Get on Play",
+            btn_details: "Details & Screenshots ›",
+            btn_apk_fold: "📦 Direct APK Download (GitHub / Mirrors)",
             btn_github: "Download APK",
             btn_mirror1: "Mirror 1",
             btn_mirror2: "Mirror 2 ",
@@ -863,7 +952,21 @@
         }
     };
 
+    // 识别 ?channel=play（Play 渠道隐藏主页 APK 折叠下载区，保留 Play 商店与软件详情页入口）
+    const urlParams = new URLSearchParams(window.location.search);
+    if ((urlParams.get("channel") || "").toLowerCase() === "play") {
+        document.documentElement.classList.add("play-channel");
+    }
+
     let currentLang = "zh";
+
+    function detectInitialLang() {
+        const paramLang = (urlParams.get("lang") || "").toLowerCase();
+        if (paramLang.startsWith("zh")) return "zh";
+        if (paramLang.startsWith("en")) return "en";
+        const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "zh").toLowerCase();
+        return navLang.startsWith("zh") ? "zh" : "en";
+    }
 
     function updateLanguage(lang) {
         currentLang = lang;
@@ -876,6 +979,8 @@
         document.getElementById("langText").textContent = (lang === "zh") ? "EN" : "中";
         document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
     }
+
+    updateLanguage(detectInitialLang());
 
     document.getElementById("langBtn").addEventListener("click", () => {
         updateLanguage(currentLang === "zh" ? "en" : "zh");
