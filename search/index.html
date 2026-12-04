@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BX File Search · OneLeaf Studio</title>
+  <link rel="icon" type="image/png" href="../app_icon_search_512.png" />
+  <style>
+    :root {
+      --primary: #10B981;
+      --primary-dark: #047857;
+      --primary-light: rgba(16, 185, 129, 0.12);
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0B1120;
+      --bg-card: #111827;
+      --bg-elevated: #1E293B;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border: #1F2937;
+      --primary-light: rgba(16, 185, 129, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      [data-theme="auto"] {
+        --bg-page: #0B1120;
+        --bg-card: #111827;
+        --bg-elevated: #1E293B;
+        --text-primary: #F8FAFC;
+        --text-secondary: #CBD5E1;
+        --text-muted: #94A3B8;
+        --border: #1F2937;
+        --primary-light: rgba(16, 185, 129, 0.16);
+        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] header { background: rgba(11, 17, 32, 0.88); }
+    @media (prefers-color-scheme: dark) {
+      [data-theme="auto"] header { background: rgba(11, 17, 32, 0.88); }
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .back-link img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-select, .ctrl-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      object-fit: cover;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .hero-short {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .apk-fold {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .apk-fold > summary {
+      list-style: none;
+      display: inline-flex;
+      user-select: none;
+    }
+
+    .apk-fold > summary::-webkit-details-marker { display: none; }
+
+    .apk-fold[open] > summary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .apk-links {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .section-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .fg-frame {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .shots-rail {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .shot-item {
+      flex: 0 0 220px;
+      scroll-snap-align: start;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: zoom-in;
+      background: #0B1120;
+      transition: transform 0.2s ease;
+    }
+
+    .shot-item:hover { transform: translateY(-2px); }
+
+    .shot-item svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .desc-body {
+      white-space: pre-wrap;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      line-height: 1.72;
+      word-break: break-word;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover { color: var(--primary); }
+
+    /* Lightbox modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-inner {
+      width: min(420px, 92vw);
+      max-height: 90vh;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-inner svg {
+      width: 100%;
+      height: auto;
+      max-height: 88vh;
+      display: block;
+    }
+
+    @media (max-width: 680px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+        padding: 22px 18px;
+      }
+      .offline-pill { align-self: center; }
+      .actions-row { justify-content: center; }
+      .apk-links { justify-content: center; }
+      .shot-item { flex: 0 0 185px; }
+      .hero-title { font-size: 1.42rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="../index.html" class="back-link" id="backHomeLink">
+        <img src="../app_icon_search_512.png" alt="icon" />
+        <span id="uiBackHome">All OneLeaf Apps</span>
+      </a>
+      <div class="nav-controls">
+        <select class="ctrl-select" id="langSelect" aria-label="Language"></select>
+        <button class="ctrl-btn" id="themeBtn" type="button">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-card">
+      <img src="../app_icon_search_512.png" alt="BX File Search" class="hero-icon" />
+      <div class="hero-meta">
+        <span class="offline-pill" id="uiOfflineBadge"></span>
+        <h1 class="hero-title" id="appTitle"></h1>
+        <p class="hero-short" id="appShort"></p>
+        <div class="actions-row">
+          <a href="https://play.google.com/store/apps/details?id=com.oneleaf.filesearch.play" target="_blank" class="btn-primary" id="uiPlayBtn"></a>
+        </div>
+        <!-- 国内版后续正式发布后，可将下方链接替换为国内版独立 APK 下载地址 -->
+        <details class="apk-fold">
+          <summary class="btn-secondary" id="uiApkFold"></summary>
+          <div class="apk-links">
+            <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiDirectDl"></a>
+            <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror1"></a>
+            <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror2"></a>
+            <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror3"></a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card-section">
+      <div class="section-head">
+        <h2 class="section-title" id="uiScreenshotsTitle"></h2>
+        <span class="section-hint" id="uiTapToZoom"></span>
+      </div>
+      <div class="shots-rail" id="shotsRail"></div>
+    </section>
+
+    <section class="card-section">
+      <div class="section-head">
+        <h2 class="section-title" id="uiBannerTitle"></h2>
+      </div>
+      <div class="fg-frame" id="fgFrame"></div>
+    </section>
+
+    <section class="card-section">
+      <div class="section-head">
+        <h2 class="section-title" id="uiAboutTitle"></h2>
+      </div>
+      <div class="desc-body" id="appFullDesc"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="https://ktlshu.github.io/privacy-policy/search/" target="_blank" id="uiPrivacy"></a>
+      <a href="../terms_of_service.html" target="_blank" id="uiTerms"></a>
+      <a href="../index.html" id="uiFooterHome">OneLeaf Studio</a>
+      <a href="mailto:KTLShu@163.com">KTLShu@163.com</a>
+    </div>
+    <div>© 2026 OneLeaf Studio. All rights reserved.</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner" id="lightboxInner"></div>
+  </div>
+
+  <script>
+    const STORE_LISTINGS = {"en-US": {"title": "File Search: BX Fast Finder", "short": "Instant offline file search & manager. Find docs, videos, APKs & hidden folders.", "full": "Find any file on your Android phone in milliseconds—no waiting, no endless loading spinners.\n\nBX File Search is a lightweight, 100% offline local file search engine and file manager built for speed. Whether you need a downloaded PDF, a video saved from messaging apps, a buried ZIP archive, or a hidden folder, BX indexes your internal storage locally so results appear instantly as you type.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nKEY FEATURES\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Instant Search as You Type\n• Search across tens of thousands of local files and folders in milliseconds\n• Match by filename, extension (.pdf, .mp4, .apk, .zip), partial keywords, or smart relevance\n• Persistent local index with automatic incremental updates—stays fast without draining battery\n\n📂 Recent Files & Smart Category Filters\n• One-tap category chips: Recent, Documents, Images, Videos, Audio, Archives, and APKs\n• Quickly locate newly downloaded, saved, or received files without digging through nested folders\n• Flexible sorting by relevance, modified date, file size, or filename\n\n📁 Deep Storage & /Android/data Access\n• Full-featured local file explorer with multi-view modes (list, detailed list, and grid)\n• Browse deep system and app folders, including /Android/data via standard Android SAF authorization or optional Shizuku / Root support\n• Custom excluded folders and smart hidden-folder filters keep your results clean\n\n🎬 Built-in Viewers & Full File Management\n• Preview images with smooth double-tap zoom, watch videos with gesture speed controls, read PDF / Word / Excel / PPT files, and view or edit plain text files—all inside the app\n• Complete file actions: multi-select, copy, move, rename, delete, share, pin favorites, locate parent folder, and compress or extract ZIP, RAR, and 7Z archives\n\n🌓 Clean Design & Dark Mode\n• Modern Material interface with high-speed fast scroller and smooth animations\n• Adaptive Light and Dark themes designed for everyday comfort\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% OFFLINE & PRIVACY-FIRST\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• All file indexing and searching happen strictly on your device\n• Zero cloud uploads and no account required\n• Permission transparency: BX File Search requests \"All Files Access\" (MANAGE_EXTERNAL_STORAGE) solely to build the local file index and enable instant search and file management across your storage.\n\nStop scrolling through endless folders. Download BX File Search and find every file on your phone in an instant."}, "zh-CN": {"title": "黑盒闪搜：极速全盘文件搜索与管理", "short": "毫秒级本地文件搜索与管理工具！边输入边出结果，支持最近文件、深层目录浏览与内置多格式预览，纯离线零上传。", "full": "手机里存了成千上万个文件，想找一份文档、一段刚保存的视频或一个压缩包，却要在层层目录里翻半天？\n\n「黑盒闪搜（BX File Search）」是一款专为 Android 打造的极速纯本地文件搜索引擎与轻量文件管理器。通过高效本地索引引擎，输入关键词瞬间即可呈现全盘匹配结果，告别系统自带文件管理器的漫长转圈等待。\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n核心功能亮点\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ 毫秒级全盘秒搜，边输边出\n• 支持中英文关键词、文件扩展名（如 .pdf、.mp4、.apk、.zip）与模糊匹配\n• 输入即实时出结果，支持按匹配度、修改时间、文件大小或名称自由排序\n• 持久化本地索引 + 智能增量扫描，兼顾极速响应与低电耗\n\n📂 最近文件与智能分类筛选\n• 顶部一键切换：最近、文档、图片、视频、音频、压缩包、APK 安装包\n• 实时聚合近期下载、保存或由第三方应用生成的新文件，再也不怕刚存完就找不到\n• 支持自定义屏蔽目录与隐藏目录过滤，搜索结果清爽精准\n\n📁 深层目录浏览与完整文件管理\n• 内置完整文件管理器，支持标准列表、详细列表与网格视图切换及快速滚动条\n• 支持高版本 Android 浏览 /Android/data 等深层应用目录（兼容系统 SAF 授权及可选 Shizuku / Root 增强访问）\n• 支持滑动多选、全选/区间/反选、复制、移动、重命名、删除、分享、定位父目录及 ZIP / RAR / 7Z 压缩解压\n\n🎬 内置多格式预览，搜到即看\n• 内置图片缩放浏览、视频倍速手势播放、音频播放与 PDF / Word / Excel / PPT 查看能力\n• 内置轻量文本阅读与编辑器，自动识别多种编码，无需频繁跳转第三方应用\n\n🌓 现代纯净体验\n• 简洁流畅的 Material 设计语言，完美适配浅色与深色模式\n• 启动迅速、交互跟手，支持大字号无障碍适配\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% 本地离线，隐私透明\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• 所有文件索引、检索与浏览均在您的设备本地完成，不上传任何个人文件，无需注册账号\n• 权限说明：本应用申请“所有文件访问权限”（MANAGE_EXTERNAL_STORAGE），仅用于构建本地文件名与路径索引，以实现全盘极速搜索与文件管理操作。\n\n立即体验「黑盒闪搜」，让手机里的每一个文件都触手可及。"}, "zh-TW": {"title": "黑盒閃搜：極速全盤檔案搜尋與管理", "short": "毫秒級本地檔案搜尋與管理工具！邊輸入邊出結果，支援最近檔案、深層目錄瀏覽與內建多格式預覽，純離線零上傳。", "full": "手機裡存了成千上萬個檔案，想找一份文件、剛下載的影片或壓縮檔，卻要在層層資料夾裡翻半天？\n\n「黑盒閃搜（BX File Search）」是一款專為 Android 打造的極速純本地檔案搜尋引擎與輕量檔案管理器。透過高效本地索引技術，輸入關鍵字瞬間即可呈現全盤結果，告別內建檔案總管的漫長轉圈等待。\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n核心功能亮點\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ 毫秒級全盤秒搜，邊輸邊出\n• 支援中英文關鍵字、副檔名（如 .pdf、.mp4、.apk、.zip）與模糊比對\n• 輸入即時顯示結果，支援依相關度、修改時間、檔案大小或名稱排序\n• 持久化本地索引搭配智慧增量掃描，兼顧極速反應與低耗電\n\n📂 最近檔案與智慧分類篩選\n• 一鍵切換分類：最近、文件、圖片、影片、音訊、壓縮檔、APK 安裝檔\n• 即時彙整近期下載、儲存或由第三方應用程式產生的新檔案，輕鬆找回剛存好的內容\n• 支援自訂排除資料夾與隱藏目錄過濾，搜尋結果乾淨俐落\n\n📁 深層目錄瀏覽與完整檔案管理\n• 內建完整檔案管理器，支援標準清單、詳細清單、網格檢視與高速捲動條\n• 支援高版本 Android 存取 /Android/data 等深層資料夾（相容系統 SAF 授權及選用 Shizuku / Root 增強存取）\n• 支援滑動多選、複製、移動、重新命名、刪除、分享、定位來源資料夾及 ZIP / RAR / 7Z 解壓縮\n\n🎬 內建多格式預覽，搜到即看\n• 內建圖片縮放檢視、影片倍速手勢播放、音訊播放及 PDF / Word / Excel / PPT 預覽\n• 內建輕量純文字閱讀與編輯器，自動偵測多國編碼，免去頻繁切換第三方 App\n\n🌓 現代簡約設計與深色模式\n• 清爽流暢的 Material 介面，完整支援淺色與深色模式，護眼又省電\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% 本地離線，隱私透明\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• 所有索引與搜尋皆在您的裝置本地執行，絕不上傳任何檔案，無須登入帳號\n• 權限說明：本應用申請「所有檔案存取權限」（MANAGE_EXTERNAL_STORAGE），僅用於建立本地檔名與路徑索引，提供全盤極速搜尋與檔案管理功能。\n\n立即下載「黑盒閃搜」，讓手機裡的每個檔案都能一秒找到。"}, "ja-JP": {"title": "BX ファイル検索 - 高速ファイル管理", "short": "入力と同時にミリ秒でヒット！完全オフラインの超高速ローカルファイル検索＆管理アプリ。PDF・動画・APK・圧縮ファイルもすぐ見つかる。", "full": "スマホの中に増えすぎたファイルから、目的のPDFやダウンロードした動画、圧縮ファイルを瞬時に見つけ出しませんか？\n\n「BX ファイル検索（BX File Search）」は、Android向けに開発された軽量・超高速のローカルファイル検索エンジン＆ファイルマネージャーです。独自のローカルインデックスにより、キーワードを入力した瞬間に端末全体から目的のファイルをリアルタイム表示します。\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n主な機能\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ 入力と同時に結果が出る超高速検索\n• 数万件のファイルやフォルダからミリ秒単位で検索\n• ファイル名・拡張子（.pdf / .mp4 / .apk / .zip）・部分一致に対応\n• ローカルインデックスの自動差分更新で、バッテリー消費を抑えながら常に高速動作\n\n📂 最近のファイル＆カテゴリ別ワンタップ絞り込み\n• 最近・ドキュメント・画像・動画・音声・アーカイブ・APKをワンタップで分類表示\n• ダウンロード直後や他アプリから保存したファイルも「最近のファイル」から即座に発見\n• 関連度・更新日時・ファイルサイズ・名前順の並び替えに対応\n\n📁 深い階層・/Android/data へのアクセス＆ファイル管理\n• リスト表示・詳細表示・グリッド表示を切り替えられる本格的なファイルマネージャーを搭載\n• 標準のSAF認証およびオプションのShizuku / Root連携により、/Android/data などの深い階層も閲覧可能\n• 除外フォルダ設定や隠しフォルダフィルタで、検索結果をすっきり整理\n\n🎬 内蔵ビューア＆充実のファイル操作\n• 画像の拡大表示、動画の倍速ジェスチャー再生、PDF / Word / Excel / PPT 閲覧、テキスト編集をアプリ内で完結\n• 複数選択、コピー、移動、名前変更、削除、共有、親フォルダを開く、ZIP / RAR / 7Z の圧縮・解凍に対応\n\n🌓 モダンなUIとダークモード対応\n• スムーズな高速スクロールバーを備えた洗練されたMaterialデザイン\n• システム連動のライト／ダークモードに対応\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% オフライン＆プライバシー重視\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• インデックス作成と検索はすべて端末内で完結。クラウドへのアップロードやアカウント登録は一切不要です\n• 権限について：端末全体の高速インデックス作成およびファイル管理機能を提供するために「全ファイルへのアクセス権限（MANAGE_EXTERNAL_STORAGE）」を使用します。\n\nもうフォルダを延々と探す必要はありません。BX ファイル検索で、欲しいファイルを一瞬で見つけましょう。"}, "ko-KR": {"title": "BX 파일 검색 - 초고속 파일 관리자", "short": "입력하자마자 바로 찾는 초고속 오프라인 파일 검색 & 탐색기! 문서, 동영상, APK, 숨김 폴더까지 한 번에 찾고 관리하세요.", "full": "스마트폰에 쌓인 수만 개의 파일 속에서 필요한 PDF, 방금 다운로드한 영상, 압축 파일을 찾느라 폴더를 헤매고 계신가요?\n\n「BX 파일 검색 (BX File Search)」은 Android를 위해 설계된 가볍고 빠른 100% 오프라인 로컬 파일 검색 엔진이자 파일 관리자입니다. 고성능 로컬 인덱싱을 통해 검색어를 입력하는 즉시 전체 저장소에서 원하는 파일을 실시간으로 찾아줍니다.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n핵심 기능\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ 입력과 동시에 결과가 나오는 초고속 검색\n• 수만 개의 로컬 파일 및 폴더를 밀리초 단위로 즉시 검색\n• 파일명, 확장자(.pdf, .mp4, .apk, .zip), 부분 키워드 및 정확도 기반 매칭 지원\n• 로컬 인덱스 유지 및 스마트 증분 업데이트로 배터리 부담 없이 빠른 속도 유지\n\n📂 최근 파일 및 스마트 카테고리 필터\n• 최근 파일, 문서, 이미지, 동영상, 오디오, 압축 파일, APK를 탭 한 번으로 빠르게 필터링\n• 방금 다운로드하거나 메신저·브라우저에서 저장한 파일도 최근 목록에서 바로 확인\n• 관련도, 수정 날짜, 파일 크기, 이름순 정렬 및 제외 폴더 설정 지원\n\n📁 깊은 폴더·/Android/data 탐색 및 파일 관리\n• 일반 목록, 상세 목록, 그리드 보기와 고속 스크롤바를 지원하는 완성형 파일 탐색기\n• 표준 SAF 권한 및 선택적 Shizuku / Root 지원을 통해 /Android/data 등 깊은 앱 폴더 탐색 가능\n• 다중 선택, 복사, 이동, 이름 변경, 삭제, 공유, 상위 폴더 열기, ZIP / RAR / 7Z 압축 및 해제 지원\n\n🎬 내장 뷰어 및 원스톱 파일 미리보기\n• 이미지 확대/축소, 동영상 배속 제스처 재생, PDF / Word / Excel / PPT 열람 및 텍스트 편집까지 앱 내에서 바로 처리\n• 별도 뷰어 앱을 번갈아 열 필요 없이 검색부터 확인까지 한 번에 완료\n\n🌓 깔끔한 Material 디자인 & 다크 모드\n• 군더더기 없는 모던 인터페이스와 시스템 연동 라이트/다크 모드 지원\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% 오프라인 및 개인정보 보호\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• 모든 인덱싱과 검색은 기기 내부에서만 처리되며, 클라우드 업로드나 회원가입이 전혀 필요 없습니다\n• 권한 안내: 전체 저장소의 로컬 인덱스 구축과 파일 관리 기능을 제공하기 위해 '모든 파일 접근 권한(MANAGE_EXTERNAL_STORAGE)'을 요청합니다.\n\n지금 BX 파일 검색을 설치하고 휴대폰 속 모든 파일을 1초 만에 찾아보세요."}, "de-DE": {"title": "Dateisuche: BX Dateimanager", "short": "Sofortige Offline-Dateisuche & Explorer. Dokumente, Videos, APKs blitzschnell.", "full": "Finden Sie jede Datei auf Ihrem Android-Smartphone in Millisekunden – ganz ohne langes Warten oder endlose Ladekreise.\n\nBX Dateisuche (BX File Search) ist eine leichte, 100 % offline arbeitende lokale Dateisuchmaschine und ein moderner Dateimanager für Android. Dank lokalem Hochleistungs-Index erscheinen passende Ergebnisse sofort beim Tippen – egal ob PDF, heruntergeladenes Video, ZIP-Archiv oder versteckter Ordner.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nHAUPTFUNKTIONEN\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Sofortsuche während der Eingabe\n• Durchsucht Zehntausende lokale Dateien und Ordner in Millisekunden\n• Suche nach Dateiname, Dateiendung (.pdf, .mp4, .apk, .zip) oder Teilbegriffen\n• Dauerhafter lokaler Index mit intelligenter inkrementeller Aktualisierung – schnell und akkuschonend\n\n📂 Zuletzt verwendet & intelligente Kategorien\n• Ein-Tipp-Filter für: Zuletzt, Dokumente, Bilder, Videos, Audio, Archive und APKs\n• Finden Sie neu heruntergeladene oder aus Messenger-Apps gespeicherte Dateien sofort wieder\n• Sortierung nach Relevanz, Änderungsdatum, Dateigröße oder Name sowie Ausschluss-Ordner\n\n📁 Tiefenspeicher, /Android/data & Dateimanager\n• Vollständiger Dateimanager mit Listen-, Detail- und Rasteransicht sowie Schnell-Scrollbar\n• Zugriff auf tiefe Verzeichnisse inklusive /Android/data über Standard-SAF-Freigabe sowie optional Shizuku / Root\n• Mehrfachauswahl, Kopieren, Verschieben, Umbenennen, Löschen, Teilen, Zielordner öffnen sowie ZIP / RAR / 7Z packen & entpacken\n\n🎬 Integrierte Vorschau & Viewer\n• Bilder mit Doppeltipp-Zoom ansehen, Videos mit Geschwindigkeitsgesten abspielen, PDF / Word / Excel / PPT öffnen und Textdateien direkt anzeigen oder bearbeiten\n\n🌓 Modernes Design & Dunkelmodus\n• Aufgeräumte Material-Oberfläche mit flüssigen Animationen und automatischem Hell-/Dunkelmodus\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100 % OFFLINE & DATENSCHUTZ\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Die gesamte Indexierung und Suche erfolgt ausschließlich lokal auf Ihrem Gerät\n• Kein Cloud-Upload, kein Benutzerkonto erforderlich\n• Berechtigungshinweis: „Zugriff auf alle Dateien“ (MANAGE_EXTERNAL_STORAGE) wird ausschließlich für den lokalen Dateiindex sowie Such- und Verwaltungsfunktionen auf Ihrem Gerät benötigt.\n\nLaden Sie BX Dateisuche jetzt herunter und finden Sie jede Datei im Handumdrehen."}, "fr-FR": {"title": "Recherche Fichiers: BX Rapide", "short": "Recherche de fichiers hors ligne ultra-rapide et gestionnaire Android complet.", "full": "Retrouvez n'importe quel fichier sur votre téléphone Android en quelques millisecondes, sans attente ni chargement interminable.\n\nBX Recherche Fichiers (BX File Search) est un moteur de recherche local 100 % hors ligne doublé d'un gestionnaire de fichiers léger et rapide. Grâce à son indexation locale haute performance, vos documents PDF, vidéos, archives ZIP, APK et dossiers cachés s'affichent instantanément au fil de votre saisie.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nFONCTIONNALITÉS CLÉS\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Recherche instantanée à la frappe\n• Parcourez des dizaines de milliers de fichiers et dossiers locaux en un éclair\n• Recherchez par nom, extension (.pdf, .mp4, .apk, .zip) ou mot-clé partiel\n• Index local persistant avec mise à jour incrémentielle rapide et économe en batterie\n\n📂 Fichiers récents & filtres intelligents\n• Filtres en un geste : Récents, Documents, Images, Vidéos, Audio, Archives et APK\n• Retrouvez immédiatement vos fichiers fraîchement téléchargés ou reçus par messagerie\n• Tri par pertinence, date de modification, taille ou nom, avec exclusion de dossiers personnalisée\n\n📁 Explorateur complet & accès /Android/data\n• Gestionnaire de fichiers complet avec vues liste, détaillée et grille, plus barre de défilement rapide\n• Accès aux dossiers profonds dont /Android/data via l'autorisation système SAF et support optionnel Shizuku / Root\n• Sélection multiple, copier, déplacer, renommer, supprimer, partager, ouvrir le dossier parent et compresser/extraire ZIP, RAR et 7Z\n\n🎬 Visionneuse intégrée multi-formats\n• Affichez vos images avec zoom fluide, lisez vos vidéos avec contrôle gestuel de vitesse, consultez vos PDF / Word / Excel / PPT et éditez vos fichiers texte directement dans l'application\n\n🌓 Interface épurée & Mode Sombre\n• Design Material moderne, fluide et compatible avec le mode sombre système\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100 % HORS LIGNE & CONFIDENTIALITÉ\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Toute l'indexation et la recherche s'effectuent strictement sur votre appareil\n• Aucun envoi dans le cloud, aucun compte requis\n• Transparence des autorisations : l'accès à tous les fichiers (MANAGE_EXTERNAL_STORAGE) est demandé uniquement pour indexer localement votre stockage et permettre la recherche et la gestion de vos fichiers.\n\nTéléchargez BX Recherche Fichiers et retrouvez chaque fichier sur votre Android en un instant."}, "es-419": {"title": "Buscar Archivos: Gestor BX", "short": "Buscador de archivos offline instantáneo y explorador. Encuentra todo al vuelo.", "full": "Encuentra cualquier archivo en tu teléfono Android en milisegundos, sin esperas ni pantallas cargando sin fin.\n\nBX Buscar Archivos (BX File Search) es un buscador local 100 % sin conexión y un gestor de archivos ligero diseñado para ofrecer máxima velocidad. Gracias a su indexación local de alto rendimiento, los resultados aparecen al instante mientras escribes: documentos PDF, videos descargados, archivos ZIP, APK o carpetas ocultas.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nFUNCIONES PRINCIPALES\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Búsqueda instantánea mientras escribes\n• Busca entre decenas de miles de archivos y carpetas locales en milisegundos\n• Filtra por nombre, extensión (.pdf, .mp4, .apk, .zip) o palabras parciales\n• Índice local persistente con actualización incremental automática y bajo consumo de batería\n\n📂 Archivos recientes y filtros inteligentes\n• Acceso en un toque a: Recientes, Documentos, Imágenes, Videos, Audio, Comprimidos y APK\n• Localiza al momento archivos recién descargados o guardados desde apps de mensajería\n• Ordena por relevancia, fecha de modificación, tamaño o nombre, y excluye las carpetas que desees\n\n📁 Explorador completo y acceso a /Android/data\n• Explorador de archivos con vista de lista, lista detallada, cuadrícula y barra de desplazamiento rápido\n• Explora carpetas profundas del sistema y /Android/data mediante autorización SAF estándar o soporte opcional de Shizuku / Root\n• Selección múltiple, copiar, mover, renombrar, eliminar, compartir, abrir carpeta contenedora y comprimir o extraer ZIP, RAR y 7Z\n\n🎬 Visor integrado todo en uno\n• Previsualiza imágenes con zoom suave, reproduce videos con gestos de velocidad, consulta archivos PDF / Word / Excel / PPT y edita texto plano sin salir de la app\n\n🌓 Diseño moderno y Modo Oscuro\n• Interfaz Material limpia y fluida con soporte completo para modo claro y oscuro\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100 % SIN CONEXIÓN Y PRIVACIDAD\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Toda la indexación y búsqueda ocurre únicamente en tu dispositivo\n• Sin subidas a la nube ni registro de cuenta\n• Transparencia de permisos: se solicita \"Acceso a todos los archivos\" (MANAGE_EXTERNAL_STORAGE) exclusivamente para crear el índice local y permitir la búsqueda y gestión instantánea en tu almacenamiento.\n\nDescarga BX Buscar Archivos ahora y encuentra cualquier archivo en segundos."}, "pt-BR": {"title": "Buscar Arquivos: Gestor BX", "short": "Busca de arquivos offline em milissegundos e gerenciador completo para Android.", "full": "Encontre qualquer arquivo no seu celular Android em milissegundos — sem espera e sem travamentos.\n\nO BX Buscar Arquivos (BX File Search) é um buscador local 100% offline e gerenciador de arquivos leve feito para máxima velocidade. Com indexação local de alto desempenho, você digita e os resultados aparecem na hora: PDFs, vídeos salvos de mensageiros, arquivos ZIP, APKs ou pastas ocultas.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nPRINCIPAIS RECURSOS\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Busca instantânea enquanto você digita\n• Pesquise dezenas de milhares de arquivos e pastas locais em milissegundos\n• Encontre por nome, extensão (.pdf, .mp4, .apk, .zip) ou trecho do nome\n• Índice local persistente com atualização incremental inteligente e baixo consumo de bateria\n\n📂 Arquivos recentes e filtros por categoria\n• Filtros em um toque: Recentes, Documentos, Imagens, Vídeos, Áudio, Compactados e APKs\n• Ache rapidamente arquivos recém-baixados ou recebidos sem abrir dezenas de pastas\n• Ordenação por relevância, data, tamanho ou nome, além de pastas excluídas personalizadas\n\n📁 Explorador completo e acesso a /Android/data\n• Gerenciador de arquivos com visualização em lista, detalhada e grade, com barra de rolagem rápida\n• Navegue por pastas profundas do sistema e /Android/data via permissão SAF padrão ou suporte opcional a Shizuku / Root\n• Seleção múltipla, copiar, mover, renomear, excluir, compartilhar, abrir pasta original e compactar ou extrair ZIP, RAR e 7Z\n\n🎬 Visualizador integrado de vários formatos\n• Veja imagens com zoom fluido, assista a vídeos com gestos de velocidade, abra PDF / Word / Excel / PPT e visualize ou edite arquivos de texto direto no app\n\n🌓 Visual limpo e Modo Escuro\n• Interface Material moderna, leve e compatível com o Modo Escuro do sistema\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% OFFLINE E PRIVACIDADE TOTAL\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Toda a indexação e pesquisa acontecem exclusivamente no seu aparelho\n• Sem envio para a nuvem e sem necessidade de login\n• Transparência de permissão: o acesso a todos os arquivos (MANAGE_EXTERNAL_STORAGE) é usado somente para criar o índice local e permitir busca e gerenciamento no armazenamento do dispositivo.\n\nBaixe o BX Buscar Arquivos agora e encontre qualquer arquivo no seu Android em segundos."}, "ru-RU": {"title": "Поиск файлов и проводник BX", "short": "Мгновенный офлайн поиск файлов и файловый менеджер: документы, видео, APK, ZIP.", "full": "Находите любой файл на Android за миллисекунды — без долгого ожидания и зависаний.\n\nBX Поиск файлов (BX File Search) — это лёгкая, полностью автономная система локального поиска и удобный файловый менеджер. Благодаря быстрому локальному индексу результаты появляются мгновенно по мере ввода: документы PDF, скачанные видео, архивы ZIP, APK или скрытые системные папки.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nОСНОВНЫЕ ВОЗМОЖНОСТИ\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Мгновенный поиск при вводе\n• Поиск среди десятков тысяч файлов и папок за доли секунды\n• Поддержка поиска по имени, расширению (.pdf, .mp4, .apk, .zip) и частичному совпадению\n• Локальный индекс с умным инкрементальным обновлением — быстро и без расхода батареи\n\n📂 Недавние файлы и фильтры по категориям\n• Быстрые фильтры в одно нажатие: Недавние, Документы, Фото, Видео, Аудио, Архивы и APK\n• Мгновенный доступ к только что скачанным или сохранённым из мессенджеров файлам\n• Сортировка по релевантности, дате изменения, размеру или имени и гибкий список исключений\n\n📁 Проводник и доступ к /Android/data\n• Полноценный файловый менеджер с режимами списка, подробного списка и сетки, а также быстрой прокруткой\n• Просмотр глубоких папок и /Android/data через стандартное разрешение SAF, а также опциональную поддержку Shizuku / Root\n• Массовый выбор, копирование, перемещение, переименование, удаление, отправка, переход к папке и работа с архивами ZIP, RAR и 7Z\n\n🎬 Встроенный просмотрщик файлов\n• Просмотр фото с плавным зумом, видеоплеер с жестами скорости, просмотр PDF / Word / Excel / PPT и редактор текстовых файлов прямо внутри приложения\n\n🌓 Современный дизайн и тёмная тема\n• Лаконичный интерфейс Material с поддержкой светлой и тёмной темы\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% ОФЛАЙН И ПРИВАТНОСТЬ\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Индексация и поиск выполняются строго на вашем устройстве\n• Без облачной загрузки и регистрации аккаунта\n• Прозрачность разрешений: доступ ко всем файлам (MANAGE_EXTERNAL_STORAGE) требуется исключительно для локального индексирования и управления файлами в памяти устройства.\n\nУстановите BX Поиск файлов и находите нужные файлы на Android за секунду."}, "ar": {"title": "بحث الملفات: مدير ملفات BX", "short": "بحث فوري عن الملفات بدون إنترنت ومدير ملفات سريع للمستندات والفيديو وAPK وZIP.", "full": "اعثر على أي ملف في هاتفك الأندرويد خلال أجزاء من الثانية — بدون انتظار وبدون بطء.\n\nتطبيق «BX بحث الملفات» (BX File Search) هو محرك بحث محلي فائق السرعة ومدير ملفات خفيف يعمل 100% بدون إنترنت. بفضل الفهرسة المحلية الذكية، تظهر النتائج فورياً أثناء الكتابة سواء كنت تبحث عن ملف PDF أو فيديو تم تنزيله أو أرشيف ZIP أو ملف APK أو مجلد مخفي.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nأبرز المميزات\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ بحث فوري أثناء الكتابة\n• البحث في عشرات الآلاف من الملفات والمجلدات المحلية خلال مللي ثانية\n• البحث بالاسم أو الامتداد (.pdf و.mp4 و.apk و.zip) أو الكلمات الجزئية\n• فهرس محلي دائم مع تحديث تلقائي ذكي يحافظ على السرعة ويوفر البطارية\n\n📂 الملفات الأخيرة وفلاتر ذكية\n• تصنيف بلمسة واحدة: الأخيرة، المستندات، الصور، الفيديو، الصوت، الملفات المضغوطة، وAPK\n• العثور السريع على الملفات المحمّلة حديثاً أو المحفوظة من تطبيقات المراسلة\n• فرز حسب الصلة أو التاريخ أو الحجم أو الاسم مع إمكانية استبعاد المجلدات غير المرغوبة\n\n📁 استعراض المجلدات العميقة و /Android/data\n• مدير ملفات متكامل بوضع القائمة والتفاصيل والشبكة مع شريط تمرير سريع\n• تصفح المجلدات العميقة بما في ذلك /Android/data عبر إذن النظام القياسي SAF ودعم اختياري لـ Shizuku / Root\n• تحديد متعدد، نسخ، نقل، إعادة تسمية، حذف، مشاركة، فتح المجلد الأصلي، وضغط وفك ضغط ZIP وRAR و7Z\n\n🎬 عارض ملفات مدمج شامل\n• معاينة الصور بالتكبير السلس، تشغيل الفيديو بإيماءات السرعة، عرض ملفات PDF وWord وExcel وPPT، وقراءة وتحرير الملفات النصية داخل التطبيق مباشرة\n\n🌓 تصميم عصري والوضع الداكن\n• واجهة Material نظيفة وسلسة مع دعم كامل للوضع الفاتح والداكن\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nخصوصية تامة 100% بدون إنترنت\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• تتم جميع عمليات الفهرسة والبحث محلياً على جهازك فقط\n• لا يتم رفع أي ملفات إلى السحابة ولا حاجة لإنشاء حساب\n• شفافية الأذونات: يطلب التطبيق إذن «الوصول إلى جميع الملفات» (MANAGE_EXTERNAL_STORAGE) حصراً لبناء الفهرس المحلي وتمكين البحث الفوري وإدارة الملفات على جهازك.\n\nحمّل «BX بحث الملفات» الآن واعثر على أي ملف في هاتفك بلحظة."}, "id": {"title": "BX Cari File: Manajer Cepat", "short": "Cari file offline sekejap & manajer file. Temukan dokumen, video, ZIP & APK.", "full": "Temukan file apa pun di ponsel Android Anda dalam hitungan milidetik — tanpa menunggu, tanpa loading berputar-putar.\n\nBX Cari File (BX File Search) adalah mesin pencari file lokal 100% offline yang ringan sekaligus manajer file serbaguna. Berkat indeks lokal berkecepatan tinggi, PDF unduhan, video dari aplikasi chat, arsip ZIP, APK, hingga folder tersembunyi langsung muncul saat Anda mengetik.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nFITUR UTAMA\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Pencarian Instan Saat Mengetik\n• Telusuri puluhan ribu file dan folder lokal dalam hitungan milidetik\n• Cari berdasarkan nama file, ekstensi (.pdf, .mp4, .apk, .zip), atau kata kunci parsial\n• Indeks lokal persisten dengan pembaruan inkremental otomatis yang hemat baterai\n\n📂 File Terbaru & Filter Kategori Cerdas\n• Filter sekali ketuk: Terbaru, Dokumen, Gambar, Video, Audio, Arsip, dan APK\n• Temukan file yang baru diunduh atau disimpan dari aplikasi pesan tanpa membuka folder berlapis\n• Urutkan berdasarkan relevansi, tanggal ubah, ukuran, atau nama, serta atur daftar folder pengecualian\n\n📁 Jelajah Folder Dalam & /Android/data\n• Manajer file lengkap dengan tampilan daftar, daftar detail, kisi, serta bilah gulir cepat\n• Akses folder sistem dan /Android/data melalui izin standar SAF serta dukungan opsional Shizuku / Root\n• Pilih banyak sekaligus, salin, pindah, ganti nama, hapus, bagikan, buka folder asal, serta kompres & ekstrak ZIP, RAR, dan 7Z\n\n🎬 Penampil Bawaan Multi-Format\n• Pratinjau gambar dengan zoom halus, putar video dengan kontrol kecepatan gestur, baca PDF / Word / Excel / PPT, serta lihat dan edit file teks langsung di dalam aplikasi\n\n🌓 Desain Bersih & Mode Gelap\n• Antarmuka Material modern yang ringan dengan dukungan penuh Tema Terang dan Mode Gelap\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% OFFLINE & UTAMAKAN PRIVASI\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Semua proses pengindeksan dan pencarian berjalan sepenuhnya di perangkat Anda\n• Tidak ada unggahan ke cloud dan tidak perlu membuat akun\n• Transparansi izin: BX Cari File meminta izin \"Akses Semua File\" (MANAGE_EXTERNAL_STORAGE) semata-mata untuk membangun indeks lokal serta memungkinkan pencarian cepat dan pengelolaan file di penyimpanan perangkat.\n\nUnduh BX Cari File sekarang dan temukan setiap file di ponsel Anda dalam sekejap."}, "it-IT": {"title": "BX Cerca File: Gestore Rapido", "short": "Ricerca file offline istantanea e gestore file per documenti, video, ZIP e APK.", "full": "Trova qualsiasi file sul tuo smartphone Android in pochi millisecondi, senza attese né caricamenti infiniti.\n\nBX Cerca File (BX File Search) è un motore di ricerca locale 100% offline leggero e veloce, unito a un file manager completo. Grazie all'indicizzazione locale ad alte prestazioni, documenti PDF, video salvati dalle app di messaggistica, archivi ZIP, APK e cartelle nascoste compaiono subito mentre digiti.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nFUNZIONI PRINCIPALI\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Ricerca istantanea mentre scrivi\n• Cerca tra decine di migliaia di file e cartelle locali in millisecondi\n• Trova file per nome, estensione (.pdf, .mp4, .apk, .zip) o parole chiave parziali\n• Indice locale persistente con aggiornamento incrementale automatico e basso consumo energetico\n\n📂 File recenti e filtri per categoria\n• Filtri rapidi in un tocco: Recenti, Documenti, Immagini, Video, Audio, Archivi e APK\n• Ritrova subito i file appena scaricati o salvati senza frugare in decine di cartelle\n• Ordina per pertinenza, data di modifica, dimensione o nome, con esclusione cartelle personalizzata\n\n📁 Cartelle di sistema e accesso a /Android/data\n• Gestore file completo con vista elenco, dettagliata, griglia e barra di scorrimento rapido\n• Esplora cartelle profonde e /Android/data tramite autorizzazione SAF standard e supporto opzionale Shizuku / Root\n• Selezione multipla, copia, sposta, rinomina, elimina, condividi, apri cartella superiore ed estrai/comprimi ZIP, RAR e 7Z\n\n🎬 Visualizzatore integrato tutto-in-uno\n• Visualizza immagini con zoom fluido, riproduci video con controlli gestuali di velocità, leggi PDF / Word / Excel / PPT e modifica file di testo direttamente nell'app\n\n🌓 Design moderno e Modalità Scura\n• Interfaccia Material pulita e fluida con supporto completo per tema chiaro e Modalità Scura\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% OFFLINE E PRIVACY GARANTITA\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Tutta l'indicizzazione e la ricerca avvengono esclusivamente sul tuo dispositivo\n• Nessun caricamento sul cloud e nessun account richiesto\n• Trasparenza dei permessi: BX Cerca File richiede \"Accesso a tutti i file\" (MANAGE_EXTERNAL_STORAGE) esclusivamente per creare l'indice locale e consentire ricerca istantanea e gestione dei file in memoria.\n\nScarica BX Cerca File ora e trova qualsiasi file sul tuo Android in un istante."}, "ms": {"title": "BX Cari Fail: Pengurus Pantas", "short": "Carian fail luar talian pantas & pengurus fail untuk dokumen, video, ZIP & APK.", "full": "Cari mana-mana fail pada telefon Android anda dalam beberapa milisaat — tanpa menunggu atau skrin memuat yang lambat.\n\nBX Cari Fail (BX File Search) ialah enjin carian fail setempat 100% luar talian yang ringan bersama pengurus fail lengkap. Dengan pengindeksan setempat berprestasi tinggi, dokumen PDF, video yang disimpan daripada aplikasi mesej, arkib ZIP, APK serta folder tersembunyi dipaparkan serta-merta semasa anda menaip.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nCIRI-CIRI UTAMA\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Carian Segera Semasa Menaip\n• Cari puluhan ribu fail dan folder setempat dalam beberapa milisaat\n• Padankan mengikut nama fail, sambungan (.pdf, .mp4, .apk, .zip) atau kata kunci separa\n• Indeks setempat berterusan dengan kemas kini tambahan automatik yang menjimatkan bateri\n\n📂 Fail Terkini & Penapis Kategori Pintar\n• Penapis satu sentuhan: Terkini, Dokumen, Imej, Video, Audio, Arkib dan APK\n• Kesan fail yang baru dimuat turun atau disimpan dengan pantas tanpa membuka folder berlapis\n• Isih mengikut kaitan, tarikh diubah suai, saiz atau nama serta senarai pengecualian folder\n\n📁 Teroka Folder Mendalam & /Android/data\n• Pengurus fail lengkap dengan paparan senarai, senarai terperinci, grid dan bar tatal pantas\n• Akses folder sistem mendalam termasuk /Android/data melalui kebenaran SAF standard serta sokongan pilihan Shizuku / Root\n• Pilih berbilang, salin, alih, namakan semula, padam, kongsi, buka folder induk serta mampat atau ekstrak ZIP, RAR dan 7Z\n\n🎬 Pemapar Bersepadu Pelbagai Format\n• Pratonton imej dengan zum lancar, main video dengan kawalan kelajuan gerak isyarat, baca PDF / Word / Excel / PPT dan sunting fail teks terus dalam aplikasi\n\n🌓 Rekaan Moden & Mod Gelap\n• Antara muka Material yang kemas dan lancar dengan sokongan penuh Mod Terang & Mod Gelap\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% LUAR TALIAN & UTAMAKAN PRIVASI\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Semua pengindeksan dan carian dijalankan sepenuhnya pada peranti anda\n• Tiada muat naik ke awan dan tiada akaun diperlukan\n• Ketelusan kebenaran: BX Cari Fail meminta \"Akses Semua Fail\" (MANAGE_EXTERNAL_STORAGE) semata-mata untuk membina indeks setempat dan membolehkan carian pantas serta pengurusan fail pada storan peranti.\n\nMuat turun BX Cari Fail sekarang dan temui setiap fail pada telefon anda serta-merta."}, "th": {"title": "BX ค้นหาไฟล์ - จัดการไฟล์เร็ว", "short": "ค้นหาไฟล์ออฟไลน์ในเสี้ยววินาที พร้อมตัวจัดการไฟล์ เอกสาร วิดีโอ ZIP และ APK", "full": "ค้นหาไฟล์ทุกประเภทในมือถือ Android ของคุณได้ในระดับมิลลิวินาที ไม่ต้องรอ ไม่ต้องหมุนโหลดให้เสียเวลา\n\nBX ค้นหาไฟล์ (BX File Search) คือเครื่องมือค้นหาไฟล์ในเครื่องแบบออฟไลน์ 100% ที่เบาและรวดเร็ว พร้อมตัวจัดการไฟล์ครบวงจร ด้วยระบบดัชนีในเครื่องประสิทธิภาพสูง ผลลัพธ์จะปรากฏขึ้นทันทีที่คุณพิมพ์ ไม่ว่าจะเป็นไฟล์ PDF วิดีโอที่บันทึกจากแอปแชท ไฟล์บีบอัด ZIP แพ็กเกจ APK หรือโฟลเดอร์ที่ซ่อนอยู่\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nฟีเจอร์เด่น\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ ค้นหาทันทีขณะพิมพ์\n• ค้นหาไฟล์และโฟลเดอร์นับหมื่นรายการในเครื่องได้ภายในเสี้ยววินาที\n• ค้นหาจากชื่อไฟล์ นามสกุลไฟล์ (.pdf, .mp4, .apk, .zip) หรือคำบางส่วน\n• ดัชนีในเครื่องอัปเดตอัตโนมัติแบบประหยัดแบตเตอรี่ เปิดใช้งานเมื่อไรก็เร็วทันใจ\n\n📂 ไฟล์ล่าสุดและตัวกรองหมวดหมู่อัจฉริยะ\n• กรองได้ในแตะเดียว: ไฟล์ล่าสุด เอกสาร รูปภาพ วิดีโอ เสียง ไฟล์บีบอัด และ APK\n• พบไฟล์ที่เพิ่งดาวน์โหลดหรือรับมาจากแอปอื่นได้ทันที ไม่ต้องไล่เปิดทีละโฟลเดอร์\n• เรียงลำดับตามความเกี่ยวข้อง วันที่แก้ไข ขนาด หรือชื่อ พร้อมตั้งค่าโฟลเดอร์ที่ต้องการยกเว้น\n\n📁 เข้าถึงโฟลเดอร์ลึกและ /Android/data\n• ตัวจัดการไฟล์เต็มรูปแบบ ทั้งมุมมองรายการ รายการแบบละเอียด ตาราง และแถบเลื่อนความเร็วสูง\n• เปิดดูโฟลเดอร์ระบบและ /Android/data ผ่านสิทธิ์ SAF มาตรฐาน พร้อมรองรับ Shizuku / Root เป็นทางเลือก\n• เลือกหลายรายการ คัดลอก ย้าย เปลี่ยนชื่อ ลบ แชร์ เปิดโฟลเดอร์ต้นทาง รวมถึงบีบอัดและแตกไฟล์ ZIP, RAR และ 7Z\n\n🎬 ตัวเปิดดูไฟล์หลายรูปแบบในตัว\n• ซูมดูรูปภาพลื่นไหล เล่นวิดีโอปรับความเร็วด้วยท่าทาง เปิดอ่าน PDF / Word / Excel / PPT และแก้ไขไฟล์ข้อความได้ภายในแอปเดียว\n\n🌓 ดีไซน์สะอาดตาและโหมดมืด\n• อินเทอร์เฟซ Material ทันสมัย รองรับโหมดสว่างและโหมดมืดเต็มรูปแบบ\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nออฟไลน์ 100% ปลอดภัยและเป็นส่วนตัว\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• การสร้างดัชนีและการค้นหาทั้งหมดทำงานบนอุปกรณ์ของคุณเท่านั้น\n• ไม่อัปโหลดข้อมูลขึ้นคลาวด์ และไม่ต้องสมัครบัญชีผู้ใช้\n• ความโปร่งใสด้านสิทธิ์: แอปขอสิทธิ์ \"เข้าถึงไฟล์ทั้งหมด\" (MANAGE_EXTERNAL_STORAGE) เพื่อใช้สร้างดัชนีชื่อไฟล์ในเครื่องและจัดการไฟล์ในพื้นที่เก็บข้อมูลเท่านั้น\n\nดาวน์โหลด BX ค้นหาไฟล์ วันนี้ เพื่อค้นหาทุกไฟล์ในมือถือของคุณได้ในพริบตา"}, "tr-TR": {"title": "BX Dosya Ara: Hızlı Yönetici", "short": "Anında çevrimdışı dosya arama ve yönetici. Belge, video, ZIP ve APK dosyaları.", "full": "Android telefonunuzdaki herhangi bir dosyayı milisaniyeler içinde bulun — bekleme yok, bitmeyen yükleme simgeleri yok.\n\nBX Dosya Ara (BX File Search), hız için tasarlanmış hafif, %100 çevrimdışı çalışan yerel bir dosya arama motoru ve dosya yöneticisidir. Yüksek performanslı yerel dizinleme sayesinde siz yazarken PDF belgeler, mesajlaşma uygulamalarından kaydedilen videolar, ZIP arşivleri, APK paketleri veya gizli klasörler anında listelenir.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nÖNE ÇIKAN ÖZELLİKLER\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Yazarken Anında Arama\n• On binlerce yerel dosya ve klasör arasında milisaniyeler içinde arama yapın\n• Dosya adı, uzantı (.pdf, .mp4, .apk, .zip) veya kısmi anahtar kelimelerle eşleştirin\n• Pil dostu otomatik artımlı güncellemeye sahip kalıcı yerel dizin\n\n📂 Son Dosyalar ve Akıllı Kategori Filtreleri\n• Tek dokunuşla filtreler: Son Kullanılanlar, Belgeler, Görseller, Videolar, Sesler, Arşivler ve APK\n• Yeni indirilen veya başka uygulamalardan kaydedilen dosyaları klasörleri karıştırmadan hemen bulun\n• İlgi düzeyi, değişiklik tarihi, boyut veya ada göre sıralayın; istemediğiniz klasörleri hariç tutun\n\n📁 Derin Klasörler ve /Android/data Erişimi\n• Liste, ayrıntılı liste ve ızgara görünümleri ile hızlı kaydırma çubuğuna sahip eksiksiz dosya yöneticisi\n• Standart Android SAF izni ve isteğe bağlı Shizuku / Root desteği ile /Android/data dahil derin klasörlere göz atın\n• Çoklu seçim, kopyalama, taşıma, yeniden adlandırma, silme, paylaşma, üst klasörü açma ile ZIP, RAR ve 7Z sıkıştırma/çıkarma\n\n🎬 Dahili Çoklu Format Görüntüleyici\n• Görselleri akıcı yakınlaştırmayla inceleyin, videoları hareketle hız kontrollü izleyin, PDF / Word / Excel / PPT dosyalarını okuyun ve metin dosyalarını uygulama içinden düzenleyin\n\n🌓 Sade Tasarım ve Karanlık Mod\n• Hızlı kaydırma ve akıcı animasyonlara sahip modern Material arayüz, tam Açık/Karanlık Mod desteği\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n%100 ÇEVRİMDIŞI VE GİZLİLİK ODAKLI\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Tüm dizinleme ve arama işlemleri yalnızca cihazınız üzerinde gerçekleşir\n• Buluta veri yüklenmez ve hesap açmanız gerekmez\n• İzin şeffaflığı: BX Dosya Ara, yalnızca cihazınızdaki yerel dosya dizinini oluşturmak ve anlık arama ile dosya yönetimini sağlamak için \"Tüm Dosyalara Erişim\" (MANAGE_EXTERNAL_STORAGE) iznini ister.\n\nBX Dosya Ara uygulamasını hemen indirin ve telefonunuzdaki her dosyayı anında bulun."}, "vi": {"title": "BX Tìm tệp: Quản lý tệp nhanh", "short": "Tìm kiếm tệp ngoại tuyến tức thì & quản lý tệp. Tìm tài liệu, video, ZIP, APK.", "full": "Tìm bất kỳ tệp nào trên điện thoại Android chỉ trong vài mili-giây — không phải chờ đợi, không còn vòng xoay tải vô tận.\n\nBX Tìm tệp (BX File Search) là công cụ tìm kiếm tệp cục bộ 100% ngoại tuyến siêu nhẹ kết hợp trình quản lý tệp toàn diện. Nhờ lập chỉ mục cục bộ hiệu năng cao, các tệp PDF tải về, video lưu từ ứng dụng nhắn tin, tệp nén ZIP, gói APK hay thư mục ẩn sẽ hiện ra ngay khi bạn gõ.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\nTÍNH NĂNG NỔI BẬT\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚡ Tìm kiếm tức thì khi đang gõ\n• Quét tìm hàng chục nghìn tệp và thư mục cục bộ trong vài mili-giây\n• Tìm theo tên tệp, phần mở rộng (.pdf, .mp4, .apk, .zip) hoặc từ khóa gần đúng\n• Chỉ mục cục bộ bền vững với cơ chế cập nhật gia tăng thông minh, tiết kiệm pin\n\n📂 Tệp gần đây & Bộ lọc danh mục thông minh\n• Lọc nhanh chỉ với một chạm: Gần đây, Tài liệu, Hình ảnh, Video, Âm thanh, Tệp nén và APK\n• Tìm lại ngay tệp vừa tải xuống hoặc lưu từ ứng dụng khác mà không cần lục từng thư mục\n• Sắp xếp theo độ phù hợp, ngày sửa đổi, kích thước hoặc tên và tùy chọn loại trừ thư mục\n\n📁 Duyệt thư mục sâu & /Android/data\n• Trình quản lý tệp đầy đủ với chế độ xem danh sách, chi tiết, lưới và thanh cuộn nhanh tốc độ cao\n• Truy cập thư mục hệ thống sâu và /Android/data qua quyền SAF chuẩn cùng hỗ trợ tùy chọn Shizuku / Root\n• Chọn nhiều mục, sao chép, di chuyển, đổi tên, xóa, chia sẻ, mở thư mục gốc và nén/giải nén ZIP, RAR, 7Z\n\n🎬 Trình xem đa định dạng tích hợp sẵn\n• Xem ảnh phóng to mượt mà, phát video điều chỉnh tốc độ bằng cử chỉ, đọc PDF / Word / Excel / PPT và xem hoặc chỉnh sửa tệp văn bản ngay trong ứng dụng\n\n🌓 Thiết kế tinh gọn & Chế độ tối\n• Giao diện Material hiện đại, mượt mà với hỗ trợ đầy đủ giao diện Sáng và Tối\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n100% NGOẠI TUYẾN & BẢO MẬT RIÊNG TƯ\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Mọi quá trình lập chỉ mục và tìm kiếm đều diễn ra hoàn toàn trên thiết bị của bạn\n• Không tải lên đám mây và không yêu cầu tài khoản đăng nhập\n• Minh bạch quyền truy cập: BX Tìm tệp chỉ yêu cầu quyền \"Truy cập tất cả tệp\" (MANAGE_EXTERNAL_STORAGE) để xây dựng chỉ mục cục bộ và hỗ trợ tìm kiếm, quản lý tệp trên bộ nhớ thiết bị.\n\nTải ngay BX Tìm tệp để tìm thấy mọi tệp trên điện thoại chỉ trong tích tắc."}};
+    const UI_CHROME = {"en-US": {"backHome": "All OneLeaf Apps", "offlineBadge": "100% On-Device · No Data Collection", "getOnPlay": "Get on Google Play", "apkFold": "Direct APK Download (GitHub / Mirrors)", "directDl": "Direct Download (GitHub)", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Feature Previews", "bannerTitle": "Feature Overview", "aboutTitle": "About this app", "privacy": "Privacy Policy", "terms": "Terms of Service", "tapToZoom": "Tap any preview to enlarge"}, "zh-CN": {"backHome": "全部一叶应用", "offlineBadge": "100% 纯本地离线 · 零个人数据收集", "getOnPlay": "前往 Google Play 获取", "apkFold": "直接下载 APK (GitHub / 镜像加速)", "directDl": "GitHub 直链下载", "mirror1": "备用镜像 1", "mirror2": "备用镜像 2", "mirror3": "备用镜像 3", "screenshotsTitle": "功能预览截图", "bannerTitle": "核心特性概览", "aboutTitle": "关于此应用", "privacy": "隐私政策", "terms": "服务条款", "tapToZoom": "点击任意截图可放大查看"}, "zh-TW": {"backHome": "全部一葉應用", "offlineBadge": "100% 純本機離線 · 零個人資料收集", "getOnPlay": "前往 Google Play 取得", "apkFold": "直接下載 APK (GitHub / 鏡像加速)", "directDl": "GitHub 直鏈下載", "mirror1": "備用鏡像 1", "mirror2": "備用鏡像 2", "mirror3": "備用鏡像 3", "screenshotsTitle": "功能預覽截圖", "bannerTitle": "核心特色總覽", "aboutTitle": "關於此應用程式", "privacy": "隱私權政策", "terms": "服務條款", "tapToZoom": "點擊任一截圖可放大檢視"}, "ja-JP": {"backHome": "OneLeaf アプリ一覧", "offlineBadge": "100% オフライン処理・個人データ収集なし", "getOnPlay": "Google Play で入手", "apkFold": "APK 直接ダウンロード (GitHub / ミラー)", "directDl": "GitHub 直接リンク", "mirror1": "ミラー 1", "mirror2": "ミラー 2", "mirror3": "ミラー 3", "screenshotsTitle": "プレビュー", "bannerTitle": "主な機能", "aboutTitle": "このアプリについて", "privacy": "プライバシーポリシー", "terms": "利用規約", "tapToZoom": "タップして拡大"}, "ko-KR": {"backHome": "OneLeaf 전체 앱", "offlineBadge": "100% 오프라인 로컬 실행 · 개인정보 수집 없음", "getOnPlay": "Google Play에서 받기", "apkFold": "APK 직접 다운로드 (GitHub / 미러)", "directDl": "GitHub 직접 다운로드", "mirror1": "미러 1", "mirror2": "미러 2", "mirror3": "미러 3", "screenshotsTitle": "기능 미리보기", "bannerTitle": "주요 기능", "aboutTitle": "앱 정보", "privacy": "개인정보처리방침", "terms": "서비스 약관", "tapToZoom": "이미지를 탭하면 크게 볼 수 있습니다"}, "de-DE": {"backHome": "Alle OneLeaf-Apps", "offlineBadge": "100 % Lokal & Offline · Keine Datenerfassung", "getOnPlay": "Bei Google Play laden", "apkFold": "Direkter APK-Download (GitHub / Mirrors)", "directDl": "Direktdownload (GitHub)", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Vorschau", "bannerTitle": "Überblick", "aboutTitle": "Über diese App", "privacy": "Datenschutz", "terms": "Nutzungsbedingungen", "tapToZoom": "Zum Vergrößern tippen"}, "fr-FR": {"backHome": "Toutes les apps OneLeaf", "offlineBadge": "100 % hors ligne · Zéro collecte de données", "getOnPlay": "Disponible sur Google Play", "apkFold": "Téléchargement APK direct (GitHub / Miroirs)", "directDl": "Téléchargement direct", "mirror1": "Miroir 1", "mirror2": "Miroir 2", "mirror3": "Miroir 3", "screenshotsTitle": "Aperçus", "bannerTitle": "Présentation", "aboutTitle": "À propos de cette application", "privacy": "Confidentialité", "terms": "Conditions d'utilisation", "tapToZoom": "Appuyez pour agrandir"}, "es-419": {"backHome": "Todas las apps OneLeaf", "offlineBadge": "100 % sin conexión · Sin recopilación de datos", "getOnPlay": "Descargar en Google Play", "apkFold": "Descarga directa de APK (GitHub / Espejos)", "directDl": "Descarga directa", "mirror1": "Espejo 1", "mirror2": "Espejo 2", "mirror3": "Espejo 3", "screenshotsTitle": "Capturas", "bannerTitle": "Resumen", "aboutTitle": "Acerca de esta app", "privacy": "Privacidad", "terms": "Términos de servicio", "tapToZoom": "Toca una captura para ampliar"}, "pt-BR": {"backHome": "Todos os apps OneLeaf", "offlineBadge": "100% offline · Sem coleta de dados pessoais", "getOnPlay": "Baixar no Google Play", "apkFold": "Download direto do APK (GitHub / Espelhos)", "directDl": "Download direto", "mirror1": "Espelho 1", "mirror2": "Espelho 2", "mirror3": "Espelho 3", "screenshotsTitle": "Capturas", "bannerTitle": "Visão geral", "aboutTitle": "Sobre este app", "privacy": "Privacidade", "terms": "Termos de uso", "tapToZoom": "Toque para ampliar"}, "ru-RU": {"backHome": "Все приложения OneLeaf", "offlineBadge": "100% локально · Без сбора личных данных", "getOnPlay": "Скачать в Google Play", "apkFold": "Прямая загрузка APK (GitHub / Зеркала)", "directDl": "Прямая ссылка (GitHub)", "mirror1": "Зеркало 1", "mirror2": "Зеркало 2", "mirror3": "Зеркало 3", "screenshotsTitle": "Скриншоты", "bannerTitle": "Обзор возможностей", "aboutTitle": "О приложении", "privacy": "Конфиденциальность", "terms": "Условия использования", "tapToZoom": "Нажмите на снимок для увеличения"}, "ar": {"backHome": "جميع تطبيقات OneLeaf", "offlineBadge": "يعمل محليًا 100% · دون جمع أي بيانات", "getOnPlay": "احصل عليه من Google Play", "apkFold": "تنزيل APK مباشر (GitHub / مرايا)", "directDl": "تنزيل مباشر (GitHub)", "mirror1": "مرآة 1", "mirror2": "مرآة 2", "mirror3": "مرآة 3", "screenshotsTitle": "لقطات الشاشة", "bannerTitle": "نظرة عامة", "aboutTitle": "حول هذا التطبيق", "privacy": "سياسة الخصوصية", "terms": "شروط الخدمة", "tapToZoom": "اضغط على أي لقطة للتكبير"}, "id": {"backHome": "Semua Aplikasi OneLeaf", "offlineBadge": "100% Offline di Perangkat · Tanpa Pengumpulan Data", "getOnPlay": "Dapatkan di Google Play", "apkFold": "Unduh APK Langsung (GitHub / Mirror)", "directDl": "Unduh Langsung (GitHub)", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Pratinjau Fitur", "bannerTitle": "Ringkasan Fitur", "aboutTitle": "Tentang aplikasi ini", "privacy": "Kebijakan Privasi", "terms": "Ketentuan Layanan", "tapToZoom": "Ketuk gambar untuk memperbesar"}, "it-IT": {"backHome": "Tutte le app OneLeaf", "offlineBadge": "100% locale e offline · Nessuna raccolta dati", "getOnPlay": "Disponibile su Google Play", "apkFold": "Download diretto APK (GitHub / Mirror)", "directDl": "Download diretto", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Anteprime", "bannerTitle": "Panoramica", "aboutTitle": "Informazioni su questa app", "privacy": "Privacy Policy", "terms": "Termini di servizio", "tapToZoom": "Tocca un'immagine per ingrandire"}, "ms": {"backHome": "Semua Aplikasi OneLeaf", "offlineBadge": "100% Luar Talian · Tiada Pengumpulan Data", "getOnPlay": "Dapatkan di Google Play", "apkFold": "Muat Turun APK Terus (GitHub / Cermin)", "directDl": "Muat Turun Terus", "mirror1": "Cermin 1", "mirror2": "Cermin 2", "mirror3": "Cermin 3", "screenshotsTitle": "Pratonton Ciri", "bannerTitle": "Gambaran Keseluruhan", "aboutTitle": "Perihal aplikasi ini", "privacy": "Dasar Privasi", "terms": "Syarat Perkhidmatan", "tapToZoom": "Ketik gambar untuk besarkan"}, "th": {"backHome": "แอปทั้งหมดของ OneLeaf", "offlineBadge": "ทำงานออฟไลน์ 100% · ไม่เก็บข้อมูลส่วนตัว", "getOnPlay": "ดาวน์โหลดบน Google Play", "apkFold": "ดาวน์โหลด APK โดยตรง (GitHub / ลิงก์สำรอง)", "directDl": "ดาวน์โหลดตรง (GitHub)", "mirror1": "ลิงก์สำรอง 1", "mirror2": "ลิงก์สำรอง 2", "mirror3": "ลิงก์สำรอง 3", "screenshotsTitle": "ตัวอย่างฟีเจอร์", "bannerTitle": "ภาพรวมแอป", "aboutTitle": "เกี่ยวกับแอปนี้", "privacy": "นโยบายความเป็นส่วนตัว", "terms": "ข้อกำหนดการใช้งาน", "tapToZoom": "แตะที่ภาพเพื่อขยาย"}, "tr-TR": {"backHome": "Tüm OneLeaf Uygulamaları", "offlineBadge": "%100 Çevrimdışı · Kişisel Veri Toplamaz", "getOnPlay": "Google Play'den Edinin", "apkFold": "Doğrudan APK İndir (GitHub / Yansılar)", "directDl": "Doğrudan İndir", "mirror1": "Yansı 1", "mirror2": "Yansı 2", "mirror3": "Yansı 3", "screenshotsTitle": "Ekran Görüntüleri", "bannerTitle": "Genel Bakış", "aboutTitle": "Bu uygulama hakkında", "privacy": "Gizlilik Politikası", "terms": "Hizmet Şartları", "tapToZoom": "Büyütmek için dokunun"}, "vi": {"backHome": "Tất cả ứng dụng OneLeaf", "offlineBadge": "100% ngoại tuyến · Không thu thập dữ liệu", "getOnPlay": "Tải trên Google Play", "apkFold": "Tải APK trực tiếp (GitHub / Link dự phòng)", "directDl": "Tải trực tiếp (GitHub)", "mirror1": "Link dự phòng 1", "mirror2": "Link dự phòng 2", "mirror3": "Link dự phòng 3", "screenshotsTitle": "Xem trước tính năng", "bannerTitle": "Tổng quan", "aboutTitle": "Giới thiệu ứng dụng", "privacy": "Chính sách bảo mật", "terms": "Điều khoản dịch vụ", "tapToZoom": "Chạm vào ảnh để phóng to"}};
+
+    const LANGS = [
+      { code: "en-US", zhName: "英文", label: "English (US)", rtl: false },
+      { code: "zh-CN", zhName: "简体中文", label: "简体中文", rtl: false },
+      { code: "zh-TW", zhName: "繁体中文", label: "繁體中文", rtl: false },
+      { code: "ja-JP", zhName: "日语", label: "日本語", rtl: false },
+      { code: "ko-KR", zhName: "韩语", label: "한국어", rtl: false },
+      { code: "de-DE", zhName: "德语", label: "Deutsch", rtl: false },
+      { code: "fr-FR", zhName: "法语", label: "Français", rtl: false },
+      { code: "es-419", zhName: "西班牙语", label: "Español", rtl: false },
+      { code: "pt-BR", zhName: "葡萄牙语", label: "Português", rtl: false },
+      { code: "ru-RU", zhName: "俄语", label: "Русский", rtl: false },
+      { code: "ar", zhName: "阿拉伯语", label: "العربية (RTL)", rtl: true },
+      { code: "id", zhName: "印尼语", label: "Bahasa Indonesia", rtl: false },
+      { code: "it-IT", zhName: "意大利语", label: "Italiano", rtl: false },
+      { code: "ms", zhName: "马来语", label: "Bahasa Melayu", rtl: false },
+      { code: "th", zhName: "泰语", label: "ภาษาไทย", rtl: false },
+      { code: "tr-TR", zhName: "土耳其语", label: "Türkçe", rtl: false },
+      { code: "vi", zhName: "越南语", label: "Tiếng Việt", rtl: false }
+    ];
+
+    const COPY = {
+      "en-US": {
+        brand: "BX File Search",
+        fgTitle1: "Find Any File",
+        fgTitle2: "in Milliseconds",
+        fgSub: "100% Offline Local Search · Instant Index · Full File Manager",
+        fgPills: ["⚡ Instant Search", "🎬 Built-in Viewer", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ 0.01s LOCAL INDEX",
+            h1: "Instant Search",
+            h2: "As You Type",
+            sub: "Search 50,000+ local files with zero lag",
+            callout: "48,290 files indexed · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["All", "Docs", "Videos", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 SMART CATEGORIES",
+            h1: "Find Recent &",
+            h2: "Lost Files Fast",
+            sub: "One-tap filters for Docs, Media, ZIP & APKs",
+            callout: "Auto-tracks new downloads",
+            ui: { tab: "Recent", sec1: "Just Now", sec2: "Today", chips: ["Recent", "Docs", "Images", "Videos"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 ANDROID 11–16 READY",
+            h1: "Browse Hidden &",
+            h2: "/Android/data",
+            sub: "Full storage navigation via SAF, Shizuku & Root",
+            callout: "SAF & Shizuku Authorized",
+            ui: { banner: "Deep Storage Access Ready", path: "Internal > Android > data", items: "files" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 BUILT-IN VIEWER",
+            h1: "Preview Docs,",
+            h2: "Videos & Code",
+            sub: "Zoom images, 2x video speed & read PDF/Office",
+            callout: "No 3rd-party app needed",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Speed", actions: ["Info", "Rename", "Share", "Open"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ FULL FILE MANAGER",
+            h1: "Manage, Rename",
+            h2: "& Unzip Easily",
+            sub: "Multi-select, batch move & ZIP / RAR / 7Z",
+            callout: "Extract ZIP · RAR · 7Z",
+            ui: { selected: "3 Selected", selBtns: ["All", "Range", "Invert"], bar: ["Rename", "Copy", "Move", "Unzip"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 100% OFFLINE",
+            h1: "Private by Design",
+            h2: "& Dark Mode",
+            sub: "Zero cloud uploads · No login · Battery friendly",
+            callout: "All indexing stays on-device",
+            ui: { shield: "100% On-Device Privacy", p1: "Zero cloud uploads or tracking", p2: "No account or sign-in required", p3: "Adaptive Dark Mode for comfort" }
+          }
+        ]
+      },
+      "zh-CN": {
+        brand: "黑盒闪搜",
+        fgTitle1: "毫秒级全盘秒搜",
+        fgTitle2: "找文件无需等待",
+        fgSub: "100% 纯本地离线索引 · 全格式内置预览 · 完整文件管理",
+        fgPills: ["⚡ 边输边出", "🎬 内置预览", "🔒 纯离线零上传"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ 毫秒级本地索引",
+            h1: "边输入边出结果",
+            h2: "全盘文件一秒直达",
+            sub: "数万本地文件瞬时匹配，彻底告别转圈卡顿",
+            callout: "已索引 48,290 个文件 · 12ms",
+            ui: { query: "report", ready: "12 ms", chips: ["全部", "文档", "视频", "压缩包", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 智能分类筛选",
+            h1: "最近保存的文件",
+            h2: "一键分类快速找回",
+            sub: "文档、图片、视频、压缩包与 APK 一触即达",
+            callout: "实时追踪新下载与接收文件",
+            ui: { tab: "最近", sec1: "刚刚", sec2: "今天", chips: ["最近", "文档", "图片", "视频"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 适配安卓高版本",
+            h1: "畅览深层目录与",
+            h2: "/Android/data",
+            sub: "支持系统 SAF 授权与 Shizuku / Root 增强访问",
+            callout: "SAF / Shizuku 已就绪",
+            ui: { banner: "深层目录访问已就绪", path: "内部存储 > Android > data", items: "项" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 内置多格式预览",
+            h1: "搜到即刻预览",
+            h2: "文档音视频全支持",
+            sub: "图片双指缩放、视频倍速手势、PDF/Office 随点随看",
+            callout: "无需来回跳转第三方应用",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x 倍速", actions: ["详情", "重命名", "分享", "打开"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ 完整文件管理",
+            h1: "批量整理与解压",
+            h2: "全链路高效搞定",
+            sub: "滑动多选、复制移动、重命名与 ZIP/RAR/7Z 解压",
+            callout: "支持 ZIP · RAR · 7Z 解压",
+            ui: { selected: "已选 3 项", selBtns: ["全选", "区间", "反选"], bar: ["重命名", "复制", "移动", "解压"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 100% 本地离线",
+            h1: "隐私绝不上传",
+            h2: "纯净深色护眼模式",
+            sub: "无需注册登录 · 纯本地运算 · 省电流畅无负担",
+            callout: "所有数据仅留存在本机",
+            ui: { shield: "100% 本机离线隐私保护", p1: "绝不上传任何个人文件内容", p2: "无需账号登录，打开即用", p3: "完美跟随系统深色护眼模式" }
+          }
+        ]
+      },
+      "zh-TW": {
+        brand: "黑盒閃搜",
+        fgTitle1: "毫秒級全盤秒搜",
+        fgTitle2: "找檔案無需等待",
+        fgSub: "100% 純本地離線索引 · 內建多格式預覽 · 完整檔案管理",
+        fgPills: ["⚡ 邊輸入邊出", "🎬 內建預覽", "🔒 純離線零上傳"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜",
+            badge: "⚡ 毫秒級本地索引",
+            h1: "邊輸入邊出結果",
+            h2: "全盤檔案一秒直達",
+            sub: "數萬本機檔案瞬時比對，徹底告別轉圈卡頓",
+            callout: "已索引 48,290 個檔案 · 12ms",
+            ui: { query: "report", ready: "12 ms", chips: ["全部", "文件", "影片", "壓縮檔", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近檔案與分類",
+            badge: "📂 智慧分類篩選",
+            h1: "最近儲存的檔案",
+            h2: "一鍵分類快速找回",
+            sub: "文件、圖片、影片、壓縮檔與 APK 一觸即達",
+            callout: "即時追蹤新下載與接收檔案",
+            ui: { tab: "最近", sec1: "剛剛", sec2: "今天", chips: ["最近", "文件", "圖片", "影片"] }
+          },
+          {
+            role: "第 3 张 · 深層目錄瀏覽",
+            badge: "📁 支援高版本 Android",
+            h1: "暢覽深層資料夾與",
+            h2: "/Android/data",
+            sub: "相容系統 SAF 授權與 Shizuku / Root 增強存取",
+            callout: "SAF / Shizuku 已就緒",
+            ui: { banner: "深層目錄存取已就緒", path: "內部儲存 > Android > data", items: "項" }
+          },
+          {
+            role: "第 4 张 · 內建多格式預覽",
+            badge: "🎬 內建全格式檢視",
+            h1: "搜到即刻預覽",
+            h2: "文件影音全支援",
+            sub: "圖片縮放、影片倍速手勢、PDF/Office 直接查看",
+            callout: "無需頻繁切換第三方 App",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x 倍速", actions: ["詳情", "更名", "分享", "開啟"] }
+          },
+          {
+            role: "第 5 张 · 完整檔案管理",
+            badge: "🗂️ 完整檔案總管",
+            h1: "批次整理與解壓",
+            h2: "全鏈路輕鬆搞定",
+            sub: "滑動多選、複製移動、更名與 ZIP/RAR/7Z 解壓",
+            callout: "支援 ZIP · RAR · 7Z 解壓",
+            ui: { selected: "已選 3 項", selBtns: ["全選", "區間", "反選"], bar: ["更名", "複製", "移動", "解壓"] }
+          },
+          {
+            role: "第 6 张 · 純離線隱私與深色模式",
+            badge: "🔒 100% 本地離線",
+            h1: "隱私絕不上傳",
+            h2: "純淨深色護眼模式",
+            sub: "無須登入帳號 · 純本機運算 · 省電流暢",
+            callout: "所有資料僅保留於本機",
+            ui: { shield: "100% 本機離線隱私守護", p1: "絕不上傳任何個人檔案內容", p2: "免註冊登入，開啟即搜", p3: "完美支援系統深色護眼模式" }
+          }
+        ]
+      },
+      "ja-JP": {
+        brand: "BX ファイル検索",
+        fgTitle1: "欲しいファイルを",
+        fgTitle2: "ミリ秒で即発見",
+        fgSub: "完全オフライン高速インデックス · 内蔵ビューア · 本格ファイル管理",
+        fgPills: ["⚡ リアルタイム検索", "🎬 内蔵ビューア", "🔒 完全オフライン"],
+        slides: [
+          {
+            role: "第 1 张 · 高速検索",
+            badge: "⚡ 0.01秒 ローカル索引",
+            h1: "入力と同時に",
+            h2: "ミリ秒でヒット",
+            sub: "数万件のファイルから待ち時間ゼロで即検索",
+            callout: "48,290件をインデックス済 · 12ms",
+            ui: { query: "report", ready: "12 ms", chips: ["すべて", "文書", "動画", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近のファイル",
+            badge: "📂 スマート分類",
+            h1: "最近のファイルも",
+            h2: "ワンタップで発見",
+            sub: "文書・画像・動画・アーカイブ・APKを自動整理",
+            callout: "新しいダウンロードを自動追跡",
+            ui: { tab: "最近", sec1: "たった今", sec2: "今日", chips: ["最近", "文書", "画像", "動画"] }
+          },
+          {
+            role: "第 3 张 · /Android/data 対応",
+            badge: "📁 Android 11〜16 対応",
+            h1: "深い階層や",
+            h2: "/Android/data 閲覧",
+            sub: "標準SAF認証・Shizuku / Root で快適にアクセス",
+            callout: "SAF・Shizuku 連携対応",
+            ui: { banner: "深層フォルダアクセス準備完了", path: "内部ストレージ > Android > data", items: "件" }
+          },
+          {
+            role: "第 4 张 · 内蔵ビューア",
+            badge: "🎬 内蔵プレビュー",
+            h1: "文書も動画も",
+            h2: "アプリ内で即閲覧",
+            sub: "PDF / Office閲覧・画像ズーム・動画倍速再生に対応",
+            callout: "外部アプリ切替は不要",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x 倍速", actions: ["詳細", "名前変更", "共有", "開く"] }
+          },
+          {
+            role: "第 5 张 · ファイル管理",
+            badge: "🗂️ フル機能マネージャー",
+            h1: "一括整理と",
+            h2: "ZIP/RAR/7Z 解凍",
+            sub: "複数選択・移動・コピー・名前変更をスムーズに",
+            callout: "ZIP · RAR · 7Z 圧縮・解凍",
+            ui: { selected: "3件選択中", selBtns: ["全選択", "範囲", "反転"], bar: ["名前変更", "コピー", "移動", "解凍"] }
+          },
+          {
+            role: "第 6 张 · プライバシーとダークモード",
+            badge: "🔒 100% オフライン",
+            h1: "安心のプライバシー",
+            h2: "＆ダークモード",
+            sub: "クラウド送信ゼロ・ログイン不要・省電力設計",
+            callout: "端末内だけで完結",
+            ui: { shield: "100% 端末内ローカル処理", p1: "ファイル内容は一切送信しません", p2: "アカウント登録・ログイン不要", p3: "目に優しいダークモード完全対応" }
+          }
+        ]
+      },
+      "ko-KR": {
+        brand: "BX 파일 검색",
+        fgTitle1: "원하는 파일을",
+        fgTitle2: "0.01초 만에 검색",
+        fgSub: "100% 오프라인 로컬 인덱싱 · 내장 뷰어 · 올인원 파일 관리자",
+        fgPills: ["⚡ 즉시 검색", "🎬 내장 뷰어", "🔒 100% 오프라인"],
+        slides: [
+          {
+            role: "第 1 张 · 초고속 검색",
+            badge: "⚡ 0.01초 로컬 인덱스",
+            h1: "입력하는 즉시",
+            h2: "초고속 파일 검색",
+            sub: "수만 개의 로컬 파일을 지연 없이 바로 찾으세요",
+            callout: "48,290개 인덱싱 완료 · 12ms",
+            ui: { query: "report", ready: "12 ms", chips: ["전체", "문서", "동영상", "압축", "APK"] }
+          },
+          {
+            role: "第 2 张 · 최근 파일 필터",
+            badge: "📂 스마트 카테고리",
+            h1: "최근 파일과 다운로드",
+            h2: "한 번에 바로 찾기",
+            sub: "문서, 사진, 동영상, ZIP, APK 원탭 분류",
+            callout: "방금 저장한 파일 자동 추적",
+            ui: { tab: "최근", sec1: "방금 전", sec2: "오늘", chips: ["최근", "문서", "이미지", "동영상"] }
+          },
+          {
+            role: "第 3 张 · /Android/data 탐색",
+            badge: "📁 Android 11–16 지원",
+            h1: "숨김 폴더와",
+            h2: "/Android/data 탐색",
+            sub: "표준 SAF 권한 및 Shizuku / Root 완벽 지원",
+            callout: "SAF · Shizuku 연동 지원",
+            ui: { banner: "깊은 저장소 접근 준비 완료", path: "내부 저장소 > Android > data", items: "개" }
+          },
+          {
+            role: "第 4 张 · 내장 멀티 뷰어",
+            badge: "🎬 내장 미리보기",
+            h1: "문서·영상·코드",
+            h2: "앱에서 바로 보기",
+            sub: "PDF/Office 열람, 이미지 줌, 2배속 영상 재생",
+            callout: "별도 뷰어 앱 필요 없음",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x 배속", actions: ["정보", "이름변경", "공유", "열기"] }
+          },
+          {
+            role: "第 5 张 · 파일 관리 및 압축 해제",
+            badge: "🗂️ 올인원 파일 관리자",
+            h1: "일괄 관리와",
+            h2: "ZIP·RAR·7Z 해제",
+            sub: "다중 선택, 복사, 이동, 이름 변경을 한 번에",
+            callout: "ZIP · RAR · 7Z 압축/해제",
+            ui: { selected: "3개 선택됨", selBtns: ["전체", "구간", "반전"], bar: ["이름변경", "복사", "이동", "압축해제"] }
+          },
+          {
+            role: "第 6 张 · 오프라인 보안 & 다크 모드",
+            badge: "🔒 100% 오프라인",
+            h1: "완벽한 개인정보 보호",
+            h2: "& 다크 모드",
+            sub: "클라우드 업로드 없음 · 로그인 불필요 · 저전력",
+            callout: "모든 색인은 기기 내부 처리",
+            ui: { shield: "100% 기기 내 오프라인 보안", p1: "개인 파일 클라우드 업로드 제로", p2: "회원가입 및 로그인 불필요", p3: "눈이 편안한 시스템 다크 모드" }
+          }
+        ]
+      },
+      "de-DE": {
+        brand: "BX Dateisuche",
+        fgTitle1: "Jede Datei finden",
+        fgTitle2: "in Millisekunden",
+        fgSub: "100 % Offline-Suche · Lokaler Index · Kompletter Dateimanager",
+        fgPills: ["⚡ Sofortsuche", "🎬 Integrierte Vorschau", "🔒 100 % Offline"],
+        slides: [
+          {
+            role: "第 1 张 · Sofortsuche",
+            badge: "⚡ 0,01s LOKALER INDEX",
+            h1: "Sofortsuche",
+            h2: "beim Tippen",
+            sub: "50.000+ Dateien verzögerungsfrei durchsuchen",
+            callout: "48.290 Dateien · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Alle", "Doks", "Videos", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · Zuletzt & Kategorien",
+            badge: "📂 SMARTE FILTER",
+            h1: "Neue & verlorene",
+            h2: "Dateien finden",
+            sub: "Filter für Dokumente, Medien, Archive & APKs",
+            callout: "Erkennt neue Downloads sofort",
+            ui: { tab: "Zuletzt", sec1: "Gerade eben", sec2: "Heute", chips: ["Zuletzt", "Doks", "Fotos", "Videos"] }
+          },
+          {
+            role: "第 3 张 · /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Versteckte Ordner",
+            h2: "& /Android/data",
+            sub: "Tiefer Speicherzugriff via SAF, Shizuku & Root",
+            callout: "SAF & Shizuku bereit",
+            ui: { banner: "Tiefer Ordnerzugriff aktiv", path: "Intern > Android > data", items: "Dateien" }
+          },
+          {
+            role: "第 4 张 · Integrierter Viewer",
+            badge: "🎬 ALLE FORMATE",
+            h1: "Vorschau für PDF,",
+            h2: "Video & Text",
+            sub: "Bild-Zoom, 2x Video-Tempo & Office-Ansicht",
+            callout: "Keine Dritt-App nötig",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Tempo", actions: ["Info", "Name", "Teilen", "Öffnen"] }
+          },
+          {
+            role: "第 5 张 · Dateimanager",
+            badge: "🗂️ DATEIMANAGER",
+            h1: "Verwalten, Packen",
+            h2: "& Entpacken",
+            sub: "Mehrfachauswahl, Umbenennen & ZIP / RAR / 7Z",
+            callout: "ZIP · RAR · 7Z entpacken",
+            ui: { selected: "3 ausgewählt", selBtns: ["Alle", "Bereich", "Umkehren"], bar: ["Name", "Kopieren", "Bewegen", "Entpacken"] }
+          },
+          {
+            role: "第 6 张 · Datenschutz & Dunkelmodus",
+            badge: "🔒 100 % OFFLINE",
+            h1: "Privatsphäre &",
+            h2: "Dunkelmodus",
+            sub: "Kein Cloud-Upload · Kein Konto · Akkuschonend",
+            callout: "Index bleibt lokal auf dem Gerät",
+            ui: { shield: "100 % Offline-Datenschutz", p1: "Kein Cloud-Upload, kein Tracking", p2: "Kein Benutzerkonto erforderlich", p3: "Moderner Dunkelmodus inklusive" }
+          }
+        ]
+      },
+      "fr-FR": {
+        brand: "BX Recherche",
+        fgTitle1: "Trouvez tout fichier",
+        fgTitle2: "en millisecondes",
+        fgSub: "100 % Hors ligne · Index instantané · Gestionnaire complet",
+        fgPills: ["⚡ Recherche instantanée", "🎬 Visionneuse", "🔒 100 % Hors ligne"],
+        slides: [
+          {
+            role: "第 1 张 · Recherche instantanée",
+            badge: "⚡ INDEX LOCAL 0,01s",
+            h1: "Recherche rapide",
+            h2: "à la frappe",
+            sub: "Parcourez 50 000+ fichiers locaux sans latence",
+            callout: "48 290 fichiers · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Tous", "Docs", "Vidéos", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · Fichiers récents",
+            badge: "📂 FILTRES INTELLIGENTS",
+            h1: "Fichiers récents",
+            h2: "en un geste",
+            sub: "Documents, Médias, Archives ZIP et APK triés",
+            callout: "Suit vos nouveaux téléchargements",
+            ui: { tab: "Récents", sec1: "À l'instant", sec2: "Aujourd'hui", chips: ["Récents", "Docs", "Photos", "Vidéos"] }
+          },
+          {
+            role: "第 3 张 · /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Dossiers cachés &",
+            h2: "/Android/data",
+            sub: "Navigation complète via SAF, Shizuku et Root",
+            callout: "SAF & Shizuku prêts",
+            ui: { banner: "Accès dossiers profonds prêt", path: "Interne > Android > data", items: "fichiers" }
+          },
+          {
+            role: "第 4 张 · Visionneuse intégrée",
+            badge: "🎬 MULTI-FORMATS",
+            h1: "Aperçu PDF,",
+            h2: "Vidéos & Texte",
+            sub: "Zoom fluide, vitesse 2x et lecture Office intégrée",
+            callout: "Sans application tierce",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Vitesse", actions: ["Infos", "Renommer", "Partager", "Ouvrir"] }
+          },
+          {
+            role: "第 5 张 · Gestionnaire complet",
+            badge: "🗂️ GESTIONNAIRE COMPLET",
+            h1: "Gérez, renommez",
+            h2: "& dézippez vite",
+            sub: "Sélection multiple, tri et archives ZIP / RAR / 7Z",
+            callout: "Extraire ZIP · RAR · 7Z",
+            ui: { selected: "3 sélectionnés", selBtns: ["Tout", "Plage", "Inverser"], bar: ["Renommer", "Copier", "Déplacer", "Extraire"] }
+          },
+          {
+            role: "第 6 张 · Hors ligne & Mode Sombre",
+            badge: "🔒 100 % HORS LIGNE",
+            h1: "Confidentialité &",
+            h2: "Mode Sombre",
+            sub: "Zéro cloud · Aucun compte · Économe en batterie",
+            callout: "Indexation 100 % sur l'appareil",
+            ui: { shield: "Confidentialité 100 % locale", p1: "Aucun envoi vers le cloud", p2: "Aucun compte requis", p3: "Mode sombre adaptatif intégré" }
+          }
+        ]
+      },
+      "es-419": {
+        brand: "BX Buscar Archivos",
+        fgTitle1: "Encuentra archivos",
+        fgTitle2: "en milisegundos",
+        fgSub: "100 % Sin conexión · Índice instantáneo · Gestor completo",
+        fgPills: ["⚡ Búsqueda al vuelo", "🎬 Visor integrado", "🔒 100 % Offline"],
+        slides: [
+          {
+            role: "第 1 张 · Búsqueda instantánea",
+            badge: "⚡ ÍNDICE LOCAL 0.01s",
+            h1: "Busca archivos",
+            h2: "mientras escribes",
+            sub: "Resultados al instante entre 50,000+ archivos",
+            callout: "48,290 archivos · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Todo", "Docs", "Videos", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · Archivos recientes",
+            badge: "📂 FILTROS INTELIGENTES",
+            h1: "Archivos recientes",
+            h2: "en un solo toque",
+            sub: "Documentos, videos, ZIP y APK siempre a mano",
+            callout: "Rastrea nuevas descargas al instante",
+            ui: { tab: "Recientes", sec1: "Ahora mismo", sec2: "Hoy", chips: ["Recientes", "Docs", "Fotos", "Videos"] }
+          },
+          {
+            role: "第 3 张 · /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Carpetas ocultas",
+            h2: "y /Android/data",
+            sub: "Acceso profundo con SAF, Shizuku y Root",
+            callout: "SAF y Shizuku listos",
+            ui: { banner: "Acceso profundo listo", path: "Interno > Android > data", items: "archivos" }
+          },
+          {
+            role: "第 4 张 · Visor integrado",
+            badge: "🎬 VISOR TODO EN UNO",
+            h1: "Abre PDF, Office,",
+            h2: "Videos y Texto",
+            sub: "Zoom fluido, video 2x y lectura sin salir de la app",
+            callout: "Sin apps de terceros",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Vel.", actions: ["Info", "Renombrar", "Compartir", "Abrir"] }
+          },
+          {
+            role: "第 5 张 · Gestor de archivos",
+            badge: "🗂️ GESTOR COMPLETO",
+            h1: "Organiza, renombra",
+            h2: "y descomprime",
+            sub: "Selección múltiple y archivos ZIP / RAR / 7Z",
+            callout: "Extrae ZIP · RAR · 7Z",
+            ui: { selected: "3 seleccionados", selBtns: ["Todo", "Rango", "Invertir"], bar: ["Renombrar", "Copiar", "Mover", "Extraer"] }
+          },
+          {
+            role: "第 6 张 · Privacidad y Modo Oscuro",
+            badge: "🔒 100 % OFFLINE",
+            h1: "Privacidad total",
+            h2: "y Modo Oscuro",
+            sub: "Sin nube · Sin cuenta · Bajo consumo de batería",
+            callout: "Todo se indexa en tu teléfono",
+            ui: { shield: "Privacidad 100 % en el dispositivo", p1: "Cero subidas a la nube", p2: "No requiere cuenta ni registro", p3: "Modo oscuro cómodo y elegante" }
+          }
+        ]
+      },
+      "pt-BR": {
+        brand: "BX Buscar Arquivos",
+        fgTitle1: "Ache qualquer arquivo",
+        fgTitle2: "em milissegundos",
+        fgSub: "100% Offline · Índice instantâneo · Gerenciador completo",
+        fgPills: ["⚡ Busca na hora", "🎬 Visualizador", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "第 1 张 · Busca instantânea",
+            badge: "⚡ ÍNDICE LOCAL 0,01s",
+            h1: "Busca instantânea",
+            h2: "enquanto digita",
+            sub: "Pesquise 50.000+ arquivos locais sem travar",
+            callout: "48.290 arquivos · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Tudo", "Docs", "Vídeos", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · Arquivos recentes",
+            badge: "📂 CATEGORIAS RÁPIDAS",
+            h1: "Arquivos recentes",
+            h2: "em um só toque",
+            sub: "Documentos, fotos, vídeos, ZIP e APKs organizados",
+            callout: "Detecta novos downloads na hora",
+            ui: { tab: "Recentes", sec1: "Agora mesmo", sec2: "Hoje", chips: ["Recentes", "Docs", "Fotos", "Vídeos"] }
+          },
+          {
+            role: "第 3 张 · /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Pastas ocultas e",
+            h2: "/Android/data",
+            sub: "Acesso profundo com SAF, Shizuku e Root",
+            callout: "SAF e Shizuku prontos",
+            ui: { banner: "Acesso profundo liberado", path: "Interno > Android > data", items: "arquivos" }
+          },
+          {
+            role: "第 4 张 · Visualizador integrado",
+            badge: "🎬 VISUALIZADOR TUDO-EM-UM",
+            h1: "Abra PDF, Office,",
+            h2: "Vídeos e Texto",
+            sub: "Zoom suave, vídeo 2x e leitura direta no app",
+            callout: "Sem precisar de outros apps",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Vel.", actions: ["Info", "Renomear", "Enviar", "Abrir"] }
+          },
+          {
+            role: "第 5 张 · Gerenciador completo",
+            badge: "🗂️ GERENCIADOR COMPLETO",
+            h1: "Organize, renomeie",
+            h2: "e extraia ZIP",
+            sub: "Seleção múltipla e suporte a ZIP / RAR / 7Z",
+            callout: "Extrai ZIP · RAR · 7Z",
+            ui: { selected: "3 selecionados", selBtns: ["Tudo", "Faixa", "Inverter"], bar: ["Renomear", "Copiar", "Mover", "Extrair"] }
+          },
+          {
+            role: "第 6 张 · Privacidade e Modo Escuro",
+            badge: "🔒 100% OFFLINE",
+            h1: "Privacidade total",
+            h2: "e Modo Escuro",
+            sub: "Zero nuvem · Sem cadastro · Economia de bateria",
+            callout: "Tudo indexado no seu aparelho",
+            ui: { shield: "Privacidade 100% no aparelho", p1: "Nenhum arquivo vai para a nuvem", p2: "Não exige conta ou login", p3: "Modo Escuro moderno e confortável" }
+          }
+        ]
+      },
+      "ru-RU": {
+        brand: "BX Поиск файлов",
+        fgTitle1: "Поиск любых файлов",
+        fgTitle2: "за миллисекунды",
+        fgSub: "100% Офлайн · Мгновенный индекс · Удобный проводник",
+        fgPills: ["⚡ Быстрый поиск", "🎬 Просмотрщик", "🔒 100% Офлайн"],
+        slides: [
+          {
+            role: "第 1 张 · Мгновенный поиск",
+            badge: "⚡ ИНДЕКС 0,01 СЕК",
+            h1: "Мгновенный поиск",
+            h2: "при вводе текста",
+            sub: "Поиск среди 50 000+ файлов без задержек",
+            callout: "48 290 файлов · 12 мс",
+            ui: { query: "report", ready: "12 мс", chips: ["Все", "Док.", "Видео", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · Недавние файлы",
+            badge: "📂 УМНЫЕ КАТЕГОРИИ",
+            h1: "Недавние файлы",
+            h2: "в одно касание",
+            sub: "Документы, фото, видео, архивы и APK под рукой",
+            callout: "Находит свежие загрузки сразу",
+            ui: { tab: "Недавние", sec1: "Только что", sec2: "Сегодня", chips: ["Недавние", "Док.", "Фото", "Видео"] }
+          },
+          {
+            role: "第 3 张 · /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Скрытые папки и",
+            h2: "/Android/data",
+            sub: "Глубокий доступ через SAF, Shizuku и Root",
+            callout: "Поддержка SAF и Shizuku",
+            ui: { banner: "Доступ к системным папкам готов", path: "Память > Android > data", items: "файлов" }
+          },
+          {
+            role: "第 4 张 · Встроенный просмотр",
+            badge: "🎬 ВСЁ В ОДНОМ",
+            h1: "Просмотр PDF,",
+            h2: "Видео и Текста",
+            sub: "Зум фото, видео 2x и чтение Office внутри",
+            callout: "Без сторонних приложений",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Скор.", actions: ["Инфо", "Имя", "Отпр.", "Открыть"] }
+          },
+          {
+            role: "第 5 张 · Файловый менеджер",
+            badge: "🗂️ ПРОВОДНИК",
+            h1: "Управление и",
+            h2: "архивы ZIP/RAR",
+            sub: "Массовый выбор, перенос и распаковка 7Z",
+            callout: "Распаковка ZIP · RAR · 7Z",
+            ui: { selected: "Выбрано: 3", selBtns: ["Все", "Диапазон", "Инверт."], bar: ["Имя", "Копир.", "Перенос", "Архив"] }
+          },
+          {
+            role: "第 6 张 · Приватность и тёмная тема",
+            badge: "🔒 100% ОФЛАЙН",
+            h1: "Приватность и",
+            h2: "Тёмная тема",
+            sub: "Без облака · Без входа · Бережёт батарею",
+            callout: "Всё хранится только на телефоне",
+            ui: { shield: "100% локальная приватность", p1: "Никаких загрузок в облако", p2: "Регистрация не требуется", p3: "Адаптивная тёмная тема" }
+          }
+        ]
+      },
+      "ar": {
+        brand: "BX بحث الملفات",
+        fgTitle1: "اعثر على أي ملف",
+        fgTitle2: "في أجزاء من الثانية",
+        fgSub: "بحث محلي 100% بدون إنترنت · فهرسة فورية · مدير ملفات شامل",
+        fgPills: ["⚡ بحث فوري", "🎬 عارض مدمج", "🔒 100% بدون نت"],
+        slides: [
+          {
+            role: "第 1 张 · بحث فوري",
+            badge: "⚡ فهرسة محلية فائقة",
+            h1: "بحث فوري",
+            h2: "أثناء الكتابة",
+            sub: "ابحث في أكثر من 50,000 ملف محلي بدون أي تأخير",
+            callout: "48,290 ملفاً مفهرساً · 12ms",
+            ui: { query: "report", ready: "12 ms", chips: ["الكل", "مستندات", "فيديو", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · الملفات الأخيرة",
+            badge: "📂 تصنيفات ذكية",
+            h1: "الملفات الأخيرة",
+            h2: "بلمسة واحدة",
+            sub: "تصفية سريعة للمستندات والوسائط والملفات المضغوطة",
+            callout: "يتتبع التنزيلات الجديدة تلقائياً",
+            ui: { tab: "الأخيرة", sec1: "الآن", sec2: "اليوم", chips: ["الأخيرة", "مستندات", "صور", "فيديو"] }
+          },
+          {
+            role: "第 3 张 · /Android/data",
+            badge: "📁 يدعم Android 11–16",
+            h1: "تصفح المجلدات",
+            h2: "و /Android/data",
+            sub: "وصول عميق عبر SAF مع دعم Shizuku و Root",
+            callout: "دعم SAF و Shizuku جاهز",
+            ui: { banner: "الوصول العميق للملفات جاهز", path: "التخزين > Android > data", items: "ملف" }
+          },
+          {
+            role: "第 4 张 · العارض المدمج",
+            badge: "🎬 عارض شامل مدمج",
+            h1: "معاينة PDF",
+            h2: "والفيديو والنصوص",
+            sub: "تكبير الصور، تشغيل الفيديو 2x، وقراءة ملفات Office",
+            callout: "لا حاجة لتطبيقات خارجية",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x سرعة", actions: ["تفاصيل", "تسمية", "مشاركة", "فتح"] }
+          },
+          {
+            role: "第 5 张 · مدير ملفات شامل",
+            badge: "🗂️ مدير ملفات متكامل",
+            h1: "إدارة وتنظيم",
+            h2: "وفك ضغط ZIP",
+            sub: "تحديد متعدد، نقل، تسمية وفك ضغط ZIP/RAR/7Z",
+            callout: "فك ضغط ZIP · RAR · 7Z",
+            ui: { selected: "تم تحديد 3", selBtns: ["الكل", "نطاق", "عكس"], bar: ["تسمية", "نسخ", "نقل", "فك ضغط"] }
+          },
+          {
+            role: "第 6 张 · الخصوصية والوضع الداكن",
+            badge: "🔒 100% بدون إنترنت",
+            h1: "خصوصية تامة",
+            h2: "والوضع الداكن",
+            sub: "بدون رفع سحابي · بدون حساب · موفر للبطارية",
+            callout: "الفهرسة محلية بالكامل على جهازك",
+            ui: { shield: "خصوصية محلية 100% على جهازك", p1: "لا يتم رفع أي ملفات للسحابة", p2: "لا يتطلب حساباً أو تسجيل دخول", p3: "وضع داكن مريح للعين" }
+          }
+        ]
+      },
+      "id": {
+        brand: "BX Cari File",
+        fgTitle1: "Cari File Apa Pun",
+        fgTitle2: "dalam Milidetik",
+        fgSub: "100% Offline · Indeks Instan · Manajer File Lengkap",
+        fgPills: ["⚡ Cari Sekejap", "🎬 Penampil Bawaan", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ INDEKS LOKAL 0,01d",
+            h1: "Cari Sekejap",
+            h2: "Saat Mengetik",
+            sub: "Telusuri 50.000+ file lokal tanpa jeda",
+            callout: "48.290 file terindeks · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Semua", "Dok", "Video", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 KATEGORI CERDAS",
+            h1: "Temukan File Baru",
+            h2: "Sekali Ketuk",
+            sub: "Filter cepat Dokumen, Media, ZIP & APK",
+            callout: "Lacak unduhan baru otomatis",
+            ui: { tab: "Terbaru", sec1: "Baru Saja", sec2: "Hari Ini", chips: ["Terbaru", "Dok", "Foto", "Video"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 ANDROID 11–16 SIAP",
+            h1: "Jelajah Folder &",
+            h2: "/Android/data",
+            sub: "Akses penyimpanan dalam via SAF, Shizuku & Root",
+            callout: "SAF & Shizuku Siap Pakai",
+            ui: { banner: "Akses Folder Dalam Aktif", path: "Internal > Android > data", items: "file" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 PENAMPIL BAWAAN",
+            h1: "Pratinjau PDF,",
+            h2: "Video & Teks",
+            sub: "Zoom gambar, video 2x & baca dokumen Office",
+            callout: "Tanpa aplikasi pihak ketiga",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Cepat", actions: ["Info", "Ubah", "Bagikan", "Buka"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ MANAJER FILE LENGKAP",
+            h1: "Kelola, Ubah Nama",
+            h2: "& Ekstrak ZIP",
+            sub: "Pilih banyak, pindah & ekstrak ZIP / RAR / 7Z",
+            callout: "Ekstrak ZIP · RAR · 7Z",
+            ui: { selected: "3 Dipilih", selBtns: ["Semua", "Rentang", "Balik"], bar: ["Nama", "Salin", "Pindah", "Ekstrak"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 100% OFFLINE",
+            h1: "Privasi Aman &",
+            h2: "Mode Gelap",
+            sub: "Tanpa unggah cloud · Tanpa login · Hemat baterai",
+            callout: "Semua indeks tetap di perangkat",
+            ui: { shield: "100% Privasi di Perangkat", p1: "Tanpa unggahan cloud atau pelacakan", p2: "Tidak perlu akun atau login", p3: "Mode Gelap adaptif yang nyaman" }
+          }
+        ]
+      },
+      "it-IT": {
+        brand: "BX Cerca File",
+        fgTitle1: "Trova Ogni File",
+        fgTitle2: "in Millisecondi",
+        fgSub: "100% Offline · Indice Istantaneo · Gestore File Completo",
+        fgPills: ["⚡ Ricerca Rapida", "🎬 Visore Integrato", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ INDICE LOCALE 0,01s",
+            h1: "Ricerca Rapida",
+            h2: "Mentre Scrivi",
+            sub: "Cerca tra 50.000+ file locali senza attese",
+            callout: "48.290 file indicizzati · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Tutti", "Doc", "Video", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 CATEGORIE SMART",
+            h1: "File Recenti",
+            h2: "in un Tocco",
+            sub: "Filtri rapidi per Documenti, Media, ZIP e APK",
+            callout: "Traccia subito i nuovi download",
+            ui: { tab: "Recenti", sec1: "Adesso", sec2: "Oggi", chips: ["Recenti", "Doc", "Foto", "Video"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Cartelle Nascoste",
+            h2: "e /Android/data",
+            sub: "Accesso profondo con SAF, Shizuku e Root",
+            callout: "SAF e Shizuku Pronti",
+            ui: { banner: "Accesso Cartelle Profonde Attivo", path: "Interna > Android > data", items: "file" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 VISORE INTEGRATO",
+            h1: "Anteprima PDF,",
+            h2: "Video e Testi",
+            sub: "Zoom fluido, video 2x e lettura file Office",
+            callout: "Senza app di terze parti",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Vel.", actions: ["Info", "Rinomina", "Invia", "Apri"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ FILE MANAGER COMPLETO",
+            h1: "Gestisci, Rinomina",
+            h2: "ed Estrai ZIP",
+            sub: "Selezione multipla e archivi ZIP / RAR / 7Z",
+            callout: "Estrai ZIP · RAR · 7Z",
+            ui: { selected: "3 Selezionati", selBtns: ["Tutti", "Interv.", "Inverti"], bar: ["Rinomina", "Copia", "Sposta", "Estrai"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 100% OFFLINE",
+            h1: "Privacy Totale",
+            h2: "e Modalità Scura",
+            sub: "Zero cloud · Nessun account · Risparmio batteria",
+            callout: "Indicizzazione solo sul dispositivo",
+            ui: { shield: "Privacy 100% sul Dispositivo", p1: "Nessun caricamento sul cloud", p2: "Nessun account richiesto", p3: "Modalità Scura riposante" }
+          }
+        ]
+      },
+      "ms": {
+        brand: "BX Cari Fail",
+        fgTitle1: "Cari Semua Fail",
+        fgTitle2: "dalam Milisaat",
+        fgSub: "100% Luar Talian · Indeks Pantas · Pengurus Fail Lengkap",
+        fgPills: ["⚡ Carian Segera", "🎬 Pemapar Terbina", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ INDEKS SETEMPAT 0.01s",
+            h1: "Carian Segera",
+            h2: "Semasa Menaip",
+            sub: "Cari 50,000+ fail setempat tanpa lengah",
+            callout: "48,290 fail diindeks · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Semua", "Dok", "Video", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 KATEGORI PINTAR",
+            h1: "Fail Terkini",
+            h2: "Satu Sentuhan",
+            sub: "Penapis pantas Dokumen, Media, ZIP & APK",
+            callout: "Jejak muat turun baharu automatik",
+            ui: { tab: "Terkini", sec1: "Sebentar tadi", sec2: "Hari Ini", chips: ["Terkini", "Dok", "Foto", "Video"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 ANDROID 11–16",
+            h1: "Folder Tersembunyi",
+            h2: "& /Android/data",
+            sub: "Akses storan mendalam melalui SAF, Shizuku & Root",
+            callout: "SAF & Shizuku Sedia",
+            ui: { banner: "Akses Folder Mendalam Sedia", path: "Dalaman > Android > data", items: "fail" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 PEMAPAR BERSEPADU",
+            h1: "Pratonton PDF,",
+            h2: "Video & Teks",
+            sub: "Zum lancar, video 2x & baca fail Office",
+            callout: "Tiada aplikasi lain diperlukan",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Laju", actions: ["Info", "Nama", "Kongsi", "Buka"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ PENGURUS FAIL PENUH",
+            h1: "Urus, Namakan",
+            h2: "& Ekstrak ZIP",
+            sub: "Pilih berbilang, alih & ekstrak ZIP / RAR / 7Z",
+            callout: "Ekstrak ZIP · RAR · 7Z",
+            ui: { selected: "3 Dipilih", selBtns: ["Semua", "Julat", "Songsang"], bar: ["Nama", "Salin", "Alih", "Ekstrak"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 100% LUAR TALIAN",
+            h1: "Privasi Terjamin",
+            h2: "& Mod Gelap",
+            sub: "Tiada awan · Tiada log masuk · Jimat bateri",
+            callout: "Semua indeks kekal di peranti",
+            ui: { shield: "Privasi 100% pada Peranti", p1: "Tiada muat naik awan atau jejak", p2: "Tiada akaun diperlukan", p3: "Mod Gelap adaptif yang selesa" }
+          }
+        ]
+      },
+      "th": {
+        brand: "BX ค้นหาไฟล์",
+        fgTitle1: "ค้นหาทุกไฟล์",
+        fgTitle2: "ในเสี้ยววินาที",
+        fgSub: "ออฟไลน์ 100% · ดัชนีทันใจ · ตัวจัดการไฟล์ครบวงจร",
+        fgPills: ["⚡ ค้นหาทันที", "🎬 เปิดดูในตัว", "🔒 ออฟไลน์ 100%"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ ดัชนีในเครื่อง 0.01 วิ",
+            h1: "ค้นหาทันใจ",
+            h2: "ขณะพิมพ์ทันที",
+            sub: "ค้นหาไฟล์ในเครื่องกว่า 50,000+ ไฟล์ไร้การรอ",
+            callout: "ดัชนี 48,290 ไฟล์ · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["ทั้งหมด", "เอกสาร", "วิดีโอ", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 หมวดหมู่อัจฉริยะ",
+            h1: "ไฟล์ล่าสุดและ",
+            h2: "หมวดหมู่ในแตะเดียว",
+            sub: "กรองไฟล์เอกสาร สื่อ ZIP และ APK ได้ทันที",
+            callout: "ติดตามไฟล์ดาวน์โหลดใหม่อัตโนมัติ",
+            ui: { tab: "ล่าสุด", sec1: "เมื่อสักครู่", sec2: "วันนี้", chips: ["ล่าสุด", "เอกสาร", "รูปภาพ", "วิดีโอ"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 รองรับ ANDROID 11–16",
+            h1: "เข้าถึงโฟลเดอร์ลับ",
+            h2: "และ /Android/data",
+            sub: "เปิดดูลึกถึงระดับระบบด้วย SAF, Shizuku และ Root",
+            callout: "SAF และ Shizuku พร้อมใช้งาน",
+            ui: { banner: "พร้อมเข้าถึงโฟลเดอร์ระบบ", path: "เครื่อง > Android > data", items: "ไฟล์" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 ตัวดูไฟล์ในตัว",
+            h1: "พรีวิว PDF,",
+            h2: "วิดีโอ และโค้ด",
+            sub: "ซูมภาพลื่นไหล วิดีโอ 2x และอ่านเอกสาร Office",
+            callout: "ไม่ต้องสลับไปแอปอื่น",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x เร็ว", actions: ["ข้อมูล", "ชื่อ", "แชร์", "เปิด"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ จัดการไฟล์ครบชุด",
+            h1: "จัดการ เปลี่ยนชื่อ",
+            h2: "และแตกไฟล์ ZIP",
+            sub: "เลือกหลายไฟล์ ย้าย และแตกไฟล์ ZIP / RAR / 7Z",
+            callout: "รองรับ ZIP · RAR · 7Z",
+            ui: { selected: "เลือก 3 รายการ", selBtns: ["ทั้งหมด", "ช่วง", "สลับ"], bar: ["ชื่อ", "คัดลอก", "ย้าย", "แตกไฟล์"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 ออฟไลน์ 100%",
+            h1: "ส่วนตัวปลอดภัย",
+            h2: "พร้อมโหมดมืด",
+            sub: "ไม่อัปโหลดคลาวด์ · ไม่ต้องล็อกอิน · ประหยัดแบต",
+            callout: "ข้อมูลทั้งหมดอยู่ในเครื่องคุณ",
+            ui: { shield: "ความเป็นส่วนตัวในเครื่อง 100%", p1: "ไม่อัปโหลดไฟล์ขึ้นคลาวด์", p2: "ไม่ต้องสมัครหรือเข้าสู่ระบบ", p3: "โหมดมืดสบายตา ใช้งานลื่น" }
+          }
+        ]
+      },
+      "tr-TR": {
+        brand: "BX Dosya Ara",
+        fgTitle1: "Her Dosyayı Bul",
+        fgTitle2: "Milisaniyede",
+        fgSub: "%100 Çevrimdışı · Anında Dizin · Tam Dosya Yöneticisi",
+        fgPills: ["⚡ Anında Arama", "🎬 Dahili İzleyici", "🔒 %100 Çevrimdışı"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ 0,01s YEREL DİZİN",
+            h1: "Yazarken",
+            h2: "Anında Arama",
+            sub: "50.000+ yerel dosyada gecikmesiz arama yapın",
+            callout: "48.290 dosya dizinlendi · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Tümü", "Belge", "Video", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 AKILLI FİLTRELER",
+            h1: "Son Dosyalar",
+            h2: "Tek Dokunuşta",
+            sub: "Belge, Medya, ZIP ve APK dosyalarını hemen bulun",
+            callout: "Yeni indirmeleri otomatik izler",
+            ui: { tab: "Son", sec1: "Az Önce", sec2: "Bugün", chips: ["Son", "Belge", "Görsel", "Video"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 ANDROID 11–16 HAZIR",
+            h1: "Gizli Klasörler ve",
+            h2: "/Android/data",
+            sub: "SAF, Shizuku ve Root ile derin depolama erişimi",
+            callout: "SAF ve Shizuku Hazır",
+            ui: { banner: "Derin Klasör Erişimi Hazır", path: "Dahili > Android > data", items: "dosya" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 DAHİLİ GÖRÜNTÜLEYİCİ",
+            h1: "PDF, Video ve",
+            h2: "Metin Önizle",
+            sub: "Akıcı yakınlaştırma, 2x video ve Office okuma",
+            callout: "Ek uygulama gerekmez",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Hız", actions: ["Bilgi", "Ad", "Paylaş", "Aç"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ TAM DOSYA YÖNETİCİSİ",
+            h1: "Yönet, Adlandır",
+            h2: "ve ZIP Çıkar",
+            sub: "Çoklu seçim, taşıma ve ZIP / RAR / 7Z desteği",
+            callout: "ZIP · RAR · 7Z Çıkarma",
+            ui: { selected: "3 Seçili", selBtns: ["Tümü", "Aralık", "Ters"], bar: ["Ad", "Kopyala", "Taşı", "Çıkar"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 %100 ÇEVRİMDIŞI",
+            h1: "Tam Gizlilik ve",
+            h2: "Karanlık Mod",
+            sub: "Bulut yok · Giriş yok · Pil dostu tasarım",
+            callout: "Tüm dizin cihazınızda kalır",
+            ui: { shield: "Cihazda %100 Yerel Gizlilik", p1: "Buluta yükleme veya takip yok", p2: "Hesap veya oturum açma gerekmez", p3: "Göz yormayan Karanlık Mod" }
+          }
+        ]
+      },
+      "vi": {
+        brand: "BX Tìm tệp",
+        fgTitle1: "Tìm mọi tệp tin",
+        fgTitle2: "trong mili-giây",
+        fgSub: "100% Ngoại tuyến · Chỉ mục tức thì · Quản lý tệp đầy đủ",
+        fgPills: ["⚡ Tìm tức thì", "🎬 Xem đa định dạng", "🔒 100% Ngoại tuyến"],
+        slides: [
+          {
+            role: "第 1 张 · 核心秒搜（黄金首图）",
+            badge: "⚡ CHỈ MỤC CỤC BỘ 0,01s",
+            h1: "Tìm kiếm ngay",
+            h2: "khi đang gõ",
+            sub: "Tìm hơn 50.000 tệp cục bộ không chút độ trễ",
+            callout: "48.290 tệp đã lập chỉ mục · 12 ms",
+            ui: { query: "report", ready: "12 ms", chips: ["Tất cả", "Tài liệu", "Video", "ZIP", "APK"] }
+          },
+          {
+            role: "第 2 张 · 最近文件与智能分类",
+            badge: "📂 PHÂN LOẠI THÔNG MINH",
+            h1: "Tệp gần đây",
+            h2: "chỉ một chạm",
+            sub: "Lọc nhanh Tài liệu, Ảnh, Video, ZIP & APK",
+            callout: "Tự động theo dõi tệp vừa tải",
+            ui: { tab: "Gần đây", sec1: "Vừa xong", sec2: "Hôm nay", chips: ["Gần đây", "Tài liệu", "Ảnh", "Video"] }
+          },
+          {
+            role: "第 3 张 · 深层目录与 /Android/data",
+            badge: "📁 HỖ TRỢ ANDROID 11–16",
+            h1: "Duyệt thư mục ẩn",
+            h2: "& /Android/data",
+            sub: "Truy cập sâu qua SAF, Shizuku & Root",
+            callout: "SAF & Shizuku sẵn sàng",
+            ui: { banner: "Truy cập thư mục sâu sẵn sàng", path: "Bộ nhớ > Android > data", items: "tệp" }
+          },
+          {
+            role: "第 4 张 · 内置全格式极速预览",
+            badge: "🎬 TRÌNH XEM TÍCH HỢP",
+            h1: "Xem trước PDF,",
+            h2: "Video & Văn bản",
+            sub: "Thu phóng mượt, phát video 2x & đọc Office",
+            callout: "Không cần ứng dụng ngoài",
+            ui: { title: "Tokyo_Trip_4K.mp4", speed: "2.0x Tốc độ", actions: ["Chi tiết", "Đổi tên", "Chia sẻ", "Mở"] }
+          },
+          {
+            role: "第 5 张 · 全链路文件管理与压缩包",
+            badge: "🗂️ QUẢN LÝ TỆP TOÀN DIỆN",
+            h1: "Quản lý, Đổi tên",
+            h2: "& Giải nén ZIP",
+            sub: "Chọn nhiều tệp, di chuyển & giải nén ZIP/RAR/7Z",
+            callout: "Giải nén ZIP · RAR · 7Z",
+            ui: { selected: "Đã chọn 3", selBtns: ["Tất cả", "Khoảng", "Đảo"], bar: ["Đổi tên", "Chép", "Chuyển", "Giải nén"] }
+          },
+          {
+            role: "第 6 张 · 纯本地隐私与深色模式",
+            badge: "🔒 100% NGOẠI TUYẾN",
+            h1: "Riêng tư tuyệt đối",
+            h2: "& Chế độ tối",
+            sub: "Không tải đám mây · Không đăng nhập · Tiết kiệm pin",
+            callout: "Mọi chỉ mục lưu trên thiết bị",
+            ui: { shield: "Bảo mật 100% trên thiết bị", p1: "Không tải dữ liệu lên đám mây", p2: "Không cần tài khoản hay đăng nhập", p3: "Chế độ tối dịu mắt tự động" }
+          }
+        ]
+      }
+    };
+
+    const THEMES = [
+      { bg1: "#047857", bg2: "#10B981", bg3: "#34D399", glow: "#A7F3D0", badgeBg: "rgba(255,255,255,0.18)", badgeTxt: "#FFFFFF", pillBg: "#064E3B", pillTxt: "#6EE7B7" },
+      { bg1: "#0369A1", bg2: "#0EA5E9", bg3: "#38BDF8", glow: "#BAE6FD", badgeBg: "rgba(255,255,255,0.18)", badgeTxt: "#FFFFFF", pillBg: "#0C4A6E", pillTxt: "#7DD3FC" },
+      { bg1: "#1E3A8A", bg2: "#2563EB", bg3: "#60A5FA", glow: "#BFDBFE", badgeBg: "rgba(255,255,255,0.18)", badgeTxt: "#FFFFFF", pillBg: "#172554", pillTxt: "#93C5FD" },
+      { bg1: "#4338CA", bg2: "#7C3AED", bg3: "#A78BFA", glow: "#DDD6FE", badgeBg: "rgba(255,255,255,0.18)", badgeTxt: "#FFFFFF", pillBg: "#2E1065", pillTxt: "#C4B5FD" },
+      { bg1: "#0F766E", bg2: "#14B8A6", bg3: "#5EEAD4", glow: "#CCFBF1", badgeBg: "rgba(255,255,255,0.18)", badgeTxt: "#FFFFFF", pillBg: "#134E4A", pillTxt: "#5EEAD4" },
+      { bg1: "#060B16", bg2: "#0F172A", bg3: "#064E3B", glow: "#10B981", badgeBg: "rgba(16,185,129,0.2)", badgeTxt: "#6EE7B7", pillBg: "#065F46", pillTxt: "#A7F3D0" }
+    ];
+
+    let currentLang = "en-US";
+    const customUploads = {}; // slideIndex (0..5) -> dataURL
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isRtl(langCode = currentLang) {
+      const found = LANGS.find(l => l.code === langCode);
+      return found ? found.rtl : false;
+    }
+
+    function getLangFolderName(langCode) {
+      const found = LANGS.find(l => l.code === langCode);
+      return found ? `${found.zhName} ${found.code}` : langCode;
+    }
+
+    function fontStack() {
+      return "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans JP', 'Noto Sans KR', 'Leelawadee UI', 'Noto Sans Thai', sans-serif";
+    }
+
+    function fitFontSize(text, maxPxWidth, baseSize, minSize) {
+      let units = 0;
+      for (const ch of String(text)) {
+        units += ch.charCodeAt(0) > 255 ? 1.02 : 0.58;
+      }
+      if (units <= 0) return baseSize;
+      const needed = maxPxWidth / units;
+      return Math.max(minSize, Math.min(baseSize, Math.floor(needed)));
+    }
+
+    /* Brand Logo SVG snippet (BX Blackbox + Magnifier + Lightning) */
+    function renderLogoMark(x, y, size) {
+      const s = size / 100;
+      return `
+        <g transform="translate(${x}, ${y}) scale(${s})">
+          <rect x="0" y="0" width="100" height="100" rx="24" fill="#0B1220" stroke="rgba(56,189,248,0.45)" stroke-width="2.5" />
+          <polygon points="50,15 79,31 79,67 50,83 21,67 21,31" fill="#111C2E" stroke="#38BDF8" stroke-width="3.2" stroke-linejoin="round" />
+          <polyline points="21,31 50,47 79,31" fill="none" stroke="#38BDF8" stroke-width="2.4" opacity="0.7" />
+          <line x1="50" y1="47" x2="50" y2="83" stroke="#38BDF8" stroke-width="2.4" opacity="0.5" />
+          <circle cx="48" cy="50" r="21" fill="#0B1220" stroke="#FFFFFF" stroke-width="5.2" />
+          <polygon points="51,35 38,52 47,52 43,66 58,48 49,48" fill="#FBBF24" />
+          <line x1="63" y1="65" x2="80" y2="82" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" />
+          <line x1="65" y1="67" x2="78" y2="80" stroke="#0EA5E9" stroke-width="3.6" stroke-linecap="round" />
+        </g>
+      `;
+    }
+
+    /* Feature Graphic 1024x500 */
+    function buildFeatureGraphicSVG(langCode = currentLang) {
+      const d = COPY[langCode];
+      const rtl = isRtl(langCode);
+      const ff = fontStack();
+      const textX = rtl ? 968 : 56;
+      const anchor = rtl ? "end" : "start";
+      const phoneX = rtl ? 52 : 636;
+      const logoX = rtl ? 890 : 56;
+      const brandX = rtl ? 872 : 150;
+      const fgTitleSize = Math.min(
+        fitFontSize(d.fgTitle1, 540, 52, 34),
+        fitFontSize(d.fgTitle2, 540, 52, 34)
+      );
+      const fgSubSize = fitFontSize(d.fgSub, 545, 19, 13.5);
+
+      const pillsMarkup = d.fgPills.map((txt, idx) => {
+        const w = 172;
+        const gap = 12;
+        const px = rtl ? (968 - (idx + 1) * w - idx * gap) : (56 + idx * (w + gap));
+        const pSize = fitFontSize(txt, w - 24, 15.5, 12);
+        return `
+          <g>
+            <rect x="${px}" y="392" width="${w}" height="44" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+            <text x="${px + w / 2}" y="420" text-anchor="middle" fill="#ECFDF5" font-size="${pSize}" font-weight="700" font-family="${ff}">${esc(txt)}</text>
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <svg id="svg-feature" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
+          <defs>
+            <linearGradient id="fgBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#07111F" />
+              <stop offset="52%" stop-color="#064E3B" />
+              <stop offset="100%" stop-color="#0D9488" />
+            </linearGradient>
+            <radialGradient id="fgGlow" cx="78%" cy="35%" r="50%">
+              <stop offset="0%" stop-color="#34D399" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+            </radialGradient>
+            <filter id="fgShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.45" />
+            </filter>
+          </defs>
+
+          <rect width="1024" height="500" fill="url(#fgBg)" />
+          <rect width="1024" height="500" fill="url(#fgGlow)" />
+
+          <!-- Subtle decorative grid -->
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="0" y1="100" x2="1024" y2="100" />
+            <line x1="0" y1="200" x2="1024" y2="200" />
+            <line x1="0" y1="300" x2="1024" y2="300" />
+            <line x1="0" y1="400" x2="1024" y2="400" />
+            <line x1="200" y1="0" x2="200" y2="500" />
+            <line x1="400" y1="0" x2="400" y2="500" />
+            <line x1="600" y1="0" x2="600" y2="500" />
+            <line x1="800" y1="0" x2="800" y2="500" />
+          </g>
+
+          <!-- Brand row -->
+          ${renderLogoMark(logoX, 54, 78)}
+          <text x="${brandX}" y="102" text-anchor="${anchor}" fill="#A7F3D0" font-size="26" font-weight="800" font-family="${ff}">${esc(d.brand)}</text>
+
+          <!-- Main Headline -->
+          <text x="${textX}" y="214" text-anchor="${anchor}" fill="#FFFFFF" font-size="${fgTitleSize}" font-weight="900" font-family="${ff}">${esc(d.fgTitle1)}</text>
+          <text x="${textX}" y="280" text-anchor="${anchor}" fill="#6EE7B7" font-size="${fgTitleSize}" font-weight="900" font-family="${ff}">${esc(d.fgTitle2)}</text>
+          <text x="${textX}" y="338" text-anchor="${anchor}" fill="rgba(241,245,249,0.88)" font-size="${fgSubSize}" font-weight="500" font-family="${ff}">${esc(d.fgSub)}</text>
+
+          ${pillsMarkup}
+
+          <!-- Right Phone Preview -->
+          <g filter="url(#fgShadow)" transform="translate(${phoneX}, 44)">
+            <rect x="0" y="0" width="336" height="490" rx="42" fill="#0F172A" stroke="rgba(255,255,255,0.22)" stroke-width="4" />
+            <rect x="14" y="14" width="308" height="462" rx="32" fill="#F8FAFC" />
+            <!-- Search bar -->
+            <rect x="28" y="42" width="280" height="50" rx="25" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5" />
+            <text x="48" y="73" fill="#0F172A" font-size="17" font-weight="700" font-family="${ff}">🔍  report</text>
+            <rect x="230" y="53" width="66" height="28" rx="14" fill="#D1FAE5" />
+            <text x="263" y="72" text-anchor="middle" fill="#047857" font-size="13" font-weight="800" font-family="${ff}">12 ms</text>
+            <!-- Result items -->
+            ${[
+              { name: "Q3_Financial_Report.pdf", meta: "PDF · 2.4 MB · /Documents", badge: "PDF", col: "#EF4444", bg: "#FEE2E2" },
+              { name: "Annual_Report_2026.docx", meta: "DOCX · 1.8 MB · /Download", badge: "DOC", col: "#2563EB", bg: "#DBEAFE" },
+              { name: "Sales_Report_Data.xlsx", meta: "XLSX · 860 KB · /Work", badge: "XLS", col: "#059669", bg: "#D1FAE5" },
+              { name: "Tokyo_Trip_4K.mp4", meta: "MP4 · 142 MB · /DCIM", badge: "MP4", col: "#7C3AED", bg: "#EDE9FE" }
+            ].map((item, i) => `
+              <g transform="translate(28, ${114 + i * 82})">
+                <rect width="280" height="70" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+                <rect x="12" y="14" width="42" height="42" rx="11" fill="${item.bg}" />
+                <text x="33" y="41" text-anchor="middle" fill="${item.col}" font-size="13" font-weight="800" font-family="${ff}">${item.badge}</text>
+                <text x="64" y="34" fill="#0F172A" font-size="14.5" font-weight="700" font-family="${ff}">${item.name}</text>
+                <text x="64" y="54" fill="#64748B" font-size="12" font-family="${ff}">${item.meta}</text>
+              </g>
+            `).join("")}
+          </g>
+        </svg>
+      `;
+    }
+
+    /* Inner Phone Mockup UI for each of the 6 slides (screen area: x=150, y=542, w=780, h=1378) */
+    function renderPhoneScreen(idx, slide, useCustomUploads = true) {
+      const ff = fontStack();
+      const x0 = 150, y0 = 542, w = 780, h = 1378;
+
+      // If user uploaded a custom phone screenshot for this slide
+      if (useCustomUploads && customUploads[idx]) {
+        return `
+          <image href="${customUploads[idx]}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMin slice" />
+        `;
+      }
+
+      const statusBar = (dark) => `
+        <text x="${x0 + 52}" y="${y0 + 52}" fill="${dark ? "#E2E8F0" : "#0F172A"}" font-size="28" font-weight="700" font-family="${ff}">9:41</text>
+        <circle cx="${x0 + w / 2}" cy="${y0 + 40}" r="15" fill="#0B1120" />
+        <g transform="translate(${x0 + w - 165}, ${y0 + 28})" fill="${dark ? "#E2E8F0" : "#0F172A"}">
+          <rect x="0" y="14" width="7" height="12" rx="2" opacity="0.5" />
+          <rect x="11" y="10" width="7" height="16" rx="2" opacity="0.7" />
+          <rect x="22" y="5" width="7" height="21" rx="2" />
+          <rect x="33" y="0" width="7" height="26" rx="2" />
+          <rect x="56" y="4" width="48" height="22" rx="6" fill="none" stroke="${dark ? "#E2E8F0" : "#0F172A"}" stroke-width="2.5" />
+          <rect x="61" y="9" width="34" height="12" rx="3" fill="#10B981" />
+        </g>
+      `;
+
+      // Slide 0: Instant Search as You Type
+      if (idx === 0) {
+        const rows = [
+          { name: "Q3_Financial_Report.pdf", sub: "PDF · 2.4 MB · Today 10:24 · /Documents/Work", tag: "PDF", bg: "#FEE2E2", fg: "#DC2626" },
+          { name: "Annual_Report_2026.docx", sub: "DOCX · 1.8 MB · Yesterday · /Download", tag: "DOC", bg: "#DBEAFE", fg: "#2563EB" },
+          { name: "Sales_Report_Data.xlsx", sub: "XLSX · 860 KB · Nov 24 · /WhatsApp/Docs", tag: "XLS", bg: "#D1FAE5", fg: "#059669" },
+          { name: "Design_Report_Final.pptx", sub: "PPTX · 6.2 MB · Nov 20 · /Documents", tag: "PPT", bg: "#FFEDD5", fg: "#EA580C" },
+          { name: "System_Report_Log.txt", sub: "TXT · 48 KB · Nov 18 · /Download/Logs", tag: "TXT", bg: "#E2E8F0", fg: "#475569" },
+          { name: "Report_Backup_2026.zip", sub: "ZIP · 24.5 MB · Nov 15 · /Archives", tag: "ZIP", bg: "#FEF3C7", fg: "#D97706" }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          <!-- Search Bar -->
+          <rect x="${x0 + 36}" y="${y0 + 96}" width="${w - 72}" height="96" rx="48" fill="#FFFFFF" stroke="#10B981" stroke-width="4" />
+          <text x="${x0 + 78}" y="${y0 + 155}" fill="#0F172A" font-size="34" font-weight="700" font-family="${ff}">🔍   ${esc(slide.ui.query)}<tspan fill="#10B981">|</tspan></text>
+          <rect x="${x0 + w - 216}" y="${y0 + 118}" width="150" height="52" rx="26" fill="#D1FAE5" />
+          <text x="${x0 + w - 141}" y="${y0 + 154}" text-anchor="middle" fill="#047857" font-size="25" font-weight="800" font-family="${ff}">⚡ ${esc(slide.ui.ready)}</text>
+
+          <!-- Category Chips -->
+          ${slide.ui.chips.map((c, i) => {
+            const cw = 132, gx = x0 + 36 + i * (cw + 12);
+            const active = i === 0;
+            return `
+              <rect x="${gx}" y="${y0 + 220}" width="${cw}" height="58" rx="29" fill="${active ? "#10B981" : "#FFFFFF"}" stroke="${active ? "#10B981" : "#CBD5E1"}" stroke-width="2" />
+              <text x="${gx + cw / 2}" y="${y0 + 258}" text-anchor="middle" fill="${active ? "#FFFFFF" : "#334155"}" font-size="25" font-weight="700" font-family="${ff}">${esc(c)}</text>
+            `;
+          }).join("")}
+
+          <!-- Search Results -->
+          ${rows.map((r, i) => {
+            const ry = y0 + 310 + i * 158;
+            return `
+              <g>
+                <rect x="${x0 + 36}" y="${ry}" width="${w - 72}" height="138" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+                <rect x="${x0 + 62}" y="${ry + 28}" width="82" height="82" rx="20" fill="${r.bg}" />
+                <text x="${x0 + 103}" y="${ry + 79}" text-anchor="middle" fill="${r.fg}" font-size="25" font-weight="900" font-family="${ff}">${r.tag}</text>
+                <rect x="${x0 + 168}" y="${ry + 28}" width="118" height="36" rx="8" fill="#FEF08A" opacity="0.65" />
+                <text x="${x0 + 170}" y="${ry + 58}" fill="#0F172A" font-size="30" font-weight="800" font-family="${ff}">${r.name}</text>
+                <text x="${x0 + 170}" y="${ry + 102}" fill="#64748B" font-size="22" font-family="${ff}">${r.sub}</text>
+              </g>
+            `;
+          }).join("")}
+        `;
+      }
+
+      // Slide 1: Recent Files & Smart Categories
+      if (idx === 1) {
+        const recent = [
+          { group: slide.ui.sec1, name: "Boarding_Pass_Tokyo.pdf", sub: "2 min ago · Chrome Downloads · 420 KB", tag: "PDF", bg: "#FEE2E2", fg: "#DC2626" },
+          { group: "", name: "Meeting_Clip_4K.mp4", sub: "18 min ago · WhatsApp Media · 38.4 MB", tag: "MP4", bg: "#EDE9FE", fg: "#7C3AED" },
+          { group: slide.ui.sec2, name: "Project_Assets_v2.zip", sub: "1 hr ago · Telegram · 64.2 MB", tag: "ZIP", bg: "#FEF3C7", fg: "#D97706" },
+          { group: "", name: "Invoice_Nov2026.xlsx", sub: "3 hrs ago · Download · 1.1 MB", tag: "XLS", bg: "#D1FAE5", fg: "#059669" },
+          { group: "", name: "BX_Release_v2.apk", sub: "5 hrs ago · Download · 14.8 MB", tag: "APK", bg: "#E0F2FE", fg: "#0284C7" }
+        ];
+        let cy = y0 + 290;
+        const cards = recent.map((r) => {
+          let header = "";
+          if (r.group) {
+            header = `<text x="${x0 + 48}" y="${cy + 26}" fill="#0284C7" font-size="25" font-weight="800" font-family="${ff}">●  ${esc(r.group)}</text>`;
+            cy += 46;
+          }
+          const block = `
+            ${header}
+            <rect x="${x0 + 36}" y="${cy}" width="${w - 72}" height="142" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+            <rect x="${x0 + 62}" y="${cy + 30}" width="82" height="82" rx="20" fill="${r.bg}" />
+            <text x="${x0 + 103}" y="${cy + 81}" text-anchor="middle" fill="${r.fg}" font-size="25" font-weight="900" font-family="${ff}">${r.tag}</text>
+            <text x="${x0 + 170}" y="${cy + 62}" fill="#0F172A" font-size="30" font-weight="800" font-family="${ff}">${r.name}</text>
+            <text x="${x0 + 170}" y="${cy + 106}" fill="#64748B" font-size="22" font-family="${ff}">${r.sub}</text>
+          `;
+          cy += 164;
+          return block;
+        }).join("");
+
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          <!-- Category Quick Cards -->
+          <rect x="${x0 + 36}" y="${y0 + 96}" width="${w - 72}" height="82" rx="41" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3" />
+          <text x="${x0 + 76}" y="${y0 + 148}" fill="#64748B" font-size="30" font-weight="600" font-family="${ff}">🔍  ${esc(slide.ui.tab)} ...</text>
+          ${slide.ui.chips.map((c, i) => {
+            const cw = 166, gx = x0 + 36 + i * (cw + 14);
+            const active = i === 0;
+            return `
+              <rect x="${gx}" y="${y0 + 202}" width="${cw}" height="62" rx="31" fill="${active ? "#0284C7" : "#FFFFFF"}" stroke="${active ? "#0284C7" : "#CBD5E1"}" stroke-width="2" />
+              <text x="${gx + cw / 2}" y="${y0 + 242}" text-anchor="middle" fill="${active ? "#FFFFFF" : "#334155"}" font-size="26" font-weight="700" font-family="${ff}">${esc(c)}</text>
+            `;
+          }).join("")}
+          ${cards}
+        `;
+      }
+
+      // Slide 2: Deep Storage & /Android/data
+      if (idx === 2) {
+        const folders = [
+          { name: "com.whatsapp", app: "WhatsApp", size: "1.42 GB", count: "2,184", col: "#16A34A", bg: "#DCFCE7" },
+          { name: "org.telegram.messenger", app: "Telegram", size: "894 MB", count: "1,026", col: "#0284C7", bg: "#E0F2FE" },
+          { name: "com.android.chrome", app: "Chrome", size: "412 MB", count: "318", col: "#EA580C", bg: "#FFEDD5" },
+          { name: "com.google.android.apps.docs", app: "Drive Docs", size: "268 MB", count: "194", col: "#2563EB", bg: "#DBEAFE" },
+          { name: "com.mojang.minecraftpe", app: "Minecraft", size: "620 MB", count: "482", col: "#7C3AED", bg: "#EDE9FE" }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          <!-- Breadcrumb -->
+          <rect x="${x0 + 36}" y="${y0 + 96}" width="${w - 72}" height="74" rx="20" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2" />
+          <text x="${x0 + 66}" y="${y0 + 143}" fill="#1E40AF" font-size="26" font-weight="800" font-family="${ff}">📁  ${esc(slide.ui.path)}</text>
+
+          <!-- Authorized Banner -->
+          <rect x="${x0 + 36}" y="${y0 + 194}" width="${w - 72}" height="106" rx="24" fill="#1E3A8A" />
+          <text x="${x0 + 70}" y="${y0 + 242}" fill="#FFFFFF" font-size="28" font-weight="800" font-family="${ff}">✓  ${esc(slide.ui.banner)}</text>
+          <text x="${x0 + 70}" y="${y0 + 278}" fill="#93C5FD" font-size="22" font-weight="600" font-family="${ff}">Android SAF  ·  Shizuku API  ·  Root</text>
+
+          <!-- Folders -->
+          ${folders.map((f, i) => {
+            const fy = y0 + 330 + i * 164;
+            return `
+              <rect x="${x0 + 36}" y="${fy}" width="${w - 72}" height="142" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+              <rect x="${x0 + 62}" y="${fy + 30}" width="82" height="82" rx="22" fill="${f.bg}" />
+              <text x="${x0 + 103}" y="${fy + 84}" text-anchor="middle" fill="${f.col}" font-size="38" font-family="${ff}">📁</text>
+              <text x="${x0 + 170}" y="${fy + 62}" fill="#0F172A" font-size="28" font-weight="800" font-family="${ff}">${f.name}</text>
+              <rect x="${x0 + 170}" y="${fy + 80}" width="136" height="36" rx="10" fill="${f.bg}" />
+              <text x="${x0 + 238}" y="${fy + 106}" text-anchor="middle" fill="${f.col}" font-size="20" font-weight="800" font-family="${ff}">${f.app}</text>
+              <text x="${x0 + 324}" y="${fy + 106}" fill="#64748B" font-size="22" font-weight="600" font-family="${ff}">${f.size} · ${f.count} ${esc(slide.ui.items)}</text>
+            `;
+          }).join("")}
+        `;
+      }
+
+      // Slide 3: Built-in All-Format Viewer
+      if (idx === 3) {
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#090D16" />
+          ${statusBar(true)}
+          <!-- Top Media Bar -->
+          <text x="${x0 + 48}" y="${y0 + 136}" fill="#FFFFFF" font-size="30" font-weight="800" font-family="${ff}">←   ${esc(slide.ui.title)}</text>
+          <text x="${x0 + 96}" y="${y0 + 174}" fill="#94A3B8" font-size="22" font-family="${ff}">10 / 248  ·  4K UHD  ·  60 FPS</text>
+
+          <!-- Video / Media Canvas -->
+          <defs>
+            <linearGradient id="vidScene" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1E1B4B" />
+              <stop offset="50%" stop-color="#4C1D95" />
+              <stop offset="100%" stop-color="#0F766E" />
+            </linearGradient>
+          </defs>
+          <rect x="${x0 + 32}" y="${y0 + 218}" width="${w - 64}" height="520" rx="28" fill="url(#vidScene)" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+          <!-- Stylized skyline / mountains inside video -->
+          <path d="M ${x0 + 32} ${y0 + 620} L ${x0 + 210} ${y0 + 470} L ${x0 + 390} ${y0 + 570} L ${x0 + 580} ${y0 + 410} L ${x0 + w - 32} ${y0 + 560} L ${x0 + w - 32} ${y0 + 738} L ${x0 + 32} ${y0 + 738} Z" fill="rgba(15,23,42,0.55)" />
+          <circle cx="${x0 + 610}" cy="${y0 + 320}" r="56" fill="#FDE68A" opacity="0.88" />
+          <!-- 2x Speed Pill -->
+          <rect x="${x0 + w / 2 - 120}" y="${y0 + 258}" width="240" height="58" rx="29" fill="rgba(15,23,42,0.78)" stroke="#A78BFA" stroke-width="2.5" />
+          <text x="${x0 + w / 2}" y="${y0 + 297}" text-anchor="middle" fill="#FFFFFF" font-size="26" font-weight="800" font-family="${ff}">⏩  ${esc(slide.ui.speed)}</text>
+          <!-- Center Play Button -->
+          <circle cx="${x0 + w / 2}" cy="${y0 + 490}" r="56" fill="rgba(255,255,255,0.22)" stroke="#FFFFFF" stroke-width="3" />
+          <polygon points="${x0 + w / 2 - 14},${y0 + 466} ${x0 + w / 2 - 14},${y0 + 514} ${x0 + w / 2 + 26},${y0 + 490}" fill="#FFFFFF" />
+          <!-- Progress bar -->
+          <rect x="${x0 + 68}" y="${y0 + 686}" width="${w - 136}" height="10" rx="5" fill="rgba(255,255,255,0.24)" />
+          <rect x="${x0 + 68}" y="${y0 + 686}" width="380" height="10" rx="5" fill="#A78BFA" />
+          <circle cx="${x0 + 448}" cy="${y0 + 691}" r="14" fill="#FFFFFF" />
+
+          <!-- Format Preview Strip -->
+          <rect x="${x0 + 32}" y="${y0 + 776}" width="${w - 64}" height="198" rx="28" fill="#161E31" stroke="rgba(255,255,255,0.1)" stroke-width="2" />
+          <text x="${x0 + 66}" y="${y0 + 830}" fill="#E2E8F0" font-size="25" font-weight="700" font-family="${ff}">Built-in Native Readers</text>
+          ${[
+            { l: "PDF", c: "#EF4444" }, { l: "DOCX", c: "#3B82F6" }, { l: "XLSX", c: "#10B981" },
+            { l: "PPTX", c: "#F97316" }, { l: "CODE", c: "#06B6D4" }
+          ].map((b, i) => {
+            const bx = x0 + 64 + i * 134;
+            return `
+              <rect x="${bx}" y="${y0 + 862}" width="118" height="78" rx="18" fill="rgba(255,255,255,0.07)" stroke="${b.c}" stroke-width="2.5" />
+              <text x="${bx + 59}" y="${y0 + 911}" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="900" font-family="${ff}">${b.l}</text>
+            `;
+          }).join("")}
+
+          <!-- Bottom Actions -->
+          <rect x="${x0 + 32}" y="${y0 + 1010}" width="${w - 64}" height="114" rx="28" fill="#1E293B" />
+          ${slide.ui.actions.map((a, i) => {
+            const ax = x0 + 32 + ((w - 64) / 4) * (i + 0.5);
+            const icons = ["ℹ️", "✏️", "📤", "↗️"];
+            return `
+              <text x="${ax}" y="${y0 + 1058}" text-anchor="middle" font-size="30" font-family="${ff}">${icons[i]}</text>
+              <text x="${ax}" y="${y0 + 1098}" text-anchor="middle" fill="#E2E8F0" font-size="22" font-weight="700" font-family="${ff}">${esc(a)}</text>
+            `;
+          }).join("")}
+        `;
+      }
+
+      // Slide 4: Complete File Manager & Archives
+      if (idx === 4) {
+        const items = [
+          { name: "Vacation_2026_Raw.zip", sub: "ZIP · 184 MB · 142 files inside", sel: true, tag: "ZIP", bg: "#FEF3C7", fg: "#D97706" },
+          { name: "Contract_Signed_v3.pdf", sub: "PDF · 3.1 MB · /Documents", sel: true, tag: "PDF", bg: "#FEE2E2", fg: "#DC2626" },
+          { name: "Studio_Audio_Mix.rar", sub: "RAR · 46.8 MB · /Music", sel: true, tag: "RAR", bg: "#EDE9FE", fg: "#7C3AED" },
+          { name: "Design_System_Kit.7z", sub: "7Z · 92.4 MB · /Download", sel: false, tag: "7Z", bg: "#CCFBF1", fg: "#0F766E" },
+          { name: "Notes_Backup.txt", sub: "TXT · 12 KB · /Documents", sel: false, tag: "TXT", bg: "#E2E8F0", fg: "#475569" }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          <!-- Selection Header -->
+          <rect x="${x0 + 36}" y="${y0 + 96}" width="${w - 72}" height="96" rx="24" fill="#0F766E" />
+          <text x="${x0 + 70}" y="${y0 + 155}" fill="#FFFFFF" font-size="32" font-weight="800" font-family="${ff}">✕   ${esc(slide.ui.selected)}</text>
+          ${slide.ui.selBtns.map((b, i) => {
+            const bx = x0 + 368 + i * 124;
+            return `
+              <rect x="${bx}" y="${y0 + 118}" width="112" height="52" rx="16" fill="rgba(255,255,255,0.18)" />
+              <text x="${bx + 56}" y="${y0 + 152}" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="${ff}">${esc(b)}</text>
+            `;
+          }).join("")}
+
+          <!-- Selectable Items -->
+          ${items.map((it, i) => {
+            const iy = y0 + 220 + i * 154;
+            return `
+              <rect x="${x0 + 36}" y="${iy}" width="${w - 72}" height="134" rx="24" fill="${it.sel ? "#F0FDFA" : "#FFFFFF"}" stroke="${it.sel ? "#14B8A6" : "#E2E8F0"}" stroke-width="${it.sel ? 3 : 2}" />
+              <rect x="${x0 + 62}" y="${iy + 27}" width="80" height="80" rx="20" fill="${it.bg}" />
+              <text x="${x0 + 102}" y="${iy + 77}" text-anchor="middle" fill="${it.fg}" font-size="24" font-weight="900" font-family="${ff}">${it.tag}</text>
+              <text x="${x0 + 166}" y="${iy + 60}" fill="#0F172A" font-size="29" font-weight="800" font-family="${ff}">${it.name}</text>
+              <text x="${x0 + 166}" y="${iy + 100}" fill="#64748B" font-size="22" font-family="${ff}">${it.sub}</text>
+              <circle cx="${x0 + w - 82}" cy="${iy + 67}" r="22" fill="${it.sel ? "#14B8A6" : "#FFFFFF"}" stroke="${it.sel ? "#14B8A6" : "#CBD5E1"}" stroke-width="3" />
+              ${it.sel ? `<text x="${x0 + w - 82}" y="${iy + 77}" text-anchor="middle" fill="#FFFFFF" font-size="26" font-weight="900" font-family="${ff}">✓</text>` : ""}
+            `;
+          }).join("")}
+
+          <!-- Bottom Action Dock -->
+          <rect x="${x0 + 36}" y="${y0 + 1012}" width="${w - 72}" height="122" rx="28" fill="#0F172A" />
+          ${slide.ui.bar.map((b, i) => {
+            const bx = x0 + 36 + ((w - 72) / 4) * (i + 0.5);
+            const icons = ["✏️", "📋", "📂", "📦"];
+            return `
+              <text x="${bx}" y="${y0 + 1062}" text-anchor="middle" font-size="30" font-family="${ff}">${icons[i]}</text>
+              <text x="${bx}" y="${y0 + 1106}" text-anchor="middle" fill="#E2E8F0" font-size="23" font-weight="700" font-family="${ff}">${esc(b)}</text>
+            `;
+          }).join("")}
+        `;
+      }
+
+      // Slide 5: 100% Offline, Privacy & Dark Mode
+      const darkRows = [
+        { name: "Tax_Return_2026.pdf", sub: "Local Only · /Documents/Private", tag: "PDF", c: "#F87171" },
+        { name: "Passport_Scan.jpg", sub: "Local Only · /DCIM/Secure", tag: "JPG", c: "#38BDF8" },
+        { name: "Work_Contract.docx", sub: "Local Only · /Documents", tag: "DOC", c: "#60A5FA" }
+      ];
+      return `
+        <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#0B1120" />
+        ${statusBar(true)}
+        <!-- Privacy Shield Card -->
+        <rect x="${x0 + 36}" y="${y0 + 104}" width="${w - 72}" height="430" rx="32" fill="#111C2E" stroke="#10B981" stroke-width="3" />
+        <circle cx="${x0 + w / 2}" cy="${y0 + 194}" r="54" fill="rgba(16,185,129,0.16)" stroke="#34D399" stroke-width="3" />
+        <text x="${x0 + w / 2}" y="${y0 + 212}" text-anchor="middle" font-size="48" font-family="${ff}">🛡️</text>
+        <text x="${x0 + w / 2}" y="${y0 + 296}" text-anchor="middle" fill="#FFFFFF" font-size="32" font-weight="900" font-family="${ff}">${esc(slide.ui.shield)}</text>
+
+        ${[slide.ui.p1, slide.ui.p2, slide.ui.p3].map((p, i) => `
+          <text x="${x0 + 88}" y="${y0 + 364 + i * 54}" fill="#6EE7B7" font-size="26" font-weight="700" font-family="${ff}">✓   <tspan fill="#E2E8F0" font-weight="600">${esc(p)}</tspan></text>
+        `).join("")}
+
+        <!-- Dark Mode Live Preview List -->
+        <rect x="${x0 + 36}" y="${y0 + 570}" width="${w - 72}" height="82" rx="41" fill="#1E293B" stroke="#334155" stroke-width="2" />
+        <text x="${x0 + 78}" y="${y0 + 622}" fill="#94A3B8" font-size="28" font-weight="600" font-family="${ff}">🌙  Dark Mode · Local Search</text>
+
+        ${darkRows.map((r, i) => {
+          const dy = y0 + 680 + i * 150;
+          return `
+            <rect x="${x0 + 36}" y="${dy}" width="${w - 72}" height="130" rx="24" fill="#151F32" stroke="#1E293B" stroke-width="2" />
+            <rect x="${x0 + 62}" y="${dy + 25}" width="80" height="80" rx="20" fill="rgba(255,255,255,0.06)" />
+            <text x="${x0 + 102}" y="${dy + 74}" text-anchor="middle" fill="${r.c}" font-size="24" font-weight="900" font-family="${ff}">${r.tag}</text>
+            <text x="${x0 + 166}" y="${dy + 58}" fill="#F8FAFC" font-size="29" font-weight="800" font-family="${ff}">${r.name}</text>
+            <text x="${x0 + 166}" y="${dy + 98}" fill="#94A3B8" font-size="22" font-family="${ff}">🔒 ${r.sub}</text>
+          `;
+        }).join("")}
+      `;
+    }
+
+    /* Full 1080x1920 Store Screenshot SVG */
+    function buildScreenshotSVG(idx, langCode = currentLang, useCustomUploads = true) {
+      const slide = COPY[langCode].slides[idx];
+      const t = THEMES[idx];
+      const ff = fontStack();
+      const clipId = `phoneClip_${idx}`;
+      const gradId = `slideGrad_${idx}`;
+      const glowId = `slideGlow_${idx}`;
+      const shadowId = `phoneShadow_${idx}`;
+
+      const hSize = Math.min(
+        fitFontSize(slide.h1, 930, 82, 58),
+        fitFontSize(slide.h2, 930, 82, 58)
+      );
+      const subSize = fitFontSize(slide.sub, 940, 33, 24);
+      const calloutSize = fitFontSize(slide.callout, 580, 30, 22);
+
+      return `
+        <svg id="svg-slide-${idx}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${t.bg1}" />
+              <stop offset="55%" stop-color="${t.bg2}" />
+              <stop offset="100%" stop-color="${t.bg3}" />
+            </linearGradient>
+            <radialGradient id="${glowId}" cx="50%" cy="18%" r="58%">
+              <stop offset="0%" stop-color="${t.glow}" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="${t.glow}" stop-opacity="0" />
+            </radialGradient>
+            <filter id="${shadowId}" x="-15%" y="-10%" width="130%" height="125%">
+              <feDropShadow dx="0" dy="28" stdDeviation="28" flood-color="#000000" flood-opacity="0.38" />
+            </filter>
+            <clipPath id="${clipId}">
+              <rect x="150" y="542" width="780" height="1378" rx="64" />
+            </clipPath>
+          </defs>
+
+          <!-- Background -->
+          <rect width="1080" height="1920" fill="url(#${gradId})" />
+          <rect width="1080" height="1920" fill="url(#${glowId})" />
+          <circle cx="940" cy="240" r="260" fill="#FFFFFF" opacity="0.06" />
+          <circle cx="120" cy="620" r="210" fill="#FFFFFF" opacity="0.05" />
+
+          <!-- Eyebrow Badge -->
+          <g>
+            <rect x="260" y="76" width="560" height="62" rx="31" fill="${t.badgeBg}" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+            <text x="540" y="117" text-anchor="middle" fill="${t.badgeTxt}" font-size="26" font-weight="800" letter-spacing="1" font-family="${ff}">${esc(slide.badge)}</text>
+          </g>
+
+          <!-- Big Readable Headline (Visible at thumbnail size!) -->
+          <text x="540" y="242" text-anchor="middle" fill="#FFFFFF" font-size="${hSize}" font-weight="900" font-family="${ff}">${esc(slide.h1)}</text>
+          <text x="540" y="344" text-anchor="middle" fill="#FFFFFF" font-size="${hSize}" font-weight="900" font-family="${ff}">${esc(slide.h2)}</text>
+
+          <!-- Subtitle -->
+          <text x="540" y="422" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-size="${subSize}" font-weight="600" font-family="${ff}">${esc(slide.sub)}</text>
+
+          <!-- Android Phone Hardware Frame -->
+          <g filter="url(#${shadowId})">
+            <rect x="124" y="516" width="832" height="1450" rx="84" fill="#0B1120" stroke="rgba(255,255,255,0.28)" stroke-width="6" />
+            <!-- Side buttons -->
+            <rect x="956" y="740" width="8" height="130" rx="4" fill="#334155" />
+            <rect x="956" y="905" width="8" height="80" rx="4" fill="#334155" />
+          </g>
+
+          <!-- Phone Screen Content -->
+          <g clip-path="url(#${clipId})">
+            ${renderPhoneScreen(idx, slide, useCustomUploads)}
+          </g>
+
+          <!-- Floating 3D Callout Pill -->
+          <g filter="url(#${shadowId})">
+            <rect x="190" y="1754" width="700" height="84" rx="42" fill="${t.pillBg}" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" />
+            <text x="540" y="1807" text-anchor="middle" fill="${t.pillTxt}" font-size="${calloutSize}" font-weight="800" font-family="${ff}">✦  ${esc(slide.callout)}  ✦</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function normalizeBrowserLang(raw) {
+      if (!raw) return null;
+      const lower = String(raw).toLowerCase().replace(/_/g, "-");
+      const exact = LANGS.find(l => l.code.toLowerCase() === lower);
+      if (exact) return exact.code;
+      if (lower.startsWith("zh")) {
+        if (lower.includes("tw") || lower.includes("hk") || lower.includes("mo") || lower.includes("hant")) {
+          return "zh-TW";
+        }
+        return "zh-CN";
+      }
+      if (lower === "in" || lower.startsWith("in-") || lower === "id" || lower.startsWith("id-")) {
+        return "id";
+      }
+      if (lower.startsWith("ms")) return "ms";
+      if (lower.startsWith("vi")) return "vi";
+      if (lower.startsWith("th")) return "th";
+      if (lower.startsWith("tr")) return "tr-TR";
+      if (lower.startsWith("it")) return "it-IT";
+      if (lower.startsWith("ja")) return "ja-JP";
+      if (lower.startsWith("ko")) return "ko-KR";
+      if (lower.startsWith("de")) return "de-DE";
+      if (lower.startsWith("fr")) return "fr-FR";
+      if (lower.startsWith("pt")) return "pt-BR";
+      if (lower.startsWith("ru")) return "ru-RU";
+      if (lower.startsWith("ar")) return "ar";
+      if (lower.startsWith("es")) {
+        return LANGS.find(l => l.code.startsWith("es"))?.code || "en-US";
+      }
+      if (lower.startsWith("en")) return "en-US";
+      return null;
+    }
+
+    function detectInitialLang() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = normalizeBrowserLang(params.get("lang"));
+      if (qLang) return qLang;
+      const list = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || "en-US"];
+      for (const item of list) {
+        const matched = normalizeBrowserLang(item);
+        if (matched) return matched;
+      }
+      return "en-US";
+    }
+
+    const langSelect = document.getElementById("langSelect");
+    LANGS.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.code;
+      opt.textContent = item.label;
+      langSelect.appendChild(opt);
+    });
+
+    function applyLanguage(langCode) {
+      if (!COPY[langCode] || !STORE_LISTINGS[langCode]) langCode = "en-US";
+      currentLang = langCode;
+      langSelect.value = langCode;
+
+      const meta = LANGS.find(l => l.code === langCode);
+      const rtl = !!(meta && meta.rtl);
+      document.documentElement.lang = langCode;
+      document.documentElement.dir = rtl ? "rtl" : "ltr";
+
+      const store = STORE_LISTINGS[langCode];
+      const ui = UI_CHROME[langCode] || UI_CHROME["en-US"];
+
+      document.title = store.title + " · OneLeaf Studio";
+      document.getElementById("uiBackHome").textContent = ui.backHome;
+      document.getElementById("uiFooterHome").textContent = ui.backHome;
+      document.getElementById("uiOfflineBadge").textContent = "🛡️ " + ui.offlineBadge;
+      document.getElementById("appTitle").textContent = store.title;
+      document.getElementById("appShort").textContent = store.short;
+      document.getElementById("appFullDesc").textContent = store.full;
+      document.getElementById("uiPlayBtn").textContent = "▶ " + ui.getOnPlay;
+      document.getElementById("uiApkFold").textContent = "📦 " + ui.apkFold;
+      document.getElementById("uiDirectDl").textContent = ui.directDl;
+      document.getElementById("uiMirror1").textContent = ui.mirror1;
+      document.getElementById("uiMirror2").textContent = ui.mirror2;
+      document.getElementById("uiMirror3").textContent = ui.mirror3;
+      document.getElementById("uiScreenshotsTitle").textContent = ui.screenshotsTitle;
+      document.getElementById("uiTapToZoom").textContent = ui.tapToZoom;
+      document.getElementById("uiBannerTitle").textContent = ui.bannerTitle;
+      document.getElementById("uiAboutTitle").textContent = ui.aboutTitle;
+      document.getElementById("uiPrivacy").textContent = ui.privacy;
+      document.getElementById("uiTerms").textContent = ui.terms;
+
+      document.getElementById("fgFrame").innerHTML = buildFeatureGraphicSVG(langCode);
+
+      const rail = document.getElementById("shotsRail");
+      rail.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const card = document.createElement("div");
+        card.className = "shot-item";
+        card.innerHTML = buildScreenshotSVG(i, langCode, false);
+        card.addEventListener("click", () => {
+          document.getElementById("lightboxInner").innerHTML = buildScreenshotSVG(i, currentLang, false);
+          document.getElementById("lightbox").classList.add("open");
+        });
+        rail.appendChild(card);
+      }
+    }
+
+    langSelect.addEventListener("change", (e) => {
+      applyLanguage(e.target.value);
+    });
+
+    document.getElementById("lightbox").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let next = "dark";
+      if (cur === "dark") next = "light";
+      else if (cur === "light") next = "dark";
+      else next = prefersDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+    });
+
+    applyLanguage(detectInitialLang());
+  </script>
+</body>
+</html>

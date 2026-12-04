@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaf Batch Rename · OneLeaf Studio</title>
+  <link rel="icon" type="image/png" href="../app_icon_batch_rename_512.png" />
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #065F46;
+      --primary-light: rgba(16, 185, 129, 0.12);
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0B1120;
+      --bg-card: #111827;
+      --bg-elevated: #1E293B;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border: #1F2937;
+      --primary-light: rgba(16, 185, 129, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      [data-theme="auto"] {
+        --bg-page: #0B1120;
+        --bg-card: #111827;
+        --bg-elevated: #1E293B;
+        --text-primary: #F8FAFC;
+        --text-secondary: #CBD5E1;
+        --text-muted: #94A3B8;
+        --border: #1F2937;
+        --primary-light: rgba(16, 185, 129, 0.16);
+        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] header { background: rgba(11, 17, 32, 0.88); }
+    @media (prefers-color-scheme: dark) {
+      [data-theme="auto"] header { background: rgba(11, 17, 32, 0.88); }
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .back-link img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-select, .ctrl-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      object-fit: cover;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .hero-short {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .apk-fold {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .apk-fold > summary {
+      list-style: none;
+      display: inline-flex;
+      user-select: none;
+    }
+
+    .apk-fold > summary::-webkit-details-marker { display: none; }
+
+    .apk-fold[open] > summary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .apk-links {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .section-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .fg-frame {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .shots-rail {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .shot-item {
+      flex: 0 0 220px;
+      scroll-snap-align: start;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: zoom-in;
+      background: #0B1120;
+      transition: transform 0.2s ease;
+    }
+
+    .shot-item:hover { transform: translateY(-2px); }
+
+    .shot-item svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .desc-body {
+      white-space: pre-wrap;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      line-height: 1.72;
+      word-break: break-word;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover { color: var(--primary); }
+
+    /* Lightbox modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-inner {
+      width: min(420px, 92vw);
+      max-height: 90vh;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-inner svg {
+      width: 100%;
+      height: auto;
+      max-height: 88vh;
+      display: block;
+    }
+
+    @media (max-width: 680px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+        padding: 22px 18px;
+      }
+      .offline-pill { align-self: center; }
+      .actions-row { justify-content: center; }
+      .apk-links { justify-content: center; }
+      .shot-item { flex: 0 0 185px; }
+      .hero-title { font-size: 1.42rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="../index.html" class="back-link" id="backHomeLink">
+        <img src="../app_icon_batch_rename_512.png" alt="icon" />
+        <span id="uiBackHome">All OneLeaf Apps</span>
+      </a>
+      <div class="nav-controls">
+        <select class="ctrl-select" id="langSelect" aria-label="Language"></select>
+        <button class="ctrl-btn" id="themeBtn" type="button">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-card">
+      <img src="../app_icon_batch_rename_512.png" alt="Leaf Batch Rename" class="hero-icon" />
+      <div class="hero-meta">
+        <span class="offline-pill" id="uiOfflineBadge"></span>
+        <h1 class="hero-title" id="appTitle"></h1>
+        <p class="hero-short" id="appShort"></p>
+        <div class="actions-row">
+          <a href="https://play.google.com/store/apps/details?id=com.oneleaf.batchrename.play" target="_blank" class="btn-primary" id="uiPlayBtn"></a>
+        </div>
+        <!-- 国内版后续正式发布后，可将下方链接替换为国内版独立 APK 下载地址 -->
+        <details class="apk-fold">
+          <summary class="btn-secondary" id="uiApkFold"></summary>
+          <div class="apk-links">
+            <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiDirectDl"></a>
+            <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror1"></a>
+            <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror2"></a>
+            <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror3"></a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card-section">
+      <div class="section-head">
+        <h2 class="section-title" id="uiScreenshotsTitle"></h2>
+        <span class="section-hint" id="uiTapToZoom"></span>
+      </div>
+      <div class="shots-rail" id="shotsRail"></div>
+    </section>
+
+    <section class="card-section">
+      <div class="section-head">
+        <h2 class="section-title" id="uiBannerTitle"></h2>
+      </div>
+      <div class="fg-frame" id="fgFrame"></div>
+    </section>
+
+    <section class="card-section">
+      <div class="section-head">
+        <h2 class="section-title" id="uiAboutTitle"></h2>
+      </div>
+      <div class="desc-body" id="appFullDesc"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <a href="https://ktlshu.github.io/privacy-policy/rename" target="_blank" id="uiPrivacy"></a>
+      <a href="../terms_of_service_rename.html" target="_blank" id="uiTerms"></a>
+      <a href="../index.html" id="uiFooterHome">OneLeaf Studio</a>
+      <a href="mailto:KTLShu@163.com">KTLShu@163.com</a>
+    </div>
+    <div>© 2026 OneLeaf Studio. All rights reserved.</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner" id="lightboxInner"></div>
+  </div>
+
+  <script>
+    const STORE_LISTINGS = {"en-US": {"title": "Leaf Batch Rename", "short": "Batch rename files & folders with RegEx, variables, presets, preview, and undo.", "full": "Leaf Batch Rename is a fast, local-first utility for batch renaming files and folders on Android.\n\nWhether you are organizing camera photos, TV episodes, music tracks, or work documents, Leaf Batch Rename lets you configure flexible rules, inspect every change before applying, and revert mistakes with one tap.\n\n━━━━━━━━━━━━━━━━━━━\nFLEXIBLE RENAMING RULES\n━━━━━━━━━━━━━━━━━━━\n• Find & Replace / RegEx: Replace plain text with case-sensitive or whole-word matching, or use Regular Expressions with capture group back-references ($1, $2).\n• Prefix, Suffix, Trim & Positional Insert: Add text to the start or end, trim characters from the beginning or end, or insert text at any character index (counting from start or end).\n• Dynamic Variables: Insert file metadata inline with \"+ Vars\" toggles, including modified date, modified time, parent folder name, original name, extension, file size, sequence index, and random codes.\n• Incremental Numbering: Generate sequential numbers with custom start values, steps, and zero-padding (such as 001, 002), placed as prefix, suffix, or full base name.\n• Change Case: Convert names to UPPERCASE, lowercase, Title Case, or Sentence case.\n• Extension Normalization: Standardize extensions to lowercase or uppercase (such as .JPG to .jpg) or replace extensions without touching base names (folders are skipped automatically).\n• Multi-Rule Pipeline: Chain replacement, affixes, numbering, case conversion, and extension normalization in a single pass.\n• Rule Presets: Start faster with built-in templates (Remove Spaces, Strip [Tags], Date Prefix, Parent Prefix, Normalize, Sequence Archive) or save and manage your own presets.\n\n━━━━━━━━━━━━━━━━━━━\nSAFE PREVIEW & EXECUTION\n━━━━━━━━━━━━━━━━━━━\n• Real-Time Before/After Preview: See every filename change instantly with diff highlights. Expand full filenames globally or tap any row to inspect and long-press to copy names.\n• Conflict Detection & Auto-Resolve: Duplicate names, empty names, and illegal characters are flagged automatically, with one-tap auto suffix (_1) resolution.\n• Deadlock-Free Swaps: Safely executes chained or swapped renames (such as A to B and B to A) using two-phase staging, and processes deeper subfolders safely.\n• Undo History: Saves local snapshots of recent rename batches so you can roll back changes anytime.\n\n━━━━━━━━━━━━━━━━━━━\nCONVENIENT WORKSPACE\n━━━━━━━━━━━━━━━━━━━\n• Multiple Input Sources: Add all files in a folder, import direct subfolders, pick individual files, filter via fast local search, or receive files from other apps via Android Share.\n• Cross-Folder Collection: When items come from multiple folders, move or copy them into one unified folder with automatic _1 conflict handling and progress tracking before renaming.\n• Custom Ordering: Sort the workspace by name, modified time, or size, or drag items into your preferred order before numbering.\n\n━━━━━━━━━━━━━━━━━━━\n100% LOCAL & PRIVACY-FIRST\n━━━━━━━━━━━━━━━━━━━\n• Offline Execution: All rule evaluation, file renaming, and undo snapshots stay strictly on your device. No files or personal filenames are uploaded to any server.\n• Permission Transparency: Leaf Batch Rename requests All Files Access (MANAGE_EXTERNAL_STORAGE) solely to read, organize, and rename local files and folders you select across device storage.\n• Adaptive Interface: Supports Edge-to-Edge layout and Light / Dark themes."}, "zh-CN": {"title": "一叶批量重命名", "short": "纯本地文件与文件夹批量重命名工具：支持流水线规则、正则、动态变量、全名预览与一键撤销。", "full": "「一叶批量重命名（Leaf Batch Rename）」是一款专为 Android 打造的纯本地文件与文件夹批量重命名工具。\n\n无论是整理手机相册、影视剧集、音乐曲目，还是归档办公文档，都可以借助灵活的规则组合快速完成改名，并在执行前清晰预览每一项变化。\n\n━━━━━━━━━━━━━━━━━━━\n丰富灵活的重命名规则\n━━━━━━━━━━━━━━━━━━━\n• 查找与正则替换：支持区分大小写、整词匹配，以及正则表达式与捕获组反向引用（$1、$2）。\n• 前后缀、截取与按位置插入：支持添加前后缀、删除开头或末尾指定字数，以及按字符索引（支持从末尾倒数）精准插入内容。\n• 动态变量插入：支持在输入框旁一键展开「+ 变量」并插入修改日期、修改时间、父目录名、原文件名、原后缀、文件大小、序号及随机码。\n• 递增与补零编号：可自定义起始值、步长与补零位数（如 001、002），支持加在开头、末尾或直接替换主文件名。\n• 大小写转换：一键转为全大写、全小写、单词首字母大写或句首大写。\n• 扩展名规整：单独将后缀统一为小写或大写（如 .JPG → .jpg），或替换为自定义扩展名，自动跳过文件夹。\n• 多规则流水线：按顺序叠加替换、前后缀/截取、编号、大小写与扩展名规整，一次运行完成多项处理。\n• 模板预设管理：内置常用模板（移除空格、清除[标签]、日期前缀、父目录前缀、规范命名、序号归档），并支持保存与删除个人常用规则模板。\n\n━━━━━━━━━━━━━━━━━━━\n实时预览与安全保障\n━━━━━━━━━━━━━━━━━━━\n• 全名对比与差异高亮：实时展示改名前后对比及变更字符高亮；支持全局「展开全名」与单行点击原地展开/收起，长按即可复制原名或新名。\n• 冲突检测与一键避让：自动标红提示重名冲突、空文件名或非法字符，支持开启自动避让或一键顺延后缀（_1）。\n• 防死锁两阶段执行：自动处理 A↔B 互换等链式重名碰撞，并按自底向上顺序安全处理嵌套目录与子项。\n• 一键撤销历史：自动记录最近批量重命名快照，误操作后可随时回滚恢复原文件名。\n\n━━━━━━━━━━━━━━━━━━━\n灵活的工作台导入与整理\n━━━━━━━━━━━━━━━━━━━\n• 多通道添加项目：支持导入整个目录内文件、导入直接子文件夹、自由多选文件、通过文件闪搜快速筛选导入，以及接收其他应用分享的文件。\n• 跨目录归集整理：从多个目录挑选项目后，支持一键移动或复制到统一文件夹（支持现场新建目录、同名 _1 自动顺延避让、进度展示与取消）。\n• 自定义排序：支持按名称、时间、大小排序，或直接拖拽调整顺序，精确控制编号结果。\n\n━━━━━━━━━━━━━━━━━━━\n纯本地运行，隐私安全\n━━━━━━━━━━━━━━━━━━━\n• 100% 本地处理：所有规则计算、磁盘重命名与撤销历史均在设备本地完成，不上传任何文件或文件名数据。\n• 权限说明：应用仅在本地扫描、归集与批量重命名用户选定存储位置的文件或文件夹时，申请「所有文件访问权限（MANAGE_EXTERNAL_STORAGE）」。\n• 现代界面：适配全面屏 Edge-to-Edge 视觉与浅色 / 深色模式。"}, "zh-TW": {"title": "一葉批次重命名", "short": "純本機檔案與資料夾批次重新命名工具：支援流水線規則、正規式、動態變數與一鍵復原。", "full": "「一葉批次重命名（Leaf Batch Rename）」是一款專為 Android 打造的純本機檔案與資料夾批次重新命名工具。\n\n無論是整理手機相片、影視劇集、音訊檔案，或是歸檔辦公文件，都能透過彈性的規則組合快速完成更名，並在執行前清楚檢視每一項變更。\n\n━━━━━━━━━━━━━━━━━━━\n多元彈性的命名規則\n━━━━━━━━━━━━━━━━━━━\n• 尋找與正規取代：支援區分大小寫、全字相符，以及正規表達式與群組反向引用（$1、$2）。\n• 前後綴、擷取與依位置插入：支援新增前後綴、刪除開頭或結尾指定字數，以及依字元索引（支援從結尾倒數）精準插入文字。\n• 動態變數插入：支援在輸入框旁一鍵展開「+ 變數」，自動帶入修改日期、修改時間、父目錄名稱、原檔名、原副檔名、檔案大小、序號及隨機碼。\n• 遞增與補零編號：可自訂起始值、步長與補零位數（如 001、002），支援加在開頭、結尾或直接取代主檔名。\n• 大小寫轉換：一鍵轉換為全大寫、全小寫、單詞首字母大寫或句首大寫。\n• 副檔名整理：單獨將副檔名統一為小寫或大寫（如 .JPG → .jpg），或替換為自訂副檔名，自動略過資料夾。\n• 多規則流水線：依序串接取代、前後綴/擷取、編號、大小寫與副檔名整理，一次完成多項處理。\n• 範本預設管理：內建常用範本（移除空格、清除[標籤]、日期前綴、父目錄前綴、規範命名、序號歸檔），並支援儲存與刪除個人規則範本。\n\n━━━━━━━━━━━━━━━━━━━\n即時預覽與安全防護\n━━━━━━━━━━━━━━━━━━━\n• 全名對比與差異標亮：即時顯示更名前後對比與變更字元標亮；支援全域「展開全名」與單行點擊原地展開/收合，長按即可複製原名或新名。\n• 衝突偵測與一鍵避讓：自動標紅提示重名衝突、空白檔名或非法字元，支援自動避讓或一鍵順延後綴（_1）。\n• 防死鎖兩階段執行：安全處理 A↔B 互換等鏈式碰撞，並由深層至淺層依序處理資料夾與子項目。\n• 一鍵復原歷史：自動保存近期批次更名快照，誤操作時可隨時還原原始檔名。\n\n━━━━━━━━━━━━━━━━━━━\n彈性的工作區匯入與整理\n━━━━━━━━━━━━━━━━━━━\n• 多來源加入項目：支援匯入資料夾內檔案、匯入直屬子資料夾、自由多選檔案、透過檔案閃搜篩選匯入，以及接收其他應用程式分享的檔案。\n• 跨目錄集中整理：從不同資料夾挑選項目後，支援一鍵移動或複製至統一目錄（支援現場新建資料夾、同名 _1 自動順延避讓、進度顯示與取消）。\n• 自訂排序：支援依名稱、時間、大小排序，或直接拖曳調整順序以精確控制編號。\n\n━━━━━━━━━━━━━━━━━━━\n純本機運作，守護隱私\n━━━━━━━━━━━━━━━━━━━\n• 100% 本機執行：所有規則運算、重新命名與復原紀錄皆於裝置本機完成，絕不上傳任何檔案或檔名資訊。\n• 權限說明：僅為讀取、集中整理及重新命名您所選本機目錄與檔案，申請「所有檔案存取權（MANAGE_EXTERNAL_STORAGE）」。\n• 現代介面：完整適配滿版 Edge-to-Edge 版面與淺色 / 深色模式。"}, "ja-JP": {"title": "リーフ一括リネーム", "short": "正規表現・動的変数・連結ルール・リアルタイム比較プレビュー・元に戻す機能に対応した、完全ローカルの一括リネームツール。", "full": "「リーフ一括リネーム（Leaf Batch Rename）」は、Android 端末内のファイルやフォルダを安全かつ高速にまとめて名前変更できる完全ローカルのユーティリティです。\n\n写真や動画、音楽ファイル、仕事用ドキュメントの整理まで、柔軟なルール設定と実行前の比較プレビューで作業時間を大幅に短縮します。\n\n━━━━━━━━━━━━━━━━━━━\n多彩なリネームルール\n━━━━━━━━━━━━━━━━━━━\n• 検索と置換 / 正規表現（RegEx）：大文字・小文字の区別や単語単位の一致、キャプチャグループの後方参照（$1、$2）に対応。\n• 接頭辞・接尾辞・トリミング・位置挿入：先頭や末尾への文字追加、指定文字数の削除、先頭または末尾からの位置指定挿入が可能です。\n• 動的変数：入力欄横の「+ 変数」スイッチから、更新日、更新時刻、親フォルダ名、元のファイル名、拡張子、ファイルサイズ、連番、ランダムコードを自動挿入できます。\n• 連番・ゼロ埋め：開始番号、増分、桁数（001、002 など）を指定し、先頭・末尾への追加やベース名の置き換えが行えます。\n• 大文字・小文字変換：すべて大文字、すべて小文字、単語の先頭を大文字、文頭を大文字に一括変換します。\n• 拡張子の統一・変更：ベース名を保ったまま拡張子のみを小文字/大文字へ統一（.JPG → .jpg など）または任意の拡張子へ置換します（フォルダは自動スキップ）。\n• パイプライン連結：置換・接辞・連番・ケース変換・拡張子整理を順番に組み合わせて一括適用できます。\n• プリセットテンプレート：よく使う内蔵テンプレート（空白削除、タグ削除、日付接頭辞など）に加え、独自ルールの保存・再利用・削除が可能です。\n\n━━━━━━━━━━━━━━━━━━━\n安全なプレビューと実行\n━━━━━━━━━━━━━━━━━━━\n• 全文プレビューと差分ハイライト：変更前後の名前と差分箇所をリアルタイム表示。「全名表示」の切替や行タップでの展開/折りたたみ、長押しでのコピーに対応。\n• 重複検出と自動回避：名前重複・空欄・禁止文字を赤く警告し、自動回避またはワンタップの「_1」連番付与で衝突を解消します。\n• デッドロック防止のリネーム処理：A↔B の入れ替えなど相互衝突を 2 段階処理で安全に回避し、深い階層から順に処理します。\n• ワンタップで元に戻す（Undo）：直近のバッチ処理履歴をローカル保存し、いつでも元のファイル名へ復元できます。\n\n━━━━━━━━━━━━━━━━━━━\n柔軟なファイル追加と整理\n━━━━━━━━━━━━━━━━━━━\n• 多様な取り込み方法：フォルダ内ファイル一括、直下サブフォルダ、複数ファイル選択、高速検索からの絞り込み、他アプリからの共有受け取りに対応。\n• 複数フォルダから1か所に集約：異なるフォルダから選んだファイルを1つのフォルダへまとめて移動・コピーできます（新規フォルダ作成、_1 自動重複回避、進捗表示に対応）。\n• 並び替え：名前・更新日時・サイズ順のほか、ドラッグ操作で連番順を自由に調整できます。\n\n━━━━━━━━━━━━━━━━━━━\n完全ローカル＆プライバシー配慮\n━━━━━━━━━━━━━━━━━━━\n• オフライン動作：すべての判定、リネーム処理、履歴保存は端末内のみで完結し、ファイルやファイル名を外部サーバーへ送信しません。\n• 権限について：「すべてのファイルへのアクセス（MANAGE_EXTERNAL_STORAGE）」は、選択したローカルのファイルおよびフォルダの読み込み・整理・名前変更のみに使用します。\n• モダン UI：Edge-to-Edge 表示およびライト/ダークテーマに対応。"}, "ko-KR": {"title": "리프 일괄변경", "short": "정규식, 동적 변수, 다중 파이프라인, 전체 이름 미리보기 및 실행 취소를 지원하는 로컬 파일·폴더 일괄 이름 변경 도구.", "full": "「리프 일괄변경(Leaf Batch Rename)」은 Android 기기 내 파일과 폴더 이름을 빠르고 안전하게 한꺼번에 변경할 수 있는 100% 로컬 유틸리티입니다.\n\n사진 앨범, 동영상 시리즈, 음악 트랙, 업무 문서를 정리할 때 번거로운 수동 작업 없이 규칙을 조합해 미리 확인하고 안전하게 일괄 변경하세요.\n\n━━━━━━━━━━━━━━━━━━━\n강력하고 유연한 이름 변경 규칙\n━━━━━━━━━━━━━━━━━━━\n• 찾기 및 바꾸기 / 정규식(RegEx): 대소문자 구분, 전체 단어 일치, 캡처 그룹 역참조($1, $2)를 지원합니다.\n• 접두사·접미사·잘라내기·위치 삽입: 앞뒤 텍스트 추가, 앞/뒤 지정 글자 수 삭제, 시작 또는 끝 기준 위치 지정 삽입이 가능합니다.\n• 동적 변수 삽입: 입력창 옆 '+ 변수' 토글로 수정 날짜, 수정 시간, 상위 폴더명, 원본 이름, 확장자, 파일 크기, 순번, 난수 코드를 손쉽게 삽입합니다.\n• 순차 번호 매기기: 시작 번호, 증가 폭, 0 채우기 자릿수(001, 002 등)를 설정해 앞뒤 추가 또는 기본 이름 대체를 할 수 있습니다.\n• 대소문자 변환: 모두 대문자, 모두 소문자, 단어 첫 글자 대문자, 문장 첫 글자 대문자로 일괄 변환합니다.\n• 확장자 정리: 기본 파일명은 유지한 채 확장자만 소문자/대문자 통일(.JPG → .jpg) 또는 사용자 지정 확장자로 변경합니다(폴더 자동 건너뛰기).\n• 다중 규칙 파이프라인: 치환, 접사/위치 삽입, 번호 매기기, 대소문자 변환, 확장자 정리를 순서대로 연결해 한 번에 실행합니다.\n• 규칙 프리셋: 공백 제거, [태그] 제거, 날짜 접두사 등 기본 템플릿을 제공하고 나만의 규칙 템플릿을 저장·재사용·삭제할 수 있습니다.\n\n━━━━━━━━━━━━━━━━━━━\n실시간 미리보기 및 안전 보호\n━━━━━━━━━━━━━━━━━━━\n• 전체 이름 비교 및 차이 강조: 변경 전후 이름과 바뀐 글자를 실시간 강조 표시합니다. 전체 이름 펼치기, 개별 행 탭으로 펼치기/접기, 길게 눌러 복사를 지원합니다.\n• 충돌 감지 및 자동 회피: 중복 이름, 빈 이름, 허용되지 않는 문자를 즉시 표시하며 자동 회피 또는 원터치 순번(_1) 부여로 해결합니다.\n• 교착 방지 2단계 실행: A↔B 맞교환이나 연쇄 충돌을 임시 단계를 거쳐 안전하게 처리하며, 하위 항목부터 상위 폴더 순으로 변경합니다.\n• 실행 취소(Undo): 최근 일괄 작업 스냅샷을 로컬에 저장해 실수 시 원터치로 원래 이름으로 되돌립니다.\n\n━━━━━━━━━━━━━━━━━━━\n편리한 작업 목록 구성 및 정리\n━━━━━━━━━━━━━━━━━━━\n• 다양한 가져오기 방식: 폴더 내 파일 일괄 추가, 하위 폴더 가져오기, 다중 선택, 빠른 파일 검색 필터링, 다른 앱에서 공유받기를 지원합니다.\n• 여러 폴더 한곳에 모으기: 분산된 폴더의 항목들을 선택해 한 폴더로 이동하거나 복사할 수 있습니다(새 폴더 생성, _1 중복 자동 회피, 실시간 진행률 지원).\n• 자유로운 정렬: 이름, 수정 시간, 크기별 정렬은 물론 드래그 앤 드롭으로 번호 순서를 직접 조정할 수 있습니다.\n\n━━━━━━━━━━━━━━━━━━━\n100% 오프라인 및 개인정보 보호\n━━━━━━━━━━━━━━━━━━━\n• 로컬 전용 처리: 모든 이름 변경 연산과 복원 기록은 기기 내부에서만 실행되며 외부 서버로 파일이나 파일명을 전송하지 않습니다.\n• 권한 안내: ‘모든 파일 액세스 권한(MANAGE_EXTERNAL_STORAGE)’은 사용자가 선택한 로컬 파일 및 폴더를 읽고 정리·이름 변경하는 용도로만 사용됩니다.\n• 깔끔한 인터페이스: Edge-to-Edge 화면 및 라이트/다크 테마를 지원합니다."}, "de-DE": {"title": "Leaf Umbenennen", "short": "Dateien & Ordner stapelweise umbenennen: RegEx, Variablen, Vorschau & Undo.", "full": "Leaf Umbenennen (Leaf Batch Rename) ist ein schnelles, lokal arbeitendes Werkzeug zum stapelweisen Umbenennen von Dateien und Ordnern unter Android.\n\nOb Fotosammlung, Serienepisoden, Musikbibliothek oder Arbeitsdokumente – legen Sie flexible Regeln fest, prüfen Sie jede Änderung vorab und machen Sie Vorgänge bei Bedarf mit einem Tipp rückgängig.\n\n━━━━━━━━━━━━━━━━━━━\nFLEXIBLE UMBENENNUNGSREGELN\n━━━━━━━━━━━━━━━━━━━\n• Suchen & Ersetzen / RegEx: Einfache Textersetzung (Groß-/Kleinschreibung, ganzes Wort) sowie reguläre Ausdrücke mit Gruppenreferenzen ($1, $2).\n• Präfix, Suffix, Kürzen & Positionseinfügung: Text vorn oder hinten anfügen, Zeichen am Anfang/Ende entfernen oder Text an einer bestimmten Position (von vorn oder hinten gezählt) einfügen.\n• Dynamische Variablen: Änderungsdatum, Uhrzeit, Überordner, Originalname, Erweiterung, Dateigröße, laufende Nummer und Zufallscode direkt per „+ Var.“-Schalter einsetzen.\n• Nummerierung: Startwert, Schrittweite und führende Nullen (z. B. 001, 002) als Präfix, Suffix oder neuen Basisnamen festlegen.\n• Groß-/Kleinschreibung: Umwandlung in GROSSBUCHSTABEN, kleinbuchstaben, Wortanfänge Groß oder Satzanfang groß.\n• Dateiendungen anpassen: Nur Erweiterungen vereinheitlichen (z. B. .JPG zu .jpg), großschreiben oder ersetzen, ohne den Hauptnamen zu ändern (Ordner werden übersprungen).\n• Regel-Pipeline: Ersetzen, Zusätze, Nummerierung, Schreibweise und Dateiendungen in einem Durchgang hintereinander anwenden.\n• Vorlagen-Presets: Integrierte Vorlagen (Leerzeichen entfernen, [Tags] löschen, Datumspräfix usw.) nutzen oder eigene Vorlagen speichern und verwalten.\n\n━━━━━━━━━━━━━━━━━━━\nSICHERE VORSCHAU & AUSFÜHRUNG\n━━━━━━━━━━━━━━━━━━━\n• Echtzeit-Vorschau mit Diff-Markierung: Zeigt Alt gegen Neu sofort mit hervorgehobenen Unterschieden. Vollständige Namen global umschalten oder einzelne Zeilen antippen und per Langdruck kopieren.\n• Konfliktprüfung & Auto-Lösung: Doppelte Namen, leere Namen und ungültige Zeichen werden sofort markiert und lassen sich automatisch per _1-Suffix auflösen.\n• Sicheres Tausch-Umbenennen: Verarbeitet überkreuzte oder verkettete Umbenennungen (wie A zu B und B zu A) zweistufig ohne Kollisionen.\n• Rückgängig-Verlauf (Undo): Speichert lokale Schnappschüsse der letzten Stapel, um Dateinamen jederzeit wiederherzustellen.\n\n━━━━━━━━━━━━━━━━━━━\nFLEXIBLER ARBEITSBEREICH\n━━━━━━━━━━━━━━━━━━━\n• Viele Importwege: Ganze Ordnerinhalte, direkte Unterordner, Mehrfachauswahl, schnelle lokale Dateisuche oder Teilen aus anderen Apps.\n• Ordnerübergreifendes Sammeln: Verstreute Elemente lassen sich vor dem Umbenennen per Verschieben oder Kopieren in einem Zielordner bündeln – inklusive automatischer _1-Konfliktlösung und Fortschrittsanzeige.\n• Eigene Sortierung: Nach Name, Datum oder Größe sortieren oder Einträge vor der Nummerierung per Drag-and-Drop anordnen.\n\n━━━━━━━━━━━━━━━━━━━\n100 % LOKAL & DATENSCHUTZFREUNDLICH\n━━━━━━━━━━━━━━━━━━━\n• Offline-Verarbeitung: Alle Regeln, Umbenennungen und Verlaufsdaten bleiben lokal auf Ihrem Gerät; es werden keine Dateien hochgeladen.\n• Berechtigungshinweis: „Zugriff auf alle Dateien“ (MANAGE_EXTERNAL_STORAGE) wird ausschließlich benötigt, um ausgewählte lokale Dateien und Ordner zu lesen, zu ordnen und umzubenennen.\n• Moderne Oberfläche: Unterstützt Edge-to-Edge-Darstellung sowie helles und dunkles Design."}, "fr-FR": {"title": "Leaf Renommage", "short": "Renommez fichiers et dossiers en lot : RegEx, variables, aperçu et annulation.", "full": "Leaf Renommage (Leaf Batch Rename) est un utilitaire local rapide et sûr pour renommer des fichiers et des dossiers par lot sur Android.\n\nPour trier vos photos, épisodes vidéo, morceaux audio ou documents professionnels, configurez des règles précises, contrôlez le résultat en direct et annulez une opération en un geste.\n\n━━━━━━━━━━━━━━━━━━━\nRÈGLES DE RENOMMAGE FLEXIBLES\n━━━━━━━━━━━━━━━━━━━\n• Rechercher et remplacer / RegEx : Remplacement simple (casse, mot entier) ou expressions régulières avec références de groupes ($1, $2).\n• Préfixe, suffixe, découpe et insertion : Ajoutez du texte au début ou à la fin, supprimez un nombre de caractères ou insérez à une position précise (depuis le début ou la fin).\n• Variables dynamiques : Insérez d'un geste via le bouton « + Var. » la date ou l'heure de modification, le dossier parent, le nom d'origine, l'extension, la taille, l'index ou un code aléatoire.\n• Numérotation incrémentielle : Définissez la valeur de départ, le pas et le remplissage par zéros (ex. 001, 002) en préfixe, suffixe ou nom complet.\n• Casse des caractères : Passez en MAJUSCULES, minuscules, Majuscule À Chaque Mot ou Majuscule en début de phrase.\n• Normalisation des extensions : Harmonisez les extensions en minuscules ou majuscules (ex. .JPG vers .jpg) ou remplacez-les sans toucher au nom principal (les dossiers sont ignorés).\n• Pipeline multi-règles : Enchaînez remplacement, affixes, numérotation, casse et extension en une seule exécution.\n• Modèles prédéfinis : Gagnez du temps avec les modèles intégrés (supprimer espaces, retirer [balises], préfixe date, etc.) ou enregistrez vos propres modèles.\n\n━━━━━━━━━━━━━━━━━━━\nAPERÇU EN DIRECT ET SÉCURITÉ\n━━━━━━━━━━━━━━━━━━━\n• Aperçu complet et différences surlignées : Comparez l'ancien et le nouveau nom instantanément. Affichez les noms complets ou touchez une ligne pour la déplier et copier un nom par appui long.\n• Détection et résolution des conflits : Les doublons, noms vides et caractères interdits sont signalés, avec ajout automatique du suffixe _1 en un appui.\n• Renommage croisé sans blocage : Gère les permutations (comme A vers B et B vers A) en deux étapes temporaires sûres et traite les sous-dossiers dans le bon ordre.\n• Historique d'annulation (Undo) : Sauvegarde localement les lots récents pour restaurer les noms d'origine à tout moment.\n\n━━━━━━━━━━━━━━━━━━━\nESPACE DE TRAVAIL PRATIQUE\n━━━━━━━━━━━━━━━━━━━\n• Sources multiples : Importez les fichiers d'un dossier, les sous-dossiers directs, une sélection multiple, via la recherche rapide locale ou le partage Android.\n• Regroupement multi-dossiers : Rassemblez vos fichiers dispersés dans un dossier unique par déplacement ou copie, avec gestion auto des doublons (_1) et barre de progression.\n• Tri personnalisé : Triez par nom, date ou taille, ou réorganisez les éléments par glisser-déposer avant numérotation.\n\n━━━━━━━━━━━━━━━━━━━\n100 % LOCAL ET RESPECTUEUX DE LA VIE PRIVÉE\n━━━━━━━━━━━━━━━━━━━\n• Traitement hors ligne : Toutes les opérations et sauvegardes d'annulation s'exécutent uniquement sur votre appareil, sans aucun envoi vers un serveur.\n• Transparence des autorisations : L'accès à tous les fichiers (MANAGE_EXTERNAL_STORAGE) sert uniquement à lire, organiser et renommer les fichiers et dossiers sélectionnés sur votre stockage local.\n• Interface soignée : Compatible affichage bord à bord et thème clair / sombre."}, "es-ES": {"title": "Leaf Renombrador", "short": "Renombra archivos y carpetas: RegEx, variables, vista previa y deshacer.", "full": "Leaf Renombrador (Leaf Batch Rename) es una herramienta local rápida y segura para renombrar archivos y carpetas por lotes en Android.\n\nOrganiza fotos de la cámara, series, música o documentos de trabajo con reglas combinables, revisa cada cambio antes de aplicarlo y revierte errores con un toque.\n\n━━━━━━━━━━━━━━━━━━━\nREGLAS FLEXIBLES DE RENOMBRADO\n━━━━━━━━━━━━━━━━━━━\n• Buscar y reemplazar / RegEx: Sustitución de texto (distinguiendo mayúsculas o palabra completa) y expresiones regulares con grupos de captura ($1, $2).\n• Prefijos, sufijos, recorte e inserción: Añade texto al inicio o final, recorta caracteres de los extremos o inserta texto en una posición exacta (contando desde el principio o el final).\n• Variables dinámicas: Inserta mediante el botón \"+ Var.\" fecha y hora de modificación, carpeta contenedora, nombre original, extensión, tamaño, índice o código aleatorio.\n• Numeración progresiva: Configura valor inicial, incremento y ceros a la izquierda (como 001, 002) como prefijo, sufijo o nombre base.\n• Mayúsculas y minúsculas: Convierte a MAYÚSCULAS, minúsculas, Tipo Título o Primera letra en mayúscula.\n• Normalización de extensiones: Unifica extensiones a minúsculas o mayúsculas (por ej., .JPG a .jpg) o sustitúyelas sin alterar el nombre base (omite carpetas automáticamente).\n• Canalización de reglas: Combina reemplazos, afijos, numeración, formato de letras y extensión en una sola ejecución.\n• Plantillas predefinidas: Usa plantillas integradas (quitar espacios, limpiar [etiquetas], prefijo de fecha, etc.) o guarda y gestiona las tuyas.\n\n━━━━━━━━━━━━━━━━━━━\nVISTA PREVIA Y EJECUCIÓN SEGURA\n━━━━━━━━━━━━━━━━━━━\n• Vista previa en tiempo real: Compara el nombre anterior y el nuevo con diferencias resaltadas. Activa nombres completos o toca una fila para expandirla y mantén pulsado para copiar.\n• Detección y resolución de conflictos: Marca nombres duplicados, vacíos o caracteres no válidos, con sufijo automático (_1) en un toque.\n• Intercambios sin bloqueos: Ejecuta renombrados cruzados o encadenados (como A por B y B por A) en dos fases seguras y procesa subcarpetas en orden seguro.\n• Historial para deshacer (Undo): Guarda copias locales recientes para restaurar los nombres originales cuando quieras.\n\n━━━━━━━━━━━━━━━━━━━\nESPACIO DE TRABAJO ÁGIL\n━━━━━━━━━━━━━━━━━━━\n• Múltiples vías de entrada: Importa archivos de una carpeta, subcarpetas directas, selección múltiple, búsqueda rápida local o archivos compartidos desde otras apps.\n• Reunir en una carpeta: Si seleccionas elementos de varias carpetas, muévelos o cópialos a una sola carpeta con sufijo _1 automático y progreso en vivo.\n• Orden personalizado: Ordena por nombre, fecha o tamaño, o arrastra elementos para definir el orden de numeración.\n\n━━━━━━━━━━━━━━━━━━━\n100 % LOCAL Y PRIVADO\n━━━━━━━━━━━━━━━━━━━\n• Funcionamiento sin conexión: Todos los cálculos y el historial de deshacer se ejecutan exclusivamente en tu dispositivo, sin subir archivos a servidores.\n• Uso de permisos: El acceso a todos los archivos (MANAGE_EXTERNAL_STORAGE) se solicita únicamente para leer, organizar y renombrar los archivos y carpetas locales que elijas.\n• Diseño moderno: Compatible con pantalla completa Edge-to-Edge y tema claro u oscuro."}, "pt-BR": {"title": "Leaf Renomeador", "short": "Renomeie arquivos e pastas em lote: RegEx, variáveis, prévia e desfazer.", "full": "O Leaf Renomeador (Leaf Batch Rename) é um utilitário local rápido e seguro para renomear arquivos e pastas em lote no Android.\n\nIdeal para organizar fotos da câmera, séries, músicas ou documentos de trabalho com regras flexíveis, prévia em tempo real e reversão com um toque.\n\n━━━━━━━━━━━━━━━━━━━\nREGRAS FLEXÍVEIS DE RENOMEAÇÃO\n━━━━━━━━━━━━━━━━━━━\n• Localizar e substituir / RegEx: Substituição simples (diferenciando maiúsculas ou palavra inteira) e expressões regulares com grupos de captura ($1, $2).\n• Prefixos, sufixos, corte e inserção: Adicione texto no início ou fim, remova caracteres das pontas ou insira texto em uma posição exata (do início ou do fim).\n• Variáveis dinâmicas: Insira pelo botão \"+ Var.\" data e hora de modificação, pasta pai, nome original, extensão, tamanho, índice e código aleatório.\n• Numeração sequencial: Defina número inicial, passo e zeros à esquerda (como 001, 002) como prefixo, sufixo ou nome base.\n• Maiúsculas e minúsculas: Converta para MAIÚSCULAS, minúsculas, Primeira Maiúscula em Cada Palavra ou Frase.\n• Padronização de extensões: Converta extensões para minúsculas ou maiúsculas (ex.: .JPG para .jpg) ou substitua a extensão preservando o nome principal (pastas são ignoradas).\n• Pipeline de regras: Encadeie substituição, afixos, numeração, capitalização e extensão em uma única execução.\n• Modelos de regras: Use modelos prontos (remover espaços, limpar [tags], prefixo de data etc.) ou salve e exclua seus próprios modelos.\n\n━━━━━━━━━━━━━━━━━━━\nPRÉVIA SEGURA E CONTROLE DE CONFLITOS\n━━━━━━━━━━━━━━━━━━━\n• Prévia em tempo real com destaque: Compare o nome antigo e o novo com diferenças destacadas. Veja nomes completos ou toque na linha para expandir e segure para copiar.\n• Conflitos e sufixo automático: Nomes repetidos, vazios ou inválidos são sinalizados na hora, com resolução automática usando sufixo (_1).\n• Troca segura sem travamentos: Executa renomeações cruzadas ou em cadeia (como A para B e B para A) em duas etapas seguras e processa subpastas sem erro.\n• Histórico para desfazer (Undo): Salva registros locais das alterações recentes para restaurar os nomes originais quando precisar.\n\n━━━━━━━━━━━━━━━━━━━\nFLUXO DE TRABALHO PRÁTICO\n━━━━━━━━━━━━━━━━━━━\n• Várias formas de importar: Adicione todos os arquivos de uma pasta, subpastas diretas, seleção múltipla, busca rápida local ou compartilhamento de outros apps.\n• Coleta entre pastas: Reúna itens de diferentes pastas em uma só (movendo ou copiando) com sufixo _1 automático e acompanhamento de progresso.\n• Ordenação livre: Ordene por nome, data ou tamanho, ou arraste itens para controlar a sequência da numeração.\n\n━━━━━━━━━━━━━━━━━━━\n100 % LOCAL E PRIVADO\n━━━━━━━━━━━━━━━━━━━\n• Offline de verdade: Toda a lógica e o histórico de desfazer rodam apenas no seu aparelho, sem enviar arquivos ou nomes para servidores.\n• Transparência de permissão: O acesso a todos os arquivos (MANAGE_EXTERNAL_STORAGE) é usado somente para ler, organizar e renomear arquivos e pastas locais selecionados por você.\n• Visual moderno: Adaptado para tela Edge-to-Edge e temas claro e escuro."}, "ru-RU": {"title": "Leaf Переименование", "short": "Пакетное переименование файлов и папок: RegEx, переменные, предпросмотр и откат.", "full": "Leaf Переименование (Leaf Batch Rename) — это быстрая локальная утилита для массового переименования файлов и папок на Android.\n\nНаводите порядок в фотографиях с камеры, сериях видео, музыкальных треках или рабочих документах с помощью гибких правил, наглядного предпросмотра и безопасной отмены действий.\n\n━━━━━━━━━━━━━━━━━━━\nГИБКИЕ ПРАВИЛА ПЕРЕИМЕНОВАНИЯ\n━━━━━━━━━━━━━━━━━━━\n• Поиск и замена / RegEx: Замена текста с учётом регистра или целого слова, а также регулярные выражения с группами захвата ($1, $2).\n• Префиксы, суффиксы, обрезка и вставка: Добавляйте текст в начало или конец, удаляйте заданное число символов с краёв или вставляйте текст по позиции (от начала или с конца).\n• Динамические переменные: Подставляйте кнопкой «+ Перем.» дату и время изменения, родительскую папку, исходное имя, расширение, размер, порядковый номер и случайный код.\n• Нумерация: Настраивайте начальное число, шаг и ведущие нули (например, 001, 002) в начале, в конце или вместо основного имени.\n• Регистр символов: Перевод в ВЕРХНИЙ РЕГИСТР, нижний регистр, С Заглавной Буквы Каждого Слова или Как в предложении.\n• Нормализация расширений: Приводите расширения к нижнему или верхнему регистру (.JPG → .jpg) или заменяйте расширение без изменения имени файла (папки пропускаются автоматически).\n• Конвейер правил: Объединяйте замену, вставки, нумерацию, регистр и расширение в одну последовательную операцию.\n• Шаблоны правил: Используйте встроенные пресеты (удаление пробелов, очистка [тегов], префикс даты и др.) или сохраняйте собственные.\n\n━━━━━━━━━━━━━━━━━━━\nБЕЗОПАСНЫЙ ПРЕДПРОСМОТР И ВЫПОЛНЕНИЕ\n━━━━━━━━━━━━━━━━━━━\n• Предпросмотр в реальном времени: Сравнивайте старые и новые имена с подсветкой изменённых фрагментов. Показывайте полные имена или нажимайте на строку для раскрытия и копирования по удержанию.\n• Проверка конфликтов: Дубликаты, пустые имена и недопустимые символы подсвечиваются сразу, а суффикс (_1) добавляется в одно нажатие.\n• Защита от взаимных коллизий: Двухэтапное переименование безопасно обрабатывает перекрёстные замены (например, A → B и B → A) и вложенные папки.\n• История отмены (Undo): Локальные снимки последних операций позволяют в любой момент вернуть исходные имена.\n\n━━━━━━━━━━━━━━━━━━━\nУДОБНАЯ РАБОТА СО СПИСКОМ\n━━━━━━━━━━━━━━━━━━━\n• Разные способы добавления: Импорт файлов из папки, прямых подпапок, множественный выбор, отбор через быстрый поиск или отправка из других приложений.\n• Сбор из разных папок: Перемещайте или копируйте выбранные файлы из разных папок в одну целевую папку с автосуффиксом _1 и шкалой прогресса.\n• Гибкая сортировка: По имени, дате, размеру или перетаскиванием вручную перед нумерацией.\n\n━━━━━━━━━━━━━━━━━━━\n100 % ЛОКАЛЬНО И КОНФИДЕНЦИАЛЬНО\n━━━━━━━━━━━━━━━━━━━\n• Полностью офлайн: Все вычисления, переименование и история отката выполняются только на устройстве, файлы не загружаются на серверы.\n• Прозрачность разрешений: Доступ ко всем файлам (MANAGE_EXTERNAL_STORAGE) запрашивается исключительно для чтения, упорядочивания и переименования выбранных локальных файлов и папок.\n• Современный интерфейс: Поддержка режима от края до края (Edge-to-Edge) и светлой / тёмной тем."}, "ar": {"title": "ليف إعادة التسمية", "short": "إعادة تسمية الملفات والمجلدات دفعة واحدة: تعبيرات نمطية، متغيرات، معاينة وتراجع.", "full": "تطبيق ليف إعادة التسمية (Leaf Batch Rename) هو أداة محلية سريعة وآمنة لإعادة تسمية الملفات والمجلدات دفعة واحدة على نظام Android.\n\nسواء كنت ترتب صور الكاميرا أو الحلقات المرئية أو الملفات الصوتية أو مستندات العمل، يمكنك إعداد قواعد مرنة ومعاينة كل تغيير قبل التنفيذ والتراجع بنقرة واحدة عند الحاجة.\n\n━━━━━━━━━━━━━━━━━━━\nقواعد إعادة تسمية مرنة\n━━━━━━━━━━━━━━━━━━━\n• البحث والاستبدال والتعبيرات النمطية (RegEx): استبدال نصي مع خيار مطابقة حالة الأحرف أو الكلمة الكاملة، ودعم التعبيرات النمطية ومجموعات الالتقاط ($1 و$2).\n• البادئة واللاحقة والقص والإدراج الموضعي: إضافة نص في البداية أو النهاية، أو حذف عدد محدد من الأحرف من البداية أو النهاية، أو الإدراج عند موضع محدد (من البداية أو من النهاية).\n• المتغيرات الديناميكية: إدراج سريع عبر زر \"+ متغير\" لتاريخ التعديل ووقته واسم المجلد الأب والاسم الأصلي والامتداد وحجم الملف والرقم التسلسلي والرمز العشوائي.\n• الترقيم التلقائي: ضبط رقم البداية والخطوة والأصفار البادئة (مثل 001 و002) كبادئة أو لاحقة أو كاسم أساسي.\n• تحويل حالة الأحرف: التحويل إلى أحرف كبيرة أو صغيرة أو أول حرف كبير لكل كلمة أو أول الجملة.\n• توحيد الامتدادات: تحويل الامتداد إلى أحرف صغيرة أو كبيرة (مثل .JPG إلى .jpg) أو استبداله بامتداد مخصص دون المساس بالاسم الأساسي (مع تخطي المجلدات تلقائيًا).\n• سلسلة القواعد المتعددة: دمج الاستبدال والإضافات والترقيم وحالة الأحرف وتوحيد الامتداد في تنفيذ واحد متسلسل.\n• قوالب القواعد: استخدام قوالب جاهزة (إزالة المسافات، مسح [الوسوم]، بادئة التاريخ، إلخ) أو حفظ قوالبك الخاصة وإدارتها.\n\n━━━━━━━━━━━━━━━━━━━\nمعاينة فورية وتنفيذ آمن\n━━━━━━━━━━━━━━━━━━━\n• معاينة مباشرة مع إبراز الفروقات: عرض الاسم القديم والجديد فورًا مع تمييز الأحرف المتغيرة، وإمكانية إظهار الأسماء الكاملة أو النقر على أي صف لتوسيعه والضغط المطوّل للنسخ.\n• كشف التعارضات وتجنبها تلقائيًا: تنبيه فوري للأسماء المكررة أو الفارغة أو غير الصالحة، مع حل تلقائي بإضافة لاحقة (_1).\n• إعادة تسمية متبادلة بلا تعارض: معالجة آمنة على مرحلتين لحالات التبادل المتداخل (مثل A إلى B وB إلى A) وترتيب المجلدات الفرعية بأمان.\n• سجل التراجع (Undo): حفظ نسخ محلية لآخر الدفعات لاستعادة الأسماء الأصلية في أي وقت.\n\n━━━━━━━━━━━━━━━━━━━\nمساحة عمل عملية\n━━━━━━━━━━━━━━━━━━━\n• مصادر إدخال متعددة: إضافة ملفات مجلد كامل، أو المجلدات الفرعية المباشرة، أو التحديد المتعدد، أو التصفية عبر البحث السريع المحلي، أو استقبال الملفات من تطبيقات أخرى عبر المشاركة.\n• التجميع في مجلد واحد: نقل أو نسخ العناصر المختارة من مجلدات متعددة إلى مجلد واحد مع تجنب التكرار تلقائيًا (_1) ومؤشر تقدم مباشر.\n• ترتيب مرن: الفرز حسب الاسم أو التاريخ أو الحجم أو السحب والإفلات لضبط ترتيب الترقيم.\n\n━━━━━━━━━━━━━━━━━━━\nعمل محلي 100% وحفظ الخصوصية\n━━━━━━━━━━━━━━━━━━━\n• بدون اتصال: تجري جميع العمليات وسجل التراجع محليًا على جهازك فقط، ولا يتم رفع أي ملفات أو أسماء إلى الخوادم.\n• توضيح الأذونات: يُطلب إذن الوصول إلى جميع الملفات (MANAGE_EXTERNAL_STORAGE) فقط لقراءة وتنظيم وإعادة تسمية الملفات والمجلدات المحلية التي تحددها.\n• واجهة حديثة: متوافقة مع العرض الكامل للشاشة والوضعين الفاتح والداكن."}, "id": {"title": "Leaf Ganti Nama", "short": "Ubah nama file & folder massal: RegEx, variabel, pratinjau, dan urungkan lokal.", "full": "Leaf Ganti Nama (Leaf Batch Rename) adalah utilitas offline yang cepat dan aman untuk mengubah nama banyak file serta folder sekaligus di Android.\n\nBaik untuk merapikan foto kamera, episode serial, koleksi musik, maupun dokumen kerja, Anda dapat menyusun aturan yang fleksibel, memeriksa setiap perubahan sebelum dijalankan, dan mengembalikan kesalahan dalam satu ketukan.\n\n━━━━━━━━━━━━━━━━━━━\nATURAN GANTI NAMA FLEKSIBEL\n━━━━━━━━━━━━━━━━━━━\n• Cari & Ganti / RegEx: Penggantian teks dengan opsi peka huruf besar/kecil atau kata utuh, serta Ekspresi Reguler dengan referensi grup ($1, $2).\n• Awalan, Akhiran, Potong & Sisip Posisi: Tambahkan teks di awal atau akhir, hapus karakter di kedua ujung, atau sisipkan teks pada indeks karakter tertentu (dihitung dari awal atau akhir).\n• Variabel Dinamis: Sisipkan tanggal ubah, waktu ubah, nama folder induk, nama asli, ekstensi, ukuran file, indeks urutan, dan kode acak langsung melalui tombol \"+ Var\".\n• Penomoran Berurutan: Atur angka awal, kelipatan, dan nol di depan (seperti 001, 002) sebagai awalan, akhiran, atau pengganti nama utama.\n• Ubah Kapitalisasi: Konversi ke HURUF BESAR, huruf kecil, Huruf Kapital Di Setiap Kata, atau Huruf pertama kalimat.\n• Normalisasi Ekstensi: Seragamkan ekstensi menjadi huruf kecil atau besar (mis. .JPG ke .jpg) atau ganti ekstensi tanpa mengubah nama dasar (folder dilewati otomatis).\n• Pipeline Multi-Aturan: Gabungkan penggantian, imbuhan, penomoran, kapitalisasi, dan ekstensi secara berurutan dalam sekali jalan.\n• Preset Aturan: Gunakan templat bawaan (hapus spasi, hapus [tag], awalan tanggal, dll.) atau simpan serta kelola preset Anda sendiri.\n\n━━━━━━━━━━━━━━━━━━━\nPRATINJAU AMAN & ANTI-KONFLIK\n━━━━━━━━━━━━━━━━━━━\n• Pratinjau Langsung Sebelum/Sesudah: Lihat perubahan nama seketika dengan sorotan perbedaan. Tampilkan nama lengkap atau ketuk baris untuk melihat detail dan tekan lama untuk menyalin.\n• Deteksi & Solusi Konflik Otomatis: Nama ganda, kosong, atau karakter ilegal ditandai otomatis dengan solusi akhiran (_1).\n• Tukar Nama Aman: Menangani penukaran atau rantai nama (seperti A ke B dan B ke A) secara dua tahap tanpa bentrok serta memproses subfolder dengan aman.\n• Riwayat Urungkan (Undo): Simpan snapshot lokal dari proses terakhir agar nama asli bisa dipulihkan kapan saja.\n\n━━━━━━━━━━━━━━━━━━━\nRUANG KERJA PRAKTIS\n━━━━━━━━━━━━━━━━━━━\n• Beragam Sumber Input: Tambahkan isi folder, subfolder langsung, pilih banyak file, saring lewat Pencarian Cepat lokal, atau terima file dari aplikasi lain via Share.\n• Kumpulkan Lintas Folder: Pindahkan atau salin item dari berbagai folder ke satu folder tujuan dengan akhiran _1 otomatis dan pelacakan progres.\n• Urutan Kustom: Urutkan daftar menurut nama, waktu, atau ukuran, atau seret item untuk mengatur urutan penomoran.\n\n━━━━━━━━━━━━━━━━━━━\n100% LOKAL & PRIVASI TERJAGA\n━━━━━━━━━━━━━━━━━━━\n• Berjalan Offline: Semua pemrosesan aturan, perubahan nama, dan riwayat Undo berada sepenuhnya di perangkat Anda tanpa mengunggah file apa pun.\n• Transparansi Izin: Akses Semua File (MANAGE_EXTERNAL_STORAGE) hanya digunakan untuk membaca, merapikan, dan mengganti nama file serta folder lokal pilihan Anda.\n• Antarmuka Modern: Mendukung tampilan Edge-to-Edge serta tema Terang dan Gelap."}, "it-IT": {"title": "Leaf Rinomina", "short": "Rinomina file e cartelle in blocco: RegEx, variabili, anteprima e annullamento.", "full": "Leaf Rinomina (Leaf Batch Rename) è uno strumento locale rapido e sicuro per rinominare file e cartelle in blocco su Android.\n\nChe si tratti di foto, serie video, brani musicali o documenti di lavoro, puoi combinare regole flessibili, controllare ogni modifica prima di applicarla e annullare gli errori con un tocco.\n\n━━━━━━━━━━━━━━━━━━━\nREGOLE DI RINOMINA FLESSIBILI\n━━━━━━━━━━━━━━━━━━━\n• Trova e sostituisci / RegEx: Sostituzione testo (maiuscole/minuscole o parola intera) ed espressioni regolari con gruppi di cattura ($1, $2).\n• Prefisso, suffisso, taglio e inserimento: Aggiungi testo all'inizio o alla fine, taglia caratteri dalle estremità oppure inserisci testo a una posizione precisa (dall'inizio o dalla fine).\n• Variabili dinamiche: Inserisci con il pulsante \"+ Var\" data e ora di modifica, cartella superiore, nome originale, estensione, dimensione, indice progressivo e codice casuale.\n• Numerazione progressiva: Imposta numero iniziale, incremento e zeri iniziali (es. 001, 002) come prefisso, suffisso o nome base.\n• Maiuscole e minuscole: Converti in MAIUSCOLO, minuscolo, Iniziali Maiuscole o Prima lettera maiuscola.\n• Normalizzazione estensioni: Uniforma le estensioni in minuscolo o maiuscolo (es. .JPG in .jpg) o sostituiscile senza toccare il nome principale (le cartelle vengono saltate).\n• Pipeline multi-regola: Concatena sostituzione, affissi, numerazione, maiuscole/minuscole ed estensione in un'unica esecuzione.\n• Modelli predefiniti: Usa i modelli integrati (rimuovi spazi, elimina [tag], prefisso data, ecc.) oppure salva e gestisci i tuoi modelli personalizzati.\n\n━━━━━━━━━━━━━━━━━━━\nANTEPRIMA SICURA E GESTIONE CONFLITTI\n━━━━━━━━━━━━━━━━━━━\n• Anteprima in tempo reale con differenze: Confronta vecchio e nuovo nome con modifiche evidenziate. Mostra i nomi completi o tocca una riga per espanderla e tieni premuto per copiare.\n• Rilevamento e risoluzione conflitti: Nomi duplicati, vuoti o caratteri non validi vengono segnalati subito, con suffisso automatico (_1) in un tocco.\n• Scambi senza blocchi: Esegue in due fasi sicure anche scambi incrociati (come A in B e B in A) e gestisce correttamente le sottocartelle.\n• Cronologia Annulla (Undo): Salva istantanee locali delle operazioni recenti per ripristinare i nomi originali in qualsiasi momento.\n\n━━━━━━━━━━━━━━━━━━━\nAREA DI LAVORO PRATICA\n━━━━━━━━━━━━━━━━━━━\n• Più fonti di importazione: Aggiungi file da una cartella, sottocartelle dirette, selezione multipla, ricerca rapida locale o condivisione da altre app.\n• Raccolta tra cartelle: Sposta o copia elementi sparsi in più cartelle dentro un'unica cartella di destinazione, con suffisso _1 automatico e barra di avanzamento.\n• Ordinamento personalizzato: Ordina per nome, data o dimensione, oppure trascina gli elementi per definire l'ordine della numerazione.\n\n━━━━━━━━━━━━━━━━━━━\n100% LOCALE E RISPETTOSO DELLA PRIVACY\n━━━━━━━━━━━━━━━━━━━\n• Elaborazione offline: Tutte le regole, le modifiche e la cronologia restano sul dispositivo senza alcun invio a server esterni.\n• Trasparenza dei permessi: L'accesso a tutti i file (MANAGE_EXTERNAL_STORAGE) è richiesto solo per leggere, organizzare e rinominare file e cartelle locali selezionati.\n• Interfaccia moderna: Compatibile con layout Edge-to-Edge e tema Chiaro / Scuro."}, "ms": {"title": "Leaf Namakan Semula", "short": "Namakan semula fail & folder secara pukal: RegEx, pemboleh ubah & buat asal.", "full": "Leaf Namakan Semula (Leaf Batch Rename) ialah utiliti luar talian yang pantas dan selamat untuk menamakan semula fail serta folder secara pukal pada Android.\n\nSama ada mengurus foto kamera, episod video, trek muzik atau dokumen kerja, anda boleh menyusun peraturan yang fleksibel, menyemak setiap perubahan terlebih dahulu dan mengembalikan kesilapan dengan satu ketikan.\n\n━━━━━━━━━━━━━━━━━━━\nPERATURAN PENAMAAN FLEKSIBEL\n━━━━━━━━━━━━━━━━━━━\n• Cari & Ganti / RegEx: Penggantian teks dengan pilihan peka huruf atau padanan perkataan penuh, serta Ungkapan Biasa dengan rujukan kumpulan ($1, $2).\n• Awalan, Akhiran, Kerat & Sisip Posisi: Tambah teks di awal atau akhir, potong aksara di hujung, atau sisip teks pada indeks aksara tertentu (dari mula atau hujung).\n• Pemboleh Ubah Dinamik: Masukkan tarikh ubah suai, masa ubah suai, folder induk, nama asal, sambungan, saiz fail, indeks dan kod rawak terus melalui butang \"+ Pemboleh ubah\".\n• Penomboran Berturutan: Tetapkan nombor mula, langkah dan sifar pendahulu (seperti 001, 002) sebagai awalan, akhiran atau nama asas.\n• Tukar Huruf Besar/Kecil: Tukar kepada HURUF BESAR, huruf kecil, Huruf Awal Kata Besar atau Huruf pertama ayat.\n• Penyeragaman Sambungan: Seragamkan sambungan kepada huruf kecil atau besar (seperti .JPG ke .jpg) atau gantikan tanpa menukar nama asas (folder dilangkau automatik).\n• Saluran Paip Berbilang Peraturan: Rangkaikan penggantian, imbuhan, penomboran, huruf besar/kecil dan sambungan dalam satu pelaksanaan.\n• Pratetap Templat: Gunakan pratetap terbina dalam (buang ruang, buang [tag], awalan tarikh, dll.) atau simpan dan urus pratetap anda sendiri.\n\n━━━━━━━━━━━━━━━━━━━\nPRATONTON SELAMAT & KAWALAN KONFLIK\n━━━━━━━━━━━━━━━━━━━\n• Pratonton Masa Nyata & Serlahan Beza: Bandingkan nama lama dan baharu serta-merta. Paparkan nama penuh atau ketik baris untuk kembang dan tekan lama untuk salin.\n• Pengesanan & Penyelesaian Konflik: Nama berganda, kosong atau aksara tidak sah ditanda terus dengan penyelesaian akhiran (_1) automatik.\n• Pertukaran Selamat Tanpa Sekatan: Mengendalikan penukaran silang (seperti A ke B dan B ke A) dalam dua fasa selamat dan memproses subfolder mengikut turutan selamat.\n• Sejarah Buat Asal (Undo): Menyimpan rekod tempatan bagi kelompok terkini untuk memulihkan nama asal pada bila-bila masa.\n\n━━━━━━━━━━━━━━━━━━━\nRUANG KERJA PRAKTIKAL\n━━━━━━━━━━━━━━━━━━━\n• Pelbagai Sumber Input: Tambah isi folder, subfolder langsung, pilihan berbilang fail, tapis melalui Carian Pantas tempatan atau terima fail kongsi daripada apl lain.\n• Kumpul Merentas Folder: Pindah atau salin item yang dipilih daripada beberapa folder ke satu folder destinasi dengan akhiran _1 automatik dan penjejak kemajuan.\n• Susunan Tersuai: Isih mengikut nama, masa atau saiz, atau seret item untuk mengawal turutan penomboran.\n\n━━━━━━━━━━━━━━━━━━━\n100% TEMPATAN & MENJAGA PRIVASI\n━━━━━━━━━━━━━━━━━━━\n• Operasi Luar Talian: Semua pemprosesan peraturan, penamaan semula dan sejarah buat asal berjalan sepenuhnya pada peranti anda tanpa muat naik ke pelayan.\n• Ketelusan Kebenaran: Akses Semua Fail (MANAGE_EXTERNAL_STORAGE) hanya digunakan untuk membaca, menyusun dan menamakan semula fail serta folder tempatan pilihan anda.\n• Antara Muka Moden: Menyokong paparan Edge-to-Edge serta tema Cerah dan Gelap."}, "th": {"title": "Leaf เปลี่ยนชื่อ", "short": "เปลี่ยนชื่อไฟล์และโฟลเดอร์เป็นชุด: RegEx ตัวแปร แสดงตัวอย่าง และเลิกทำแบบออฟไลน์", "full": "Leaf เปลี่ยนชื่อ (Leaf Batch Rename) เป็นเครื่องมือออฟไลน์ที่รวดเร็วและปลอดภัยสำหรับเปลี่ยนชื่อไฟล์และโฟลเดอร์จำนวนมากพร้อมกันบน Android\n\nไม่ว่าจะเป็นการจัดการรูปถ่ายจากกล้อง ซีรีส์วิดีโอ ไฟล์เพลง หรือเอกสารงาน คุณสามารถตั้งค่ากฎที่ยืดหยุ่น ตรวจสอบผลลัพธ์ล่วงหน้า และย้อนกลับได้ในแตะเดียว\n\n━━━━━━━━━━━━━━━━━━━\nกฎการเปลี่ยนชื่อที่ยืดหยุ่น\n━━━━━━━━━━━━━━━━━━━\n• ค้นหาและแทนที่ / RegEx: แทนที่ข้อความแบบตรงตัวพิมพ์ใหญ่-เล็กหรือทั้งคำ พร้อมรองรับนิพจน์ทั่วไปและการอ้างอิงกลุ่ม ($1, $2)\n• คำนำหน้า คำต่อท้าย ตัดข้อความ และแทรกตามตำแหน่ง: เพิ่มข้อความหัวท้าย ตัดตัวอักษรจากต้นหรือท้าย หรือแทรกข้อความตามตำแหน่งที่ต้องการ (นับจากต้นหรือท้าย)\n• ตัวแปรแบบไดนามิก: แทรกวันที่แก้ไข เวลาแก้ไข โฟลเดอร์แม่ ชื่อเดิม นามสกุล ขนาดไฟล์ ลำดับ และรหัสสุ่มผ่านปุ่ม \"+ ตัวแปร\" ข้างช่องกรอก\n• การรันเลขลำดับ: กำหนดเลขเริ่มต้น ระยะห่าง และจำนวนหลักเติมศูนย์ (เช่น 001, 002) เพื่อวางข้างหน้า ข้างหลัง หรือแทนชื่อหลัก\n• เปลี่ยนตัวพิมพ์ใหญ่-เล็ก: แปลงเป็นตัวพิมพ์ใหญ่ทั้งหมด พิมพ์เล็กทั้งหมด ตัวแรกของคำใหญ่ หรือตัวแรกของประโยคใหญ่\n• จัดระเบียบนามสกุลไฟล์: แปลงเฉพาะนามสกุลเป็นพิมพ์เล็กหรือพิมพ์ใหญ่ (เช่น .JPG เป็น .jpg) หรือเปลี่ยนเป็นนามสกุลใหม่โดยไม่กระทบชื่อหลัก (ข้ามโฟลเดอร์อัตโนมัติ)\n• ไปป์ไลน์หลายกฎ: ต่อกฎแทนที่ คำนำหน้า/ต่อท้าย รันเลข ตัวพิมพ์ และนามสกุลให้ทำงานต่อเนื่องในครั้งเดียว\n• เทมเพลตที่ตั้งไว้ล่วงหน้า: ใช้เทมเพลตสำเร็จรูป (ลบช่องว่าง ลบ [แท็ก] เติมวันที่ ฯลฯ) หรือบันทึกและจัดการเทมเพลตของคุณเอง\n\n━━━━━━━━━━━━━━━━━━━\nดูตัวอย่างทันทีและปลอดภัย\n━━━━━━━━━━━━━━━━━━━\n• ดูตัวอย่างแบบเรียลไทม์พร้อมไฮไลต์จุดเปลี่ยน: เทียบชื่อเก่าและใหม่ชัดเจน แสดงชื่อเต็มทั้งหมดหรือแตะแถวเพื่อขยาย และกดค้างเพื่อคัดลอก\n• ตรวจจับชื่อซ้ำและแก้ไขอัตโนมัติ: แจ้งเตือนชื่อซ้ำ ชื่อว่าง หรืออักขระต้องห้ามทันที พร้อมเติมเลข _1 อัตโนมัติในแตะเดียว\n• เปลี่ยนชื่อสลับกันได้ไม่ติดขัด: รองรับการสลับชื่อ (เช่น A เป็น B และ B เป็น A) แบบ 2 ขั้นตอนอย่างปลอดภัย และจัดการโฟลเดอร์ย่อยตามลำดับ\n• ประวัติการเลิกทำ (Undo): บันทึกจุดย้อนกลับในเครื่องเพื่อให้กู้คืนชื่อเดิมได้ทุกเมื่อ\n\n━━━━━━━━━━━━━━━━━━━\nพื้นที่ทำงานที่คล่องตัว\n━━━━━━━━━━━━━━━━━━━\n• นำเข้าได้หลายช่องทาง: เพิ่มไฟล์ทั้งโฟลเดอร์ เพิ่มโฟลเดอร์ย่อยโดยตรง เลือกหลายไฟล์ คัดกรองผ่านการค้นหาด่วนในเครื่อง หรือรับไฟล์จากแอปอื่นผ่านการแชร์\n• รวบรวมไฟล์ข้ามโฟลเดอร์: ย้ายหรือคัดลอกรายการจากหลายโฟลเดอร์มารวมในโฟลเดอร์เดียว พร้อมเติม _1 อัตโนมัติและแถบความคืบหน้า\n• จัดเรียงได้อิสระ: เรียงตามชื่อ เวลา ขนาด หรือลากสลับลำดับก่อนรันเลข\n\n━━━━━━━━━━━━━━━━━━━\nทำงานออฟไลน์ 100% และเป็นส่วนตัว\n━━━━━━━━━━━━━━━━━━━\n• ทำงานบนเครื่องทั้งหมด: การคำนวณกฎ การเปลี่ยนชื่อ และประวัติ Undo เกิดขึ้นภายในอุปกรณ์ของคุณเท่านั้น ไม่มีการอัปโหลดไฟล์ไปยังเซิร์ฟเวอร์\n• ความโปร่งใสของสิทธิ์: สิทธิ์เข้าถึงไฟล์ทั้งหมด (MANAGE_EXTERNAL_STORAGE) ใช้เพื่ออ่าน จัดระเบียบ และเปลี่ยนชื่อไฟล์กับโฟลเดอร์ในเครื่องที่คุณเลือกเท่านั้น\n• ดีไซน์ทันสมัย: รองรับหน้าจอเต็มขอบ Edge-to-Edge พร้อมธีมสว่างและธีมมืด"}, "tr-TR": {"title": "Leaf Toplu Adlandır", "short": "Dosya ve klasörleri toplu adlandırın: RegEx, değişkenler, önizleme ve geri alma.", "full": "Leaf Toplu Adlandır (Leaf Batch Rename), Android üzerinde dosya ve klasörleri toplu olarak hızlı ve güvenli biçimde yeniden adlandırmaya yönelik yerel bir araçtır.\n\nKamera fotoğraflarını, dizi bölümlerini, müzik arşivlerini veya iş belgelerini düzenlerken esnek kurallar oluşturabilir, her değişikliği uygulamadan önce görebilir ve tek dokunuşla geri alabilirsiniz.\n\n━━━━━━━━━━━━━━━━━━━\nESNEK ADLANDIRMA KURALLARI\n━━━━━━━━━━━━━━━━━━━\n• Bul ve Değiştir / RegEx: Büyük/küçük harf duyarlı veya tam kelime eşleşmeli metin değiştirme ve yakalama gruplu ($1, $2) Düzenli İfadeler (RegEx).\n• Ön Ek, Son Ek, Kırpma ve Konuma Ekleme: Başa veya sona metin ekleyin, uçlardan karakter kırpın ya da baştan/sondan sayarak belirli konuma metin ekleyin.\n• Dinamik Değişkenler: Alan yanındaki \"+ Değ.\" düğmesiyle değiştirilme tarihi/saati, üst klasör, orijinal ad, uzantı, dosya boyutu, sıra numarası ve rastgele kod ekleyin.\n• Sıralı Numaralandırma: Başlangıç değeri, artış adımı ve sıfır doldurma (001, 002 gibi) ile ön ek, son ek veya yeni ad oluşturun.\n• Büyük/Küçük Harf Dönüşümü: TÜMÜ BÜYÜK, tümü küçük, Kelime Başları Büyük veya Cümle düzeni seçenekleri.\n• Uzantı Düzenleme: Ana dosya adını bozmadan yalnızca uzantıları küçük/büyük harfe çevirin (.JPG → .jpg) veya özel uzantıyla değiştirin (klasörler otomatik atlanır).\n• Çoklu Kural Ardışık Düzeni: Değiştirme, ekler, numaralandırma, harf düzeni ve uzantıyı tek seferde sırayla uygulayın.\n• Hazır Şablonlar: Yerleşik şablonları (boşluk kaldır, [etiket] sil, tarih ön eki vb.) kullanın veya kendi şablonlarınızı kaydedin.\n\n━━━━━━━━━━━━━━━━━━━\nCANLI ÖNİZLEME VE GÜVENLİK\n━━━━━━━━━━━━━━━━━━━\n• Fark Vurgulu Canlı Önizleme: Eski ve yeni adları fark vurgusuyla anında karşılaştırın. Tam adları açın ya da satıra dokunup genişletin ve basılı tutarak kopyalayın.\n• Çakışma Algılama: Yinelenen, boş veya geçersiz adları anında işaretler ve tek dokunuşla otomatik _1 son ekiyle çözer.\n• Kilitlenmeyen Çapraz Değişim: A→B ve B→A gibi çapraz veya zincirleme adlandırmaları iki aşamalı güvenli geçişle gerçekleştirir.\n• Geri Alma Geçmişi (Undo): Son toplu işlemlerin yerel kayıtlarını saklayarak istediğiniz zaman orijinal adlara dönmenizi sağlar.\n\n━━━━━━━━━━━━━━━━━━━\nPRATİK ÇALIŞMA ALANI\n━━━━━━━━━━━━━━━━━━━\n• Çoklu Ekleme Yöntemleri: Klasördeki tüm dosyaları, doğrudan alt klasörleri, çoklu seçimi, Hızlı Arama filtrelemesini veya diğer uygulamalardan paylaşılan dosyaları ekleyin.\n• Klasörler Arası Toplama: Farklı klasörlerden seçtiğiniz öğeleri yeniden adlandırmadan önce tek bir klasöre taşıyın veya kopyalayın (_1 çakışma koruması ve canlı ilerleme ile).\n• Özel Sıralama: Ada, tarihe veya boyuta göre sıralayın ya da numaralandırma öncesi sürükleyip bırakın.\n\n━━━━━━━━━━━━━━━━━━━\n%100 YEREL VE GİZLİLİK ODAKLI\n━━━━━━━━━━━━━━━━━━━\n• Çevrimdışı Çalışma: Tüm kurallar, adlandırma işlemleri ve geri alma kayıtları yalnızca cihazınızda işlenir; hiçbir dosya sunucuya yüklenmez.\n• İzin Şeffaflığı: Tüm Dosyalara Erişim (MANAGE_EXTERNAL_STORAGE) izni yalnızca seçtiğiniz yerel dosya ve klasörleri okumak, düzenlemek ve yeniden adlandırmak için istenir.\n• Modern Arayüz: Edge-to-Edge ekran ve Açık / Koyu tema desteği."}, "vi": {"title": "Leaf Đổi tên", "short": "Đổi tên tệp & thư mục hàng loạt: RegEx, biến động, xem trước và hoàn tác.", "full": "Leaf Đổi tên (Leaf Batch Rename) là công cụ chạy hoàn toàn cục bộ, nhanh và an toàn để đổi tên tệp và thư mục hàng loạt trên Android.\n\nDù bạn sắp xếp ảnh chụp, tập phim, nhạc hay tài liệu công việc, bạn đều có thể thiết lập quy tắc linh hoạt, xem trước từng thay đổi và hoàn tác chỉ với một chạm.\n\n━━━━━━━━━━━━━━━━━━━\nQUY TẮC ĐỔI TÊN LINH HOẠT\n━━━━━━━━━━━━━━━━━━━\n• Tìm & Thay thế / RegEx: Thay thế văn bản có phân biệt hoa/thường hoặc khớp nguyên từ, hỗ trợ Biểu thức chính quy với nhóm tham chiếu ($1, $2).\n• Tiền tố, Hậu tố, Cắt & Chèn vị trí: Thêm chữ vào đầu/cuối, cắt bớt ký tự ở hai đầu hoặc chèn văn bản tại đúng vị trí ký tự (tính từ đầu hoặc cuối).\n• Biến động thông minh: Nhấn nút \"+ Biến\" ngay cạnh ô nhập để chèn ngày/giờ sửa đổi, thư mục cha, tên gốc, phần mở rộng, dung lượng, số thứ tự và mã ngẫu nhiên.\n• Đánh số tăng dần: Tùy chỉnh số bắt đầu, bước nhảy và đệm số 0 (như 001, 002) làm tiền tố, hậu tố hoặc thay toàn bộ tên chính.\n• Chuyển đổi chữ hoa/thường: Đổi sang CHỮ HOA, chữ thường, Viết Hoa Chữ Cái Đầu Từ hoặc Viết hoa đầu câu.\n• Chuẩn hóa phần mở rộng: Đồng bộ phần mở rộng thành chữ thường/hoa (ví dụ .JPG thành .jpg) hoặc đổi đuôi mà không ảnh hưởng tên chính (tự bỏ qua thư mục).\n• Chuỗi nhiều quy tắc: Kết hợp thay thế, thêm bớt, đánh số, chữ hoa/thường và phần mở rộng trong một lần chạy.\n• Mẫu quy tắc có sẵn: Dùng nhanh mẫu tích hợp (xóa khoảng trắng, bỏ [thẻ], tiền tố ngày, v.v.) hoặc lưu và quản lý mẫu riêng.\n\n━━━━━━━━━━━━━━━━━━━\nXEM TRƯỚC AN TOÀN & TRÁNH TRÙNG LẶP\n━━━━━━━━━━━━━━━━━━━\n• Xem trước trực tiếp với tô sáng khác biệt: So sánh tên cũ và tên mới ngay lập tức. Hiển thị đầy đủ tên hoặc chạm vào dòng để mở rộng và nhấn giữ để sao chép.\n• Phát hiện & tự động xử lý xung đột: Cảnh báo tên trùng, tên rỗng hoặc ký tự không hợp lệ, tự động thêm hậu tố (_1) chỉ với một chạm.\n• Đổi tên hoán đổi an toàn: Xử lý hoán đổi chéo (như A thành B và B thành A) qua bước đệm an toàn và xử lý thư mục con đúng thứ tự.\n• Lịch sử hoàn tác (Undo): Lưu bản ghi cục bộ các đợt đổi tên gần nhất để khôi phục tên gốc bất cứ lúc nào.\n\n━━━━━━━━━━━━━━━━━━━\nKHÔNG GIAN LÀM VIỆC TIỆN LỢI\n━━━━━━━━━━━━━━━━━━━\n• Nhiều nguồn thêm tệp: Nhập toàn bộ tệp trong thư mục, thư mục con trực tiếp, chọn nhiều tệp, lọc qua Tìm kiếm nhanh hoặc nhận tệp chia sẻ từ ứng dụng khác.\n• Gom tệp từ nhiều thư mục: Di chuyển hoặc sao chép các mục nằm rải rác vào chung một thư mục trước khi đổi tên, hỗ trợ tự thêm hậu tố _1 và thanh tiến trình.\n• Sắp xếp tùy chỉnh: Sắp theo tên, thời gian, dung lượng hoặc kéo thả trực tiếp trước khi đánh số.\n\n━━━━━━━━━━━━━━━━━━━\n100% CỤC BỘ & BẢO MẬT RIÊNG TƯ\n━━━━━━━━━━━━━━━━━━━\n• Hoạt động ngoại tuyến: Mọi quy tắc, thao tác đổi tên và lịch sử hoàn tác đều chạy trên thiết bị của bạn, không tải tệp lên máy chủ.\n• Minh bạch quyền hạn: Quyền Truy cập tất cả tệp (MANAGE_EXTERNAL_STORAGE) chỉ dùng để đọc, sắp xếp và đổi tên tệp/thư mục cục bộ do bạn chọn.\n• Giao diện hiện đại: Hỗ trợ hiển thị tràn viền Edge-to-Edge và giao diện Sáng / Tối."}};
+    const UI_CHROME = {"en-US": {"backHome": "All OneLeaf Apps", "offlineBadge": "100% On-Device · No Data Collection", "getOnPlay": "Get on Google Play", "apkFold": "Direct APK Download (GitHub / Mirrors)", "directDl": "Direct Download (GitHub)", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Feature Previews", "bannerTitle": "Feature Overview", "aboutTitle": "About this app", "privacy": "Privacy Policy", "terms": "Terms of Service", "tapToZoom": "Tap any preview to enlarge"}, "zh-CN": {"backHome": "全部一叶应用", "offlineBadge": "100% 纯本地离线 · 零个人数据收集", "getOnPlay": "前往 Google Play 获取", "apkFold": "直接下载 APK (GitHub / 镜像加速)", "directDl": "GitHub 直链下载", "mirror1": "备用镜像 1", "mirror2": "备用镜像 2", "mirror3": "备用镜像 3", "screenshotsTitle": "功能预览截图", "bannerTitle": "核心特性概览", "aboutTitle": "关于此应用", "privacy": "隐私政策", "terms": "服务条款", "tapToZoom": "点击任意截图可放大查看"}, "zh-TW": {"backHome": "全部一葉應用", "offlineBadge": "100% 純本機離線 · 零個人資料收集", "getOnPlay": "前往 Google Play 取得", "apkFold": "直接下載 APK (GitHub / 鏡像加速)", "directDl": "GitHub 直鏈下載", "mirror1": "備用鏡像 1", "mirror2": "備用鏡像 2", "mirror3": "備用鏡像 3", "screenshotsTitle": "功能預覽截圖", "bannerTitle": "核心特色總覽", "aboutTitle": "關於此應用程式", "privacy": "隱私權政策", "terms": "服務條款", "tapToZoom": "點擊任一截圖可放大檢視"}, "ja-JP": {"backHome": "OneLeaf アプリ一覧", "offlineBadge": "100% オフライン処理・個人データ収集なし", "getOnPlay": "Google Play で入手", "apkFold": "APK 直接ダウンロード (GitHub / ミラー)", "directDl": "GitHub 直接リンク", "mirror1": "ミラー 1", "mirror2": "ミラー 2", "mirror3": "ミラー 3", "screenshotsTitle": "プレビュー", "bannerTitle": "主な機能", "aboutTitle": "このアプリについて", "privacy": "プライバシーポリシー", "terms": "利用規約", "tapToZoom": "タップして拡大"}, "ko-KR": {"backHome": "OneLeaf 전체 앱", "offlineBadge": "100% 오프라인 로컬 실행 · 개인정보 수집 없음", "getOnPlay": "Google Play에서 받기", "apkFold": "APK 직접 다운로드 (GitHub / 미러)", "directDl": "GitHub 직접 다운로드", "mirror1": "미러 1", "mirror2": "미러 2", "mirror3": "미러 3", "screenshotsTitle": "기능 미리보기", "bannerTitle": "주요 기능", "aboutTitle": "앱 정보", "privacy": "개인정보처리방침", "terms": "서비스 약관", "tapToZoom": "이미지를 탭하면 크게 볼 수 있습니다"}, "de-DE": {"backHome": "Alle OneLeaf-Apps", "offlineBadge": "100 % Lokal & Offline · Keine Datenerfassung", "getOnPlay": "Bei Google Play laden", "apkFold": "Direkter APK-Download (GitHub / Mirrors)", "directDl": "Direktdownload (GitHub)", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Vorschau", "bannerTitle": "Überblick", "aboutTitle": "Über diese App", "privacy": "Datenschutz", "terms": "Nutzungsbedingungen", "tapToZoom": "Zum Vergrößern tippen"}, "fr-FR": {"backHome": "Toutes les apps OneLeaf", "offlineBadge": "100 % hors ligne · Zéro collecte de données", "getOnPlay": "Disponible sur Google Play", "apkFold": "Téléchargement APK direct (GitHub / Miroirs)", "directDl": "Téléchargement direct", "mirror1": "Miroir 1", "mirror2": "Miroir 2", "mirror3": "Miroir 3", "screenshotsTitle": "Aperçus", "bannerTitle": "Présentation", "aboutTitle": "À propos de cette application", "privacy": "Confidentialité", "terms": "Conditions d'utilisation", "tapToZoom": "Appuyez pour agrandir"}, "es-ES": {"backHome": "Todas las apps OneLeaf", "offlineBadge": "100 % sin conexión · Sin recopilación de datos", "getOnPlay": "Descargar en Google Play", "apkFold": "Descarga directa de APK (GitHub / Espejos)", "directDl": "Descarga directa", "mirror1": "Espejo 1", "mirror2": "Espejo 2", "mirror3": "Espejo 3", "screenshotsTitle": "Capturas", "bannerTitle": "Resumen", "aboutTitle": "Acerca de esta app", "privacy": "Privacidad", "terms": "Términos de servicio", "tapToZoom": "Toca una captura para ampliar"}, "pt-BR": {"backHome": "Todos os apps OneLeaf", "offlineBadge": "100% offline · Sem coleta de dados pessoais", "getOnPlay": "Baixar no Google Play", "apkFold": "Download direto do APK (GitHub / Espelhos)", "directDl": "Download direto", "mirror1": "Espelho 1", "mirror2": "Espelho 2", "mirror3": "Espelho 3", "screenshotsTitle": "Capturas", "bannerTitle": "Visão geral", "aboutTitle": "Sobre este app", "privacy": "Privacidade", "terms": "Termos de uso", "tapToZoom": "Toque para ampliar"}, "ru-RU": {"backHome": "Все приложения OneLeaf", "offlineBadge": "100% локально · Без сбора личных данных", "getOnPlay": "Скачать в Google Play", "apkFold": "Прямая загрузка APK (GitHub / Зеркала)", "directDl": "Прямая ссылка (GitHub)", "mirror1": "Зеркало 1", "mirror2": "Зеркало 2", "mirror3": "Зеркало 3", "screenshotsTitle": "Скриншоты", "bannerTitle": "Обзор возможностей", "aboutTitle": "О приложении", "privacy": "Конфиденциальность", "terms": "Условия использования", "tapToZoom": "Нажмите на снимок для увеличения"}, "ar": {"backHome": "جميع تطبيقات OneLeaf", "offlineBadge": "يعمل محليًا 100% · دون جمع أي بيانات", "getOnPlay": "احصل عليه من Google Play", "apkFold": "تنزيل APK مباشر (GitHub / مرايا)", "directDl": "تنزيل مباشر (GitHub)", "mirror1": "مرآة 1", "mirror2": "مرآة 2", "mirror3": "مرآة 3", "screenshotsTitle": "لقطات الشاشة", "bannerTitle": "نظرة عامة", "aboutTitle": "حول هذا التطبيق", "privacy": "سياسة الخصوصية", "terms": "شروط الخدمة", "tapToZoom": "اضغط على أي لقطة للتكبير"}, "id": {"backHome": "Semua Aplikasi OneLeaf", "offlineBadge": "100% Offline di Perangkat · Tanpa Pengumpulan Data", "getOnPlay": "Dapatkan di Google Play", "apkFold": "Unduh APK Langsung (GitHub / Mirror)", "directDl": "Unduh Langsung (GitHub)", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Pratinjau Fitur", "bannerTitle": "Ringkasan Fitur", "aboutTitle": "Tentang aplikasi ini", "privacy": "Kebijakan Privasi", "terms": "Ketentuan Layanan", "tapToZoom": "Ketuk gambar untuk memperbesar"}, "it-IT": {"backHome": "Tutte le app OneLeaf", "offlineBadge": "100% locale e offline · Nessuna raccolta dati", "getOnPlay": "Disponibile su Google Play", "apkFold": "Download diretto APK (GitHub / Mirror)", "directDl": "Download diretto", "mirror1": "Mirror 1", "mirror2": "Mirror 2", "mirror3": "Mirror 3", "screenshotsTitle": "Anteprime", "bannerTitle": "Panoramica", "aboutTitle": "Informazioni su questa app", "privacy": "Privacy Policy", "terms": "Termini di servizio", "tapToZoom": "Tocca un'immagine per ingrandire"}, "ms": {"backHome": "Semua Aplikasi OneLeaf", "offlineBadge": "100% Luar Talian · Tiada Pengumpulan Data", "getOnPlay": "Dapatkan di Google Play", "apkFold": "Muat Turun APK Terus (GitHub / Cermin)", "directDl": "Muat Turun Terus", "mirror1": "Cermin 1", "mirror2": "Cermin 2", "mirror3": "Cermin 3", "screenshotsTitle": "Pratonton Ciri", "bannerTitle": "Gambaran Keseluruhan", "aboutTitle": "Perihal aplikasi ini", "privacy": "Dasar Privasi", "terms": "Syarat Perkhidmatan", "tapToZoom": "Ketik gambar untuk besarkan"}, "th": {"backHome": "แอปทั้งหมดของ OneLeaf", "offlineBadge": "ทำงานออฟไลน์ 100% · ไม่เก็บข้อมูลส่วนตัว", "getOnPlay": "ดาวน์โหลดบน Google Play", "apkFold": "ดาวน์โหลด APK โดยตรง (GitHub / ลิงก์สำรอง)", "directDl": "ดาวน์โหลดตรง (GitHub)", "mirror1": "ลิงก์สำรอง 1", "mirror2": "ลิงก์สำรอง 2", "mirror3": "ลิงก์สำรอง 3", "screenshotsTitle": "ตัวอย่างฟีเจอร์", "bannerTitle": "ภาพรวมแอป", "aboutTitle": "เกี่ยวกับแอปนี้", "privacy": "นโยบายความเป็นส่วนตัว", "terms": "ข้อกำหนดการใช้งาน", "tapToZoom": "แตะที่ภาพเพื่อขยาย"}, "tr-TR": {"backHome": "Tüm OneLeaf Uygulamaları", "offlineBadge": "%100 Çevrimdışı · Kişisel Veri Toplamaz", "getOnPlay": "Google Play'den Edinin", "apkFold": "Doğrudan APK İndir (GitHub / Yansılar)", "directDl": "Doğrudan İndir", "mirror1": "Yansı 1", "mirror2": "Yansı 2", "mirror3": "Yansı 3", "screenshotsTitle": "Ekran Görüntüleri", "bannerTitle": "Genel Bakış", "aboutTitle": "Bu uygulama hakkında", "privacy": "Gizlilik Politikası", "terms": "Hizmet Şartları", "tapToZoom": "Büyütmek için dokunun"}, "vi": {"backHome": "Tất cả ứng dụng OneLeaf", "offlineBadge": "100% ngoại tuyến · Không thu thập dữ liệu", "getOnPlay": "Tải trên Google Play", "apkFold": "Tải APK trực tiếp (GitHub / Link dự phòng)", "directDl": "Tải trực tiếp (GitHub)", "mirror1": "Link dự phòng 1", "mirror2": "Link dự phòng 2", "mirror3": "Link dự phòng 3", "screenshotsTitle": "Xem trước tính năng", "bannerTitle": "Tổng quan", "aboutTitle": "Giới thiệu ứng dụng", "privacy": "Chính sách bảo mật", "terms": "Điều khoản dịch vụ", "tapToZoom": "Chạm vào ảnh để phóng to"}};
+
+    const LANGS = [
+      { code: "en-US", zhName: "英文", label: "English (US)", rtl: false },
+      { code: "zh-CN", zhName: "简体中文", label: "简体中文", rtl: false },
+      { code: "zh-TW", zhName: "繁体中文", label: "繁體中文", rtl: false },
+      { code: "ja-JP", zhName: "日语", label: "日本語", rtl: false },
+      { code: "ko-KR", zhName: "韩语", label: "한국어", rtl: false },
+      { code: "de-DE", zhName: "德语", label: "Deutsch", rtl: false },
+      { code: "fr-FR", zhName: "法语", label: "Français", rtl: false },
+      { code: "es-ES", zhName: "西班牙语", label: "Español", rtl: false },
+      { code: "pt-BR", zhName: "葡萄牙语", label: "Português", rtl: false },
+      { code: "ru-RU", zhName: "俄语", label: "Русский", rtl: false },
+      { code: "ar", zhName: "阿拉伯语", label: "العربية (RTL)", rtl: true },
+      { code: "id", zhName: "印尼语", label: "Bahasa Indonesia", rtl: false },
+      { code: "it-IT", zhName: "意大利语", label: "Italiano", rtl: false },
+      { code: "ms", zhName: "马来语", label: "Bahasa Melayu", rtl: false },
+      { code: "th", zhName: "泰语", label: "ภาษาไทย", rtl: false },
+      { code: "tr-TR", zhName: "土耳其语", label: "Türkçe", rtl: false },
+      { code: "vi", zhName: "越南语", label: "Tiếng Việt", rtl: false }
+    ];
+
+    const COPY = {
+      "en-US": {
+        brand: "Leaf Batch Rename",
+        fgTitle1: "Batch Rename Files",
+        fgTitle2: "Cleanly & Offline",
+        fgSub: "Live Diff Preview · +Vars & RegEx · Collect Folders · 1-Tap Undo",
+        fgPills: ["✨ Live Diff", "🧩 +Vars & RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Shot 1 · Live Diff & Conflict Guard",
+            badge: "LIVE DIFF PREVIEW",
+            h1: "See Every Change",
+            h2: "Before You Rename",
+            sub: "Highlight added & removed chars, resolve conflicts with _1, swap names safely",
+            callout: "Swap-Safe + Auto _1 Conflict Guard",
+            ui: {
+              title: "Rename Workbench",
+              count: "4 files",
+              ruleTag: "Prefix + Date + #01",
+              fullBtn: "Full Names",
+              conflictBtn: "Auto _1",
+              diffAdd: "Added",
+              diffDel: "Removed",
+              swapChip: "Swap Safe (A ↔ B)",
+              applyBtn: "Apply Rename (4)"
+            }
+          },
+          {
+            role: "Shot 2 · Presets & Dynamic +Vars",
+            badge: "TEMPLATES & +VARS",
+            h1: "Preset Recipes &",
+            h2: "Dynamic Metadata Tags",
+            sub: "Save reusable rule presets and tap +Vars to insert photo dates, folders, or sizes",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Rule Presets",
+              savePreset: "+ Save Preset",
+              preset1: "Photo Date Sort",
+              preset2: "Clean Web Names",
+              preset3: "Lowercase .ext",
+              varsTitle: "+ Vars (Tap to Insert)",
+              previewLabel: "Instant Preview",
+              useBtn: "Apply Preset"
+            }
+          },
+          {
+            role: "Shot 3 · RegEx & 5-Step Pipeline",
+            badge: "REGEX & PIPELINE",
+            h1: "Pro RegEx Power,",
+            h2: "Zero Command Line",
+            sub: "Chain Search/RegEx ($1/$2), Affix, Numbering, Case, and Extension rules in one pass",
+            callout: "Capture Groups ($1, $2) + Case & .ext",
+            ui: {
+              steps: ["RegEx", "Affix", "#01", "Case", ".ext"],
+              findLabel: "Find (RegEx)",
+              replLabel: "Replace With",
+              optRegex: "RegEx",
+              optCase: "Ignore Case",
+              pipeTitle: "5-Step Rule Pipeline",
+              beforeLbl: "Before",
+              afterLbl: "After"
+            }
+          },
+          {
+            role: "Shot 4 · Cross-Folder Collect & Search",
+            badge: "COLLECT & FAST SEARCH",
+            h1: "Gather Files From",
+            h2: "Any Folder in 1 Tap",
+            sub: "Pick across folders or via Fast Search, then Move or Copy into one target folder",
+            callout: "Cross-Folder Move/Copy + _1 Safe",
+            ui: {
+              srcFolder: "Folder",
+              srcMulti: "Multi-Pick",
+              srcSearch: "Fast Search",
+              bannerText: "Selected across 3 folders",
+              bannerBtn: "Collect",
+              sheetHead: "Collect to Unified Folder",
+              modeMove: "Move Files",
+              modeCopy: "Copy Files",
+              targetLbl: "Target: /Documents/Project_2026",
+              progressLbl: "Collision safe (_1) · Real-time progress"
+            }
+          },
+          {
+            role: "Shot 5 · 1-Tap Batch Undo History",
+            badge: "SAFE ROLLBACK",
+            h1: "Undo Entire Batches",
+            h2: "With One Single Tap",
+            sub: "Every rename batch stays logged so you can restore original filenames anytime",
+            callout: "Reversible Batch History Log",
+            ui: {
+              head: "Rename Undo History",
+              batch1Title: "24 files · Just now",
+              batch2Title: "12 files · Yesterday",
+              undoBtn: "Undo Batch",
+              locateBtn: "Locate",
+              restoredTag: "Original Restored"
+            }
+          },
+          {
+            role: "Shot 6 · 100% Local & Dark Mode",
+            badge: "100% ON-DEVICE PRIVACY",
+            h1: "100% Offline Work.",
+            h2: "Light & Dark Edge UI",
+            sub: "Zero cloud uploads, zero telemetry on filenames — crisp Material 3 Dark theme",
+            callout: "Offline Engine · Zero Cloud Uploads",
+            ui: {
+              shieldTitle: "Private Local Engine",
+              shieldSub: "Filenames & rules never leave your device",
+              pill1: "100% Offline",
+              pill2: "Zero Uploads",
+              pill3: "Dark Mode",
+              wbTitle: "Dark Workbench",
+              applyBtn: "Apply (3)"
+            }
+          }
+        ]
+      },
+      "zh-CN": {
+        brand: "一叶批量重命名",
+        fgTitle1: "文件批量重命名",
+        fgTitle2: "所见即所得 · 本地零上传",
+        fgSub: "字符 Diff 高亮 · +变量与正则 · 跨目录归集 · 一键撤销重命名",
+        fgPills: ["✨ 实时预览", "🧩 变量与正则", "🔒 纯本地离线"],
+        slides: [
+          {
+            role: "图 1 · 实时字符级 Diff 与冲突保护",
+            badge: "实时预览 · 字符高亮",
+            h1: "改了哪些字符，",
+            h2: "应用前一眼看清",
+            sub: "增删字符分色高亮、点击展开全名、冲突自动 _1 消解与 A↔B 互换无死锁",
+            callout: "互换安全 + 一键 _1 冲突避让",
+            ui: {
+              title: "重命名工作台",
+              count: "4 个文件",
+              ruleTag: "前缀 + 日期 + 序号",
+              fullBtn: "完整名称",
+              conflictBtn: "解决冲突 _1",
+              diffAdd: "新增",
+              diffDel: "删除",
+              swapChip: "名称互换防死锁",
+              applyBtn: "确认重命名 (4)"
+            }
+          },
+          {
+            role: "图 2 · 规则模板预设与 +变量",
+            badge: "模板预设 & 动态变量",
+            h1: "常用规则一键套用，",
+            h2: "点选变量自动填日期",
+            sub: "内置与自定义规则预设随时切换，+变量一键插入修改时间、父目录与编号",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "规则模板预设",
+              savePreset: "+ 保存预设",
+              preset1: "按拍摄日期整理",
+              preset2: "清理多余空格",
+              preset3: "扩展名统一小写",
+              varsTitle: "+ 变量（点击即插入）",
+              previewLabel: "即时输出效果",
+              useBtn: "套用预设"
+            }
+          },
+          {
+            role: "图 3 · 正则捕获组与 5 步规则流水线",
+            badge: "正则表达式 & 多步组合",
+            h1: "正则捕获组 $1/$2，",
+            h2: "5 步流水线一次完成",
+            sub: "查找替换/正则、前后缀与截取、递增序号、大小写与扩展名规范同屏联动",
+            callout: "正则分组 ($1, $2) + 五维串联",
+            ui: {
+              steps: ["正则", "前后缀", "序号", "大小写", "扩展名"],
+              findLabel: "查找内容（支持正则）",
+              replLabel: "替换为",
+              optRegex: "正则模式",
+              optCase: "忽略大小写",
+              pipeTitle: "5 步联合执行流",
+              beforeLbl: "原文件名",
+              afterLbl: "新文件名"
+            }
+          },
+          {
+            role: "图 4 · 跨目录归集与闪搜极速筛选",
+            badge: "跨目录归集 · 闪搜挑选",
+            h1: "散落多目录的文件，",
+            h2: "一键归集到同一文件夹",
+            sub: "多目录选文件或从闪搜跨目录挑出后，支持移动/复制归集且同名自动顺延 _1",
+            callout: "跨目录移动/复制归集 + 实时进度",
+            ui: {
+              srcFolder: "选文件夹",
+              srcMulti: "多选文件",
+              srcSearch: "闪搜筛选",
+              bannerText: "当前文件位于 3 个不同目录",
+              bannerBtn: "归集到目录",
+              sheetHead: "归集到统一目录",
+              modeMove: "移动整理",
+              modeCopy: "复制归集",
+              targetLbl: "目标: /Documents/Project_2026",
+              progressLbl: "同名自动 _1 顺延 · 批量进度可视化"
+            }
+          },
+          {
+            role: "图 5 · 批次回溯历史与一键撤销",
+            badge: "批量历史 & 安全回滚",
+            h1: "重命名错了不慌张，",
+            h2: "整批历史一键还原",
+            sub: "每次批量执行均自动记录前后映射快照，随时整批回退或快速定位文件",
+            callout: "可逆批次快照 · 一键整批撤回",
+            ui: {
+              head: "撤销重命名历史",
+              batch1Title: "24 个文件 · 刚刚",
+              batch2Title: "12 个文件 · 昨天",
+              undoBtn: "一键撤销",
+              locateBtn: "定位",
+              restoredTag: "已还原原名"
+            }
+          },
+          {
+            role: "图 6 · 纯本地隐私引擎与深色界面",
+            badge: "100% 纯本地 · 深色沉浸",
+            h1: "纯本地零云端上传，",
+            h2: "深浅全面屏流畅体验",
+            sub: "全部解析与重命名仅在本机完成，Edge-to-Edge 深色护眼与极简交互",
+            callout: "离线运行引擎 · 数据永不离机",
+            ui: {
+              shieldTitle: "纯本地重命名引擎",
+              shieldSub: "文件名与规则绝不离开您的手机",
+              pill1: "纯本地离线",
+              pill2: "零云端上传",
+              pill3: "深色护眼",
+              wbTitle: "深色工作台",
+              applyBtn: "确认应用 (3)"
+            }
+          }
+        ]
+      },
+      "zh-TW": {
+        brand: "一葉批次重命名",
+        fgTitle1: "檔案批次重命名",
+        fgTitle2: "即時 Diff 預覽 · 純本機執行",
+        fgSub: "差異字元標示 · +變數與正規表示式 · 跨資料夾歸集 · 一鍵復原",
+        fgPills: ["✨ 即時預覽", "🧩 變數與正則", "🔒 純本機離線"],
+        slides: [
+          {
+            role: "圖 1 · 即時字元級 Diff 與衝突保護",
+            badge: "即時預覽 · 差異標示",
+            h1: "更名哪些字元，",
+            h2: "套用前一眼看清",
+            sub: "增刪字元分色高亮、點擊展開全名、衝突自動 _1 避讓與名稱互換防死結",
+            callout: "互換安全 + 一鍵 _1 衝突避讓",
+            ui: {
+              title: "批次重命名工作台",
+              count: "4 個檔案",
+              ruleTag: "前綴 + 日期 + 編號",
+              fullBtn: "完整檔名",
+              conflictBtn: "自動 _1",
+              diffAdd: "新增",
+              diffDel: "移除",
+              swapChip: "名稱互換防死結",
+              applyBtn: "確認重命名 (4)"
+            }
+          },
+          {
+            role: "圖 2 · 規則範本預設與 +變數",
+            badge: "範本預設 & 動態變數",
+            h1: "常用規則一鍵套用，",
+            h2: "點選變數自動帶日期",
+            sub: "內建與自訂規則範本快速切換，+變數一鍵插入修改時間、上層資料夾與編號",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "規則範本預設",
+              savePreset: "+ 儲存範本",
+              preset1: "依拍攝日期整理",
+              preset2: "清理多餘空白",
+              preset3: "副檔名統一小寫",
+              varsTitle: "+ 變數（點擊插入）",
+              previewLabel: "即時預覽結果",
+              useBtn: "套用範本"
+            }
+          },
+          {
+            role: "圖 3 · 正規表示式與 5 步驟管線",
+            badge: "正規表示式 & 多步串聯",
+            h1: "正則擷取群組 $1/$2，",
+            h2: "五步驟規則一次完成",
+            sub: "搜尋取代/正則、前後綴與裁切、遞增編號、大小寫與副檔名規範同步生效",
+            callout: "正則分組 ($1, $2) + 五維串聯",
+            ui: {
+              steps: ["正則", "前後綴", "編號", "大小寫", "副檔名"],
+              findLabel: "搜尋內容（支援正則）",
+              replLabel: "取代為",
+              optRegex: "正規表示式",
+              optCase: "忽略大小寫",
+              pipeTitle: "5 步驟規則執行流",
+              beforeLbl: "原檔名",
+              afterLbl: "新檔名"
+            }
+          },
+          {
+            role: "圖 4 · 跨資料夾歸集與閃搜挑選",
+            badge: "跨資料夾歸集 · 閃搜篩選",
+            h1: "分散各資料夾的檔案，",
+            h2: "一鍵集中到同一目錄",
+            sub: "多目錄或閃搜挑選出檔案後，直接移動/複製歸集並自動以 _1 避讓重名",
+            callout: "跨資料夾移動/複製 + 即時進度",
+            ui: {
+              srcFolder: "選資料夾",
+              srcMulti: "多選檔案",
+              srcSearch: "閃搜篩選",
+              bannerText: "檔案位於 3 個不同資料夾",
+              bannerBtn: "歸集整理",
+              sheetHead: "歸集至統一資料夾",
+              modeMove: "移動檔案",
+              modeCopy: "複製歸集",
+              targetLbl: "目標: /Documents/Project_2026",
+              progressLbl: "同名自動 _1 順延 · 進度條追蹤"
+            }
+          },
+          {
+            role: "圖 5 · 批次回溯紀錄與一鍵復原",
+            badge: "批次歷史 & 安全復原",
+            h1: "改錯檔名別擔心，",
+            h2: "整批紀錄一鍵還原",
+            sub: "每次批次操作皆完整留存前後對照紀錄，隨時整批復原並支援定位檢視",
+            callout: "可逆批次快照 · 一鍵整批還原",
+            ui: {
+              head: "復原重命名紀錄",
+              batch1Title: "24 個檔案 · 剛剛",
+              batch2Title: "12 個檔案 · 昨天",
+              undoBtn: "一鍵復原",
+              locateBtn: "定位",
+              restoredTag: "已還原原檔名"
+            }
+          },
+          {
+            role: "圖 6 · 純本機隱私引擎與深色介面",
+            badge: "100% 純本機 · 深色護眼",
+            h1: "純本機零雲端上傳，",
+            h2: "深淺無邊框流暢介面",
+            sub: "所有檔名預覽與更名皆於裝置內完成，支援 Edge-to-Edge 深色模式",
+            callout: "離線引擎 · 檔案名稱絕不離機",
+            ui: {
+              shieldTitle: "純本機重命名引擎",
+              shieldSub: "檔名與規則永不離開您的手機",
+              pill1: "純本機離線",
+              pill2: "零雲端上傳",
+              pill3: "深色模式",
+              wbTitle: "深色工作台",
+              applyBtn: "確認套用 (3)"
+            }
+          }
+        ]
+      },
+      "ja-JP": {
+        brand: "リーフ一括リネーム",
+        fgTitle1: "ファイル一括リネーム",
+        fgTitle2: "差分表示＆完全オフライン",
+        fgSub: "リアルタイム差分 · +変数＆正規表現 · フォルダ統合 · 1タップ元に戻す",
+        fgPills: ["✨ 差分プレビュー", "🧩 +変数 & 正規表現", "🔒 完全ローカル"],
+        slides: [
+          {
+            role: "1枚目 · リアルタイム差分と重複回避",
+            badge: "リアルタイム差分表示",
+            h1: "変更前後の文字差分を",
+            h2: "実行前にひと目で確認",
+            sub: "追加・削除を色分けハイライト。重複は自動で _1 回避、A↔B 入れ替えも安全",
+            callout: "入替セーフ + 重複自動 _1 回避",
+            ui: {
+              title: "リネーム作業台",
+              count: "4 ファイル",
+              ruleTag: "接頭辞 + 日付 + 連番",
+              fullBtn: "フル表示",
+              conflictBtn: "自動 _1",
+              diffAdd: "追加",
+              diffDel: "削除",
+              swapChip: "入替デッドロック防止",
+              applyBtn: "リネーム実行 (4)"
+            }
+          },
+          {
+            role: "2枚目 · プリセットと動的 +変数",
+            badge: "プリセット & +変数タグ",
+            h1: "定番ルールを保存し",
+            h2: "ワンタップで日付・連番挿入",
+            sub: "テンプレート切替と +変数チップで更新日時・親フォルダ・連番を即挿入",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "ルールプリセット",
+              savePreset: "+ 新規保存",
+              preset1: "撮影日順に整理",
+              preset2: "空白を整理",
+              preset3: "拡張子を小文字化",
+              varsTitle: "+ 変数（タップで挿入）",
+              previewLabel: "即時プレビュー",
+              useBtn: "適用する"
+            }
+          },
+          {
+            role: "3枚目 · 正規表現と 5段階パイプライン",
+            badge: "正規表現 & 5段階連携",
+            h1: "正規表現 $1/$2 も",
+            h2: "5ステップで一括変換",
+            sub: "置換・正規表現、接頭辞・トリム、連番、大小文字、拡張子を同時に連結処理",
+            callout: "キャプチャ ($1, $2) + 5段ルール",
+            ui: {
+              steps: ["正規", "前後", "連番", "英字", "拡張子"],
+              findLabel: "検索（正規表現可）",
+              replLabel: "置換後",
+              optRegex: "正規表現",
+              optCase: "大文字小文字無視",
+              pipeTitle: "5ステップ一括パイプライン",
+              beforeLbl: "変更前",
+              afterLbl: "変更後"
+            }
+          },
+          {
+            role: "4枚目 · フォルダ統合と高速ピック",
+            badge: "フォルダ統合 & 高速抽出",
+            h1: "複数フォルダのファイルを",
+            h2: "1つにまとめてリネーム",
+            sub: "複数場所や高速検索で選んだファイルを、移動またはコピーで安全に1フォルダへ集約",
+            callout: "別フォルダ移動/コピー + _1 安全回避",
+            ui: {
+              srcFolder: "フォルダ",
+              srcMulti: "複数選択",
+              srcSearch: "高速ピック",
+              bannerText: "3つのフォルダに分散中",
+              bannerBtn: "1つに集約",
+              sheetHead: "指定フォルダへ集約",
+              modeMove: "移動して整理",
+              modeCopy: "コピーで集約",
+              targetLbl: "保存先: /Documents/Project_2026",
+              progressLbl: "重複時 _1 自動付与 · 進捗表示"
+            }
+          },
+          {
+            role: "5枚目 · ワンタップ一括取り消し履歴",
+            badge: "バッチ履歴 & 安全ロールバック",
+            h1: "リネームを間違えても",
+            h2: "履歴から1タップ復元",
+            sub: "バッチごとの変換履歴を保存し、元のファイル名へ一括で戻せます",
+            callout: "履歴スナップショットから一括復元",
+            ui: {
+              head: "一括リネーム履歴",
+              batch1Title: "24件 · たった今",
+              batch2Title: "12件 · 昨日",
+              undoBtn: "一括復元",
+              locateBtn: "場所",
+              restoredTag: "復元完了"
+            }
+          },
+          {
+            role: "6枚目 · 完全ローカル処理＆ダークUI",
+            badge: "完全オフライン保護",
+            h1: "クラウド送信ゼロ。",
+            h2: "目に優しいダークモード対応",
+            sub: "すべて端末内で完結するプライバシー設計。最新の Edge-to-Edge 表示に対応",
+            callout: "端末内完結 · データ送信ゼロ",
+            ui: {
+              shieldTitle: "ローカル専用エンジン",
+              shieldSub: "ファイル名やルールが端末外に出ることはありません",
+              pill1: "完全オフライン",
+              pill2: "送信ゼロ",
+              pill3: "ダークUI",
+              wbTitle: "ダーク作業台",
+              applyBtn: "適用 (3)"
+            }
+          }
+        ]
+      },
+      "ko-KR": {
+        brand: "리프 일괄변경",
+        fgTitle1: "파일 이름 일괄 변경",
+        fgTitle2: "실시간 비교 · 오프라인",
+        fgSub: "실시간 Diff 강조 · +변수 & 정규식 · 폴더 모으기 · 원터치 되돌리기",
+        fgPills: ["✨ 실시간 Diff", "🧩 +변수 & 정규식", "🔒 100% 오프라인"],
+        slides: [
+          {
+            role: "1번 · 실시간 Diff 미리보기 및 충돌 방지",
+            badge: "실시간 DIFF 미리보기",
+            h1: "바뀔 글자를",
+            h2: "적용 전 한눈에 확인",
+            sub: "추가·삭제 문자를 색으로 구분하고 중복은 _1 자동 해결, A↔B 맞바꾸기도 안전",
+            callout: "이름 맞바꾸기 + 자동 _1 충돌 해결",
+            ui: {
+              title: "이름 변경 작업대",
+              count: "파일 4개",
+              ruleTag: "접두사 + 날짜 + 번호",
+              fullBtn: "전체 이름",
+              conflictBtn: "자동 _1",
+              diffAdd: "추가",
+              diffDel: "삭제",
+              swapChip: "순환 맞바꾸기 안전",
+              applyBtn: "이름 변경 적용 (4)"
+            }
+          },
+          {
+            role: "2번 · 규칙 프리셋 & 동적 +변수",
+            badge: "프리셋 & 동적 +변수",
+            h1: "자주 쓰는 규칙 저장,",
+            h2: "날짜·폴더 태그 원터치 삽입",
+            sub: "프리셋 바텀시트로 즉시 전환하고 +변수 칩으로 수정일·폴더·일련번호를 추가하세요",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "규칙 프리셋",
+              savePreset: "+ 프리셋 저장",
+              preset1: "촬영 날짜별 정리",
+              preset2: "공백 정리",
+              preset3: "확장자 소문자",
+              varsTitle: "+ 변수 (눌러서 삽입)",
+              previewLabel: "실시간 미리보기",
+              useBtn: "프리셋 적용"
+            }
+          },
+          {
+            role: "3번 · 정규식 캡처 그룹 & 5단계 파이프라인",
+            badge: "정규식 & 다단계 파이프라인",
+            h1: "정규식 $1/$2 캡처,",
+            h2: "5단계 규칙 한 번에 적용",
+            sub: "찾기/정규식, 접두·접미/자르기, 순차 번호, 대소문자, 확장자를 한 번에 연결",
+            callout: "정규식 그룹 ($1, $2) + 5단계 파이프라인",
+            ui: {
+              steps: ["정규식", "접사", "번호", "대소", "확장자"],
+              findLabel: "찾기 (정규식 지원)",
+              replLabel: "바꾸기",
+              optRegex: "정규식",
+              optCase: "대소문자 무시",
+              pipeTitle: "5단계 통합 파이프라인",
+              beforeLbl: "변경 전",
+              afterLbl: "변경 후"
+            }
+          },
+          {
+            role: "4번 · 폴더 통합 정리 & 빠른 검색 선택",
+            badge: "폴더 모으기 & 빠른 선택",
+            h1: "흩어진 여러 폴더 파일,",
+            h2: "한 폴더로 깔끔히 모으기",
+            sub: "여러 폴더나 빠른 검색으로 고른 파일을 이동/복사로 한곳에 모아 _1 중복 방지",
+            callout: "폴더 간 이동/복사 + 진행률 표시",
+            ui: {
+              srcFolder: "폴더",
+              srcMulti: "다중 선택",
+              srcSearch: "빠른 선택",
+              bannerText: "파일이 3개 폴더에 나뉘어 있음",
+              bannerBtn: "한 폴더로",
+              sheetHead: "한 폴더로 모으기",
+              modeMove: "파일 이동",
+              modeCopy: "파일 복사",
+              targetLbl: "대상: /Documents/Project_2026",
+              progressLbl: "중복 _1 자동 방지 · 실시간 진행률"
+            }
+          },
+          {
+            role: "5번 · 원터치 일괄 실행 취소 기록",
+            badge: "일괄 기록 & 안전 복원",
+            h1: "잘못 변경해도 걱정 끝,",
+            h2: "원터치로 작업 전체 복원",
+            sub: "실행한 배치 기록이 모두 남아 언제든 원래 파일 이름으로 안전하게 되돌립니다",
+            callout: "배치 단위 원터치 일괄 복원",
+            ui: {
+              head: "실행 취소 기록",
+              batch1Title: "24개 파일 · 방금 전",
+              batch2Title: "12개 파일 · 어제",
+              undoBtn: "일괄 복원",
+              locateBtn: "위치",
+              restoredTag: "원본 복원됨"
+            }
+          },
+          {
+            role: "6번 · 100% 기기 내 처리 & 다크 모드",
+            badge: "100% 온디바이스 보안",
+            h1: "클라우드 전송 제로.",
+            h2: "세련된 라이트·다크 UI",
+            sub: "모든 이름 변경이 기기 안에서만 안전하게 처리되며 눈이 편한 다크 테마를 제공합니다",
+            callout: "오프라인 엔진 · 외부 전송 없음",
+            ui: {
+              shieldTitle: "완전 로컬 엔진",
+              shieldSub: "파일 이름과 규칙은 기기 밖으로 나가지 않습니다",
+              pill1: "100% 오프라인",
+              pill2: "업로드 없음",
+              pill3: "다크 모드",
+              wbTitle: "다크 작업대",
+              applyBtn: "적용 (3)"
+            }
+          }
+        ]
+      },
+      "de-DE": {
+        brand: "Leaf Umbenennen",
+        fgTitle1: "Dateien Stapelweise",
+        fgTitle2: "Umbenennen — Offline",
+        fgSub: "Live-Diff-Vorschau · +Variablen & RegEx · Ordner bündeln · 1-Klick-Undo",
+        fgPills: ["✨ Live-Diff", "🧩 +Vars & RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Bild 1 · Live-Diff & Konfliktschutz",
+            badge: "LIVE-DIFF-VORSCHAU",
+            h1: "Jede Änderung sehen,",
+            h2: "bevor Sie umbenennen",
+            sub: "Farbige Diff-Markierung, Auto-Konfliktlösung mit _1 & sicheres Tauschen (A↔B)",
+            callout: "Tausch-sicher + Auto-_1-Schutz",
+            ui: {
+              title: "Arbeitsbereich",
+              count: "4 Dateien",
+              ruleTag: "Präfix + Datum + #01",
+              fullBtn: "Vollname",
+              conflictBtn: "Auto _1",
+              diffAdd: "Neu",
+              diffDel: "Weg",
+              swapChip: "Tausch-Schutz (A ↔ B)",
+              applyBtn: "Umbenennen (4)"
+            }
+          },
+          {
+            role: "Bild 2 · Vorlagen & Dynamische +Vars",
+            badge: "VORLAGEN & +VARIABLEN",
+            h1: "Vorlagen speichern &",
+            h2: "Metadaten per Tipp einfügen",
+            sub: "Regel-Presets sofort wechseln und per +Vars Datum, Ordner oder Zähler einfügen",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Regel-Vorlagen",
+              savePreset: "+ Speichern",
+              preset1: "Nach Fotodatum",
+              preset2: "Leerzeichen säubern",
+              preset3: "Endung klein",
+              varsTitle: "+ Variablen (Tippen)",
+              previewLabel: "Sofort-Vorschau",
+              useBtn: "Anwenden"
+            }
+          },
+          {
+            role: "Bild 3 · RegEx & 5-Schritte-Pipeline",
+            badge: "REGEX & PIPELINE",
+            h1: "Volle RegEx-Power",
+            h2: "ohne Kommandozeile",
+            sub: "RegEx ($1/$2), Präfix/Trim, Nummerierung, Groß-/Kleinschreibung & Endung in 1 Lauf",
+            callout: "Gruppen ($1, $2) + 5-Stufen-Pipeline",
+            ui: {
+              steps: ["RegEx", "Affix", "#01", "Case", ".ext"],
+              findLabel: "Suchen (RegEx)",
+              replLabel: "Ersetzen durch",
+              optRegex: "RegEx",
+              optCase: "Groß/Klein ignor.",
+              pipeTitle: "5-Schritte-Pipeline",
+              beforeLbl: "Vorher",
+              afterLbl: "Nachher"
+            }
+          },
+          {
+            role: "Bild 4 · Ordner-Bündelung & Schnellsuche",
+            badge: "SAMMELN & SCHNELLSUCHE",
+            h1: "Verstreute Dateien",
+            h2: "in 1 Ordner bündeln",
+            sub: "Über Ordner oder Schnellsuche wählen, per Verschieben/Kopieren mit _1-Schutz sammeln",
+            callout: "Ordner-Sammeln + Live-Fortschritt",
+            ui: {
+              srcFolder: "Ordner",
+              srcMulti: "Auswahl",
+              srcSearch: "Schnellsuche",
+              bannerText: "Aus 3 Ordnern gewählt",
+              bannerBtn: "Sammeln",
+              sheetHead: "In einen Ordner sammeln",
+              modeMove: "Verschieben",
+              modeCopy: "Kopieren",
+              targetLbl: "Ziel: /Documents/Project_2026",
+              progressLbl: "Kollisionsschutz (_1) · Fortschritt"
+            }
+          },
+          {
+            role: "Bild 5 · 1-Tipp Stapel-Rückgängig",
+            badge: "SICHERES ROLLBACK",
+            h1: "Ganze Stapel mit einem",
+            h2: "Tipp rückgängig machen",
+            sub: "Jeder Durchlauf bleibt im Verlauf gespeichert und lässt sich jederzeit zurückrollen",
+            callout: "Reversibler Stapel-Verlauf",
+            ui: {
+              head: "Verlauf rückgängig machen",
+              batch1Title: "24 Dateien · Gerade eben",
+              batch2Title: "12 Dateien · Gestern",
+              undoBtn: "Rückgängig",
+              locateBtn: "Ordner",
+              restoredTag: "Wiederhergestellt"
+            }
+          },
+          {
+            role: "Bild 6 · 100% Lokal & Dunkelmodus",
+            badge: "100% LOKAL & PRIVAT",
+            h1: "Rein lokal auf dem Gerät.",
+            h2: "Helles & dunkles Design",
+            sub: "Kein Cloud-Upload, volle Datensicherheit und modernes Edge-to-Edge Dark-UI",
+            callout: "Offline-Engine · Kein Cloud-Upload",
+            ui: {
+              shieldTitle: "Lokale Datenschutz-Engine",
+              shieldSub: "Dateinamen verlassen niemals Ihr Gerät",
+              pill1: "100% Offline",
+              pill2: "Kein Upload",
+              pill3: "Dunkelmodus",
+              wbTitle: "Dunkler Arbeitsbereich",
+              applyBtn: "Anwenden (3)"
+            }
+          }
+        ]
+      },
+      "fr-FR": {
+        brand: "Leaf Renommage",
+        fgTitle1: "Renommez vos Fichiers",
+        fgTitle2: "en Lot & Hors Ligne",
+        fgSub: "Aperçu Diff · +Vars & RegEx · Regrouper dossiers · Annulation 1-clic",
+        fgPills: ["✨ Aperçu Diff", "🧩 +Vars & RegEx", "🔒 100% Hors Ligne"],
+        slides: [
+          {
+            role: "Écran 1 · Aperçu Diff & Anti-Conflit",
+            badge: "APERÇU DIFF EN DIRECT",
+            h1: "Voyez chaque modif",
+            h2: "avant de renommer",
+            sub: "Diff couleur des caractères, résolution auto _1 et échange croisé sans blocage (A↔B)",
+            callout: "Échange sûr + Résolution auto _1",
+            ui: {
+              title: "Atelier de renommage",
+              count: "4 fichiers",
+              ruleTag: "Préfixe + Date + #01",
+              fullBtn: "Noms complets",
+              conflictBtn: "Auto _1",
+              diffAdd: "Ajout",
+              diffDel: "Suppr.",
+              swapChip: "Échange sûr (A ↔ B)",
+              applyBtn: "Renommer (4)"
+            }
+          },
+          {
+            role: "Écran 2 · Préréglages & Variables +Vars",
+            badge: "MODÈLES & +VARIABLES",
+            h1: "Recettes enregistrées &",
+            h2: "balises dynamiques +Vars",
+            sub: "Changez de préréglage en un clic et insérez date, dossier ou compteur via +Vars",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Préréglages de règles",
+              savePreset: "+ Enregistrer",
+              preset1: "Tri par date photo",
+              preset2: "Nettoyer espaces",
+              preset3: "Extensions minuscules",
+              varsTitle: "+ Variables (Appuyer)",
+              previewLabel: "Aperçu instantané",
+              useBtn: "Appliquer"
+            }
+          },
+          {
+            role: "Écran 3 · RegEx & Pipeline 5 Étapes",
+            badge: "REGEX & PIPELINE",
+            h1: "Puissance RegEx $1/$2",
+            h2: "en 5 étapes chaînées",
+            sub: "Combinez RegEx, préfixes/troncature, numérotation, casse et extension en une passe",
+            callout: "Captures ($1, $2) + Pipeline 5 étapes",
+            ui: {
+              steps: ["RegEx", "Affixe", "#01", "Casse", ".ext"],
+              findLabel: "Rechercher (RegEx)",
+              replLabel: "Remplacer par",
+              optRegex: "RegEx",
+              optCase: "Ignorer casse",
+              pipeTitle: "Pipeline 5 étapes",
+              beforeLbl: "Avant",
+              afterLbl: "Après"
+            }
+          },
+          {
+            role: "Écran 4 · Regroupement & Recherche Rapide",
+            badge: "REGROUPER & SÉLECTION",
+            h1: "Rassemblez vos fichiers",
+            h2: "dans un seul dossier",
+            sub: "Sélectionnez multi-dossiers ou via Recherche Rapide, déplacez ou copiez avec _1 sûr",
+            callout: "Déplacer/Copier vers 1 dossier",
+            ui: {
+              srcFolder: "Dossier",
+              srcMulti: "Multi-Choix",
+              srcSearch: "Recherche Rapide",
+              bannerText: "Répartis sur 3 dossiers",
+              bannerBtn: "Rassembler",
+              sheetHead: "Rassembler dans un dossier",
+              modeMove: "Déplacer",
+              modeCopy: "Copier",
+              targetLbl: "Cible : /Documents/Project_2026",
+              progressLbl: "Évitement _1 · Suivi en direct"
+            }
+          },
+          {
+            role: "Écran 5 · Historique & Annulation 1-Clic",
+            badge: "HISTORIQUE RÉVERSIBLE",
+            h1: "Annulez tout un lot",
+            h2: "en un seul toucher",
+            sub: "Chaque lot renommé est journalisé pour restaurer les noms d'origine à tout moment",
+            callout: "Historique complet · Retour arrière sûr",
+            ui: {
+              head: "Historique d'annulation",
+              batch1Title: "24 fichiers · À l'instant",
+              batch2Title: "12 fichiers · Hier",
+              undoBtn: "Tout annuler",
+              locateBtn: "Ouvrir",
+              restoredTag: "Noms restaurés"
+            }
+          },
+          {
+            role: "Écran 6 · 100% Local & Thème Sombre",
+            badge: "100% SUR L'APPAREIL",
+            h1: "Zéro envoi cloud.",
+            h2: "Mode Sombre Material 3",
+            sub: "Traitement 100% local sans collecte, avec interface Edge-to-Edge claire ou sombre",
+            callout: "Moteur hors ligne · Confidentialité totale",
+            ui: {
+              shieldTitle: "Moteur local privé",
+              shieldSub: "Vos fichiers ne quittent jamais l'appareil",
+              pill1: "100% Hors Ligne",
+              pill2: "Zéro Cloud",
+              pill3: "Mode Sombre",
+              wbTitle: "Atelier sombre",
+              applyBtn: "Appliquer (3)"
+            }
+          }
+        ]
+      },
+      "es-ES": {
+        brand: "Leaf Renombrador",
+        fgTitle1: "Renombra por Lotes",
+        fgTitle2: "Rápido y Sin Conexión",
+        fgSub: "Vista Diff en Vivo · +Vars y RegEx · Reúne Carpetas · Deshacer en 1 Toque",
+        fgPills: ["✨ Vista Diff", "🧩 +Vars y RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Captura 1 · Vista Diff y Anticolisión",
+            badge: "VISTA DIFF EN VIVO",
+            h1: "Ve cada cambio",
+            h2: "antes de renombrar",
+            sub: "Resalta caracteres añadidos o quitados, resuelve conflictos _1 e intercambia A↔B sin error",
+            callout: "Intercambio seguro + Auto _1",
+            ui: {
+              title: "Mesa de Renombrado",
+              count: "4 archivos",
+              ruleTag: "Prefijo + Fecha + #01",
+              fullBtn: "Nombre total",
+              conflictBtn: "Auto _1",
+              diffAdd: "Añadido",
+              diffDel: "Quitado",
+              swapChip: "Intercambio seguro (A ↔ B)",
+              applyBtn: "Aplicar (4)"
+            }
+          },
+          {
+            role: "Captura 2 · Plantillas y +Variables",
+            badge: "PLANTILLAS Y +VARS",
+            h1: "Recetas guardadas y",
+            h2: "etiquetas dinámicas +Vars",
+            sub: "Cambia entre presets al instante e inserta fecha, carpeta o contador con un toque",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Plantillas de Reglas",
+              savePreset: "+ Guardar",
+              preset1: "Ordenar por fecha",
+              preset2: "Limpiar espacios",
+              preset3: "Extensión minúscula",
+              varsTitle: "+ Variables (Toca para insertar)",
+              previewLabel: "Vista previa al instante",
+              useBtn: "Aplicar"
+            }
+          },
+          {
+            role: "Captura 3 · RegEx y Flujo de 5 Pasos",
+            badge: "REGEX Y PIPELINE",
+            h1: "Potencia RegEx $1/$2",
+            h2: "en 5 pasos encadenados",
+            sub: "Combina RegEx, prefijos, numeración, mayúsculas y extensión en una sola pasada",
+            callout: "Grupos ($1, $2) + Flujo de 5 pasos",
+            ui: {
+              steps: ["RegEx", "Afijo", "#01", "Caso", ".ext"],
+              findLabel: "Buscar (RegEx)",
+              replLabel: "Reemplazar por",
+              optRegex: "RegEx",
+              optCase: "Sin mayús/minús",
+              pipeTitle: "Flujo de 5 pasos",
+              beforeLbl: "Antes",
+              afterLbl: "Después"
+            }
+          },
+          {
+            role: "Captura 4 · Reunir Carpetas y Búsqueda",
+            badge: "REUNIR Y BUSCAR",
+            h1: "Reúne archivos de",
+            h2: "varias carpetas en 1 toque",
+            sub: "Elige por carpetas o Búsqueda Rápida y muévelos o cópialos juntos con protección _1",
+            callout: "Mover/Copiar entre carpetas + Progreso",
+            ui: {
+              srcFolder: "Carpeta",
+              srcMulti: "Selección",
+              srcSearch: "Búsqueda Rápida",
+              bannerText: "Archivos en 3 carpetas",
+              bannerBtn: "Reunir",
+              sheetHead: "Reunir en una carpeta",
+              modeMove: "Mover aquí",
+              modeCopy: "Copiar aquí",
+              targetLbl: "Destino: /Documents/Project_2026",
+              progressLbl: "Colisión segura _1 · Progreso real"
+            }
+          },
+          {
+            role: "Captura 5 · Deshacer Lotes en 1 Toque",
+            badge: "HISTORIAL REVERSIBLE",
+            h1: "Deshaz lotes enteros",
+            h2: "con un solo toque",
+            sub: "Cada lote queda guardado en el historial para restaurar los nombres originales al instante",
+            callout: "Historial seguro · Restaura todo el lote",
+            ui: {
+              head: "Historial de Deshacer",
+              batch1Title: "24 archivos · Ahora",
+              batch2Title: "12 archivos · Ayer",
+              undoBtn: "Deshacer lote",
+              locateBtn: "Ubicar",
+              restoredTag: "Original restaurado"
+            }
+          },
+          {
+            role: "Captura 6 · 100% Local y Modo Oscuro",
+            badge: "100% PRIVACIDAD LOCAL",
+            h1: "Sin subidas a la nube.",
+            h2: "Tema Claro y Oscuro fluido",
+            sub: "Todo ocurre en tu dispositivo sin rastreo ni red, con diseño Material 3 Edge-to-Edge",
+            callout: "Motor sin conexión · Cero nube",
+            ui: {
+              shieldTitle: "Motor 100% Local",
+              shieldSub: "Tus nombres y reglas nunca salen del móvil",
+              pill1: "100% Offline",
+              pill2: "Cero Nube",
+              pill3: "Modo Oscuro",
+              wbTitle: "Mesa Oscura",
+              applyBtn: "Aplicar (3)"
+            }
+          }
+        ]
+      },
+      "pt-BR": {
+        brand: "Leaf Renomeador",
+        fgTitle1: "Renomeie em Lote",
+        fgTitle2: "com Precisão e Offline",
+        fgSub: "Diff ao Vivo · +Vars e RegEx · Reunir Pastas · Desfazer em 1 Toque",
+        fgPills: ["✨ Diff ao Vivo", "🧩 +Vars e RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Tela 1 · Diff em Tempo Real e Proteção",
+            badge: "DIFF EM TEMPO REAL",
+            h1: "Veja cada mudança",
+            h2: "antes de renomear",
+            sub: "Destaque de adições e remoções, resolução _1 e troca A↔B sem travamentos",
+            callout: "Troca segura + Resolução _1",
+            ui: {
+              title: "Bancada de Renomeação",
+              count: "4 arquivos",
+              ruleTag: "Prefixo + Data + #01",
+              fullBtn: "Nome todo",
+              conflictBtn: "Auto _1",
+              diffAdd: "Novo",
+              diffDel: "Remov.",
+              swapChip: "Troca segura (A ↔ B)",
+              applyBtn: "Aplicar (4)"
+            }
+          },
+          {
+            role: "Tela 2 · Modelos Prontos e +Variáveis",
+            badge: "MODELOS E +VARIÁVEIS",
+            h1: "Receitas prontas e",
+            h2: "tags dinâmicas +Vars",
+            sub: "Salve presets reutilizáveis e toque em +Vars para inserir data, pasta ou contador",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Presets de Regras",
+              savePreset: "+ Salvar",
+              preset1: "Organizar por data",
+              preset2: "Limpar espaços",
+              preset3: "Extensão minúscula",
+              varsTitle: "+ Variáveis (Toque p/ inserir)",
+              previewLabel: "Prévia imediata",
+              useBtn: "Aplicar"
+            }
+          },
+          {
+            role: "Tela 3 · RegEx e Fluxo em 5 Etapas",
+            badge: "REGEX E PIPELINE",
+            h1: "Poder RegEx $1/$2",
+            h2: "em 5 etapas juntas",
+            sub: "Encadeie RegEx, prefixos, numeração, maiúsculas e extensão de uma só vez",
+            callout: "Grupos ($1, $2) + Fluxo em 5 etapas",
+            ui: {
+              steps: ["RegEx", "Afixo", "#01", "Caixa", ".ext"],
+              findLabel: "Localizar (RegEx)",
+              replLabel: "Substituir por",
+              optRegex: "RegEx",
+              optCase: "Ignorar caixa",
+              pipeTitle: "Pipeline de 5 etapas",
+              beforeLbl: "Antes",
+              afterLbl: "Depois"
+            }
+          },
+          {
+            role: "Tela 4 · Reunir Pastas e Busca Rápida",
+            badge: "REUNIR E BUSCA RÁPIDA",
+            h1: "Junte arquivos de",
+            h2: "várias pastas em 1 toque",
+            sub: "Escolha entre pastas ou Busca Rápida e mova ou copie para uma só pasta com _1",
+            callout: "Mover/Copiar entre pastas + Progresso",
+            ui: {
+              srcFolder: "Pasta",
+              srcMulti: "Seleção",
+              srcSearch: "Busca Rápida",
+              bannerText: "Arquivos em 3 pastas",
+              bannerBtn: "Reunir",
+              sheetHead: "Reunir em uma pasta",
+              modeMove: "Mover tudo",
+              modeCopy: "Copiar tudo",
+              targetLbl: "Destino: /Documents/Project_2026",
+              progressLbl: "Proteção _1 · Progresso em tempo real"
+            }
+          },
+          {
+            role: "Tela 5 · Histórico com Desfazer em 1 Toque",
+            badge: "HISTÓRICO REVERSÍVEL",
+            h1: "Desfaça lotes inteiros",
+            h2: "com apenas um toque",
+            sub: "Cada lote fica registrado para você restaurar os nomes originais quando precisar",
+            callout: "Restauração completa do lote",
+            ui: {
+              head: "Histórico de Desfazer",
+              batch1Title: "24 arquivos · Agora",
+              batch2Title: "12 arquivos · Ontem",
+              undoBtn: "Desfazer lote",
+              locateBtn: "Localizar",
+              restoredTag: "Original restaurado"
+            }
+          },
+          {
+            role: "Tela 6 · 100% Local e Tema Escuro",
+            badge: "100% NO DISPOSITIVO",
+            h1: "Zero envio à nuvem.",
+            h2: "Visual Claro e Escuro",
+            sub: "Tudo roda offline no aparelho com interface Material 3 Edge-to-Edge super fluida",
+            callout: "Motor offline · Privacidade local",
+            ui: {
+              shieldTitle: "Motor 100% Local",
+              shieldSub: "Nomes e regras nunca saem do aparelho",
+              pill1: "100% Offline",
+              pill2: "Zero Nuvem",
+              pill3: "Modo Escuro",
+              wbTitle: "Bancada Escura",
+              applyBtn: "Aplicar (3)"
+            }
+          }
+        ]
+      },
+      "ru-RU": {
+        brand: "Leaf Переименование",
+        fgTitle1: "Пакетное Переименование",
+        fgTitle2: "Быстро и Офлайн",
+        fgSub: "Live Diff · +Переменные и RegEx · Сбор папок · Отмена в 1 клик",
+        fgPills: ["✨ Diff-превью", "🧩 RegEx и +Теги", "🔒 100% Офлайн"],
+        slides: [
+          {
+            role: "Экран 1 · Подсветка Diff и защита",
+            badge: "ЖИВОЙ DIFF-ПРОСМОТР",
+            h1: "Видьте все правки",
+            h2: "до переименования",
+            sub: "Подсветка изменений, авторазрешение конфликтов _1 и безопасный обмен имён A↔B",
+            callout: "Безопасный обмен + авто _1",
+            ui: {
+              title: "Рабочий стол",
+              count: "4 файла",
+              ruleTag: "Префикс + Дата + #01",
+              fullBtn: "Полные имена",
+              conflictBtn: "Авто _1",
+              diffAdd: "Добав.",
+              diffDel: "Удал.",
+              swapChip: "Обмен без тупиков (A ↔ B)",
+              applyBtn: "Применить (4)"
+            }
+          },
+          {
+            role: "Экран 2 · Пресеты и +Переменные",
+            badge: "ШАБЛОНЫ И +ТЕГИ",
+            h1: "Готовые пресеты и",
+            h2: "динамические +переменные",
+            sub: "Сохраняйте правила и вставляйте дату съёмки, папку или счётчик в одно касание",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Пресеты правил",
+              savePreset: "+ Сохранить",
+              preset1: "По дате фото",
+              preset2: "Убрать пробелы",
+              preset3: "Расширение строчными",
+              varsTitle: "+ Переменные (нажмите)",
+              previewLabel: "Мгновенный результат",
+              useBtn: "Применить"
+            }
+          },
+          {
+            role: "Экран 3 · RegEx $1/$2 и конвейер",
+            badge: "REGEX И 5 ШАГОВ",
+            h1: "Мощь RegEx $1/$2",
+            h2: "в конвейере из 5 шагов",
+            sub: "Комбинируйте RegEx, аффиксы, нумерацию, регистр и расширение за один проход",
+            callout: "Группы ($1, $2) + 5 шагов в 1 клик",
+            ui: {
+              steps: ["RegEx", "Аффикс", "#01", "Рег.", ".ext"],
+              findLabel: "Найти (RegEx)",
+              replLabel: "Заменить на",
+              optRegex: "RegEx",
+              optCase: "Без регистра",
+              pipeTitle: "5-шаговый конвейер",
+              beforeLbl: "Было",
+              afterLbl: "Стало"
+            }
+          },
+          {
+            role: "Экран 4 · Сбор из разных папок",
+            badge: "СБОР И БЫСТРЫЙ ПОИСК",
+            h1: "Соберите файлы из",
+            h2: "разных папок в 1 клик",
+            sub: "Выбирайте через Быстрый поиск и переносите или копируйте в одну папку с _1",
+            callout: "Перенос/Копия в 1 папку + Прогресс",
+            ui: {
+              srcFolder: "Папка",
+              srcMulti: "Выбор",
+              srcSearch: "Быстрый поиск",
+              bannerText: "Файлы в 3 разных папках",
+              bannerBtn: "Собрать",
+              sheetHead: "Собрать в одну папку",
+              modeMove: "Переместить",
+              modeCopy: "Копировать",
+              targetLbl: "Папка: /Documents/Project_2026",
+              progressLbl: "Авто _1 при дублях · Прогресс"
+            }
+          },
+          {
+            role: "Экран 5 · История и отмена в 1 клик",
+            badge: "БЕЗОПАСНЫЙ ОТКАТ",
+            h1: "Отмените всю пачку",
+            h2: "одним нажатием",
+            sub: "История каждой операции сохраняется для мгновенного возврата исходных имён",
+            callout: "Откат всей пачки в 1 касание",
+            ui: {
+              head: "История отмены",
+              batch1Title: "24 файла · Только что",
+              batch2Title: "12 файлов · Вчера",
+              undoBtn: "Отменить",
+              locateBtn: "Найти",
+              restoredTag: "Имена возвращены"
+            }
+          },
+          {
+            role: "Экран 6 · 100% Локально и Тёмная тема",
+            badge: "100% НА УСТРОЙСТВЕ",
+            h1: "Никакой отправки в облако.",
+            h2: "Светлый и Тёмный UI",
+            sub: "Полностью автономная работа на устройстве и аккуратная тёмная тема Material 3",
+            callout: "Офлайн-движок · Без интернета",
+            ui: {
+              shieldTitle: "Локальный движок",
+              shieldSub: "Имена файлов не покидают устройство",
+              pill1: "100% Офлайн",
+              pill2: "Без облака",
+              pill3: "Тёмная тема",
+              wbTitle: "Тёмный режим",
+              applyBtn: "Применить (3)"
+            }
+          }
+        ]
+      },
+      "ar": {
+        brand: "ليف إعادة التسمية",
+        fgTitle1: "أعد تسمية ملفاتك",
+        fgTitle2: "دفعة واحدة وبدون نت",
+        fgSub: "معاينة الفروق · متغيرات وRegEx · جمع المجلدات · تراجع بلمسة",
+        fgPills: ["✨ معاينة فورية", "🧩 متغيرات وRegEx", "🔒 محلي 100%"],
+        slides: [
+          {
+            role: "شاشة 1 · معاينة الفروق وحماية التعارض",
+            badge: "معاينة فورية للفروق",
+            h1: "شاهد كل تعديل",
+            h2: "قبل تطبيق التسمية",
+            sub: "تمييز الأحرف المضافة والمحذوفة، حل التعارض بـ _1 وتبديل آمن A↔B",
+            callout: "تبديل آمن + حل التعارض _1",
+            ui: {
+              title: "منصة إعادة التسمية",
+              count: "4 ملفات",
+              ruleTag: "بادئة + تاريخ + #01",
+              fullBtn: "الاسم الكامل",
+              conflictBtn: "حل _1",
+              diffAdd: "مضاف",
+              diffDel: "محذوف",
+              swapChip: "تبديل آمن (A ↔ B)",
+              applyBtn: "تطبيق التسمية (4)"
+            }
+          },
+          {
+            role: "شاشة 2 · القوالب الجاهزة والمتغيرات",
+            badge: "قوالب ومتغيرات +Vars",
+            h1: "قوالب قواعد جاهزة",
+            h2: "ووسوم بيانات ديناميكية",
+            sub: "احفظ قواعدك المفضلة وأدرج التاريخ أو المجلد أو الترقيم بلمسة واحدة",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "قوالب القواعد",
+              savePreset: "+ حفظ قالب",
+              preset1: "فرز بتاريخ الصورة",
+              preset2: "تنظيف المسافات",
+              preset3: "امتداد بأحرف صغيرة",
+              varsTitle: "+ المتغيرات (انقر للإدراج)",
+              previewLabel: "معاينة مباشرة",
+              useBtn: "تطبيق القالب"
+            }
+          },
+          {
+            role: "شاشة 3 · التعبيرات النمطية و5 خطوات",
+            badge: "REGEX و5 خطوات",
+            h1: "قوة RegEx $1/$2",
+            h2: "في 5 خطوات متسلسلة",
+            sub: "ادمج RegEx والبادئات والترقيم وحالة الأحرف والامتداد في خطوة واحدة",
+            callout: "مجموعات ($1, $2) + مسار 5 خطوات",
+            ui: {
+              steps: ["RegEx", "إضافة", "#01", "أحرف", ".ext"],
+              findLabel: "بحث (RegEx)",
+              replLabel: "استبدال بـ",
+              optRegex: "RegEx",
+              optCase: "تجاهل الحالة",
+              pipeTitle: "سلسلة 5 خطوات",
+              beforeLbl: "قبل",
+              afterLbl: "بعد"
+            }
+          },
+          {
+            role: "شاشة 4 · جمع المجلدات والبحث السريع",
+            badge: "جمع الملفات والبحث",
+            h1: "اجمع ملفاتك من عدة",
+            h2: "مجلدات في مكان واحد",
+            sub: "اختر عبر المجلدات أو البحث السريع ثم انقل أو انسخ بأمان مع _1",
+            callout: "نقل/نسخ بين المجلدات + التقدم",
+            ui: {
+              srcFolder: "مجلد",
+              srcMulti: "اختيار",
+              srcSearch: "بحث سريع",
+              bannerText: "الملفات في 3 مجلدات",
+              bannerBtn: "تجميع",
+              sheetHead: "تجميع في مجلد واحد",
+              modeMove: "نقل الملفات",
+              modeCopy: "نسخ الملفات",
+              targetLbl: "الهدف: /Documents/Project_2026",
+              progressLbl: "تجنب التكرار _1 · تتبع مباشر"
+            }
+          },
+          {
+            role: "شاشة 5 · سجل التراجع بلمسة واحدة",
+            badge: "تراجع آمن للدفعات",
+            h1: "تراجع عن دفعة كاملة",
+            h2: "بلمسة زر واحدة",
+            sub: "يتم حفظ كل عملية إعادة تسمية لاستعادة الأسماء الأصلية في أي وقت",
+            callout: "سجل قابل للاسترجاع بضغطة واحدة",
+            ui: {
+              head: "سجل التراجع",
+              batch1Title: "24 ملفاً · الآن",
+              batch2Title: "12 ملفاً · أمس",
+              undoBtn: "تراجع للدفعة",
+              locateBtn: "تحديد",
+              restoredTag: "تمت الاستعادة"
+            }
+          },
+          {
+            role: "شاشة 6 · محلي 100% والوضع الداكن",
+            badge: "خصوصية محلية 100%",
+            h1: "بلا أي رفع سحابي.",
+            h2: "واجهة فاتحة وداكنة",
+            sub: "يعمل محلياً بالكامل بدون إنترنت مع تصميم Material 3 مريح للعين",
+            callout: "محرك محلي · بدون إنترنت",
+            ui: {
+              shieldTitle: "محرك خصوصية محلي",
+              shieldSub: "أسماء ملفاتك لا تغادر جهازك أبداً",
+              pill1: "محلي 100%",
+              pill2: "بلا سحابة",
+              pill3: "الوضع الداكن",
+              wbTitle: "المنصة الداكنة",
+              applyBtn: "تطبيق (3)"
+            }
+          }
+        ]
+      },
+      "id": {
+        brand: "Leaf Ganti Nama",
+        fgTitle1: "Ganti Nama Massal",
+        fgTitle2: "Cepat & Tanpa Internet",
+        fgSub: "Pratinjau Diff · +Var & RegEx · Kumpul Folder · Batal 1-Ketuk",
+        fgPills: ["✨ Diff Real-Time", "🧩 +Var & RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Slide 1 · Pratinjau Diff & Anti-Bentrok",
+            badge: "PRATINJAU DIFF LANGSUNG",
+            h1: "Lihat tiap perubahan",
+            h2: "sebelum diterapkan",
+            sub: "Sorot huruf tambah/hapus, atasi bentrok _1 otomatis & tukar nama A↔B aman",
+            callout: "Tukar Aman + Resolusi _1 Otomatis",
+            ui: {
+              title: "Meja Kerja Ganti Nama",
+              count: "4 file",
+              ruleTag: "Awalan + Tgl + #01",
+              fullBtn: "Nama Penuh",
+              conflictBtn: "Auto _1",
+              diffAdd: "Tambah",
+              diffDel: "Hapus",
+              swapChip: "Tukar Aman (A ↔ B)",
+              applyBtn: "Terapkan (4)"
+            }
+          },
+          {
+            role: "Slide 2 · Preset Aturan & +Variabel",
+            badge: "PRESET & +VARIABEL",
+            h1: "Simpan resep aturan &",
+            h2: "sisipkan tag dinamis",
+            sub: "Pilih preset instan dan ketuk +Vars untuk tanggal foto, nama folder, atau nomor",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Preset Aturan",
+              savePreset: "+ Simpan",
+              preset1: "Urut Tgl Foto",
+              preset2: "Bersihkan Spasi",
+              preset3: "Ekstensi Kecil",
+              varsTitle: "+ Variabel (Ketuk Sisip)",
+              previewLabel: "Pratinjau Seketika",
+              useBtn: "Pakai Preset"
+            }
+          },
+          {
+            role: "Slide 3 · RegEx & Alur 5 Langkah",
+            badge: "REGEX & PIPELINE 5-STEP",
+            h1: "Kekuatan RegEx $1/$2",
+            h2: "dalam 5 langkah sekaligus",
+            sub: "Gabungkan RegEx, imbuhan, penomoran, huruf besar/kecil & ekstensi dalam sekali jalan",
+            callout: "Grup ($1, $2) + Alur 5 Langkah",
+            ui: {
+              steps: ["RegEx", "Imbuh", "#01", "Huruf", ".ext"],
+              findLabel: "Cari (RegEx)",
+              replLabel: "Ganti dengan",
+              optRegex: "RegEx",
+              optCase: "Abaikan Huruf",
+              pipeTitle: "Pipeline 5 Langkah",
+              beforeLbl: "Sebelum",
+              afterLbl: "Sesudah"
+            }
+          },
+          {
+            role: "Slide 4 · Kumpul Lintas Folder & Cari Cepat",
+            badge: "KUMPUL & CARI CEPAT",
+            h1: "Satukan file dari banyak",
+            h2: "folder ke satu tempat",
+            sub: "Pilih lintas folder atau Cari Cepat, lalu Pindah atau Salin dengan aman (_1)",
+            callout: "Pindah/Salin Folder + Progres",
+            ui: {
+              srcFolder: "Folder",
+              srcMulti: "Pilih Banyak",
+              srcSearch: "Cari Cepat",
+              bannerText: "Item tersebar di 3 folder",
+              bannerBtn: "Satukan",
+              sheetHead: "Kumpulkan ke Satu Folder",
+              modeMove: "Pindah File",
+              modeCopy: "Salin File",
+              targetLbl: "Tujuan: /Documents/Project_2026",
+              progressLbl: "Anti bentrok _1 · Progres langsung"
+            }
+          },
+          {
+            role: "Slide 5 · Riwayat Batal Massal 1-Ketuk",
+            badge: "RIWAYAT BATAL AMAN",
+            h1: "Batalkan satu batch",
+            h2: "cukup sekali ketuk",
+            sub: "Setiap sesi tercatat rapi sehingga nama asli dapat dipulihkan kapan saja",
+            callout: "Riwayat Batch Bisa Dikembalikan",
+            ui: {
+              head: "Riwayat Urungkan",
+              batch1Title: "24 file · Baru saja",
+              batch2Title: "12 file · Kemarin",
+              undoBtn: "Urungkan Batch",
+              locateBtn: "Lokasi",
+              restoredTag: "Nama Asli Pulih"
+            }
+          },
+          {
+            role: "Slide 6 · 100% Lokal & Mode Gelap",
+            badge: "100% PRIVASI LOKAL",
+            h1: "Tanpa unggah ke cloud.",
+            h2: "UI Terang & Gelap Mulus",
+            sub: "Diproses sepenuhnya di perangkat tanpa pelacakan, nyaman dengan tema gelap Material 3",
+            callout: "Mesin Offline · Nol Cloud",
+            ui: {
+              shieldTitle: "Mesin Lokal Privat",
+              shieldSub: "Nama file tak pernah keluar dari ponsel Anda",
+              pill1: "100% Offline",
+              pill2: "Nol Cloud",
+              pill3: "Mode Gelap",
+              wbTitle: "Meja Kerja Gelap",
+              applyBtn: "Terapkan (3)"
+            }
+          }
+        ]
+      },
+      "it-IT": {
+        brand: "Leaf Rinomina",
+        fgTitle1: "Rinomina in Blocco",
+        fgTitle2: "Offline e Preciso",
+        fgSub: "Diff Live · +Variabili e RegEx · Raccogli Cartelle · Annulla in 1 Tocco",
+        fgPills: ["✨ Diff Live", "🧩 +Vars e RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Screen 1 · Diff Live e Anti-Conflitto",
+            badge: "ANTEPRIMA DIFF LIVE",
+            h1: "Vedi ogni modifica",
+            h2: "prima di rinominare",
+            sub: "Evidenzia caratteri aggiunti o rimossi, risolvi conflitti _1 e scambia A↔B al sicuro",
+            callout: "Scambio sicuro + Risoluzione _1",
+            ui: {
+              title: "Banco di Rinomina",
+              count: "4 file",
+              ruleTag: "Prefisso + Data + #01",
+              fullBtn: "Nomi interi",
+              conflictBtn: "Auto _1",
+              diffAdd: "Agg.",
+              diffDel: "Rim.",
+              swapChip: "Scambio sicuro (A ↔ B)",
+              applyBtn: "Applica (4)"
+            }
+          },
+          {
+            role: "Screen 2 · Preset e Variabili +Vars",
+            badge: "PRESET E +VARIABILI",
+            h1: "Preset salvati e",
+            h2: "tag dinamici +Vars",
+            sub: "Cambia preset al volo e tocca +Vars per inserire data, cartella o contatore",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Preset di Regole",
+              savePreset: "+ Salva",
+              preset1: "Ordina per data foto",
+              preset2: "Pulisci spazi",
+              preset3: "Estensione minuscola",
+              varsTitle: "+ Variabili (Tocca)",
+              previewLabel: "Anteprima istantanea",
+              useBtn: "Applica"
+            }
+          },
+          {
+            role: "Screen 3 · RegEx e Pipeline 5 Fasi",
+            badge: "REGEX E PIPELINE",
+            h1: "Potenza RegEx $1/$2",
+            h2: "in 5 passaggi uniti",
+            sub: "Concatena RegEx, affissi, numerazione, maiuscole ed estensione in un unico colpo",
+            callout: "Gruppi ($1, $2) + Pipeline 5 fasi",
+            ui: {
+              steps: ["RegEx", "Affissi", "#01", "Caso", ".ext"],
+              findLabel: "Trova (RegEx)",
+              replLabel: "Sostituisci con",
+              optRegex: "RegEx",
+              optCase: "Ignora maiusc.",
+              pipeTitle: "Pipeline a 5 fasi",
+              beforeLbl: "Prima",
+              afterLbl: "Dopo"
+            }
+          },
+          {
+            role: "Screen 4 · Raccolta Cartelle e Ricerca",
+            badge: "RACCOGLI E CERCA",
+            h1: "Riunisci file da più",
+            h2: "cartelle in un tocco",
+            sub: "Seleziona da più cartelle o Ricerca Rapida e sposta o copia insieme con _1 sicuro",
+            callout: "Sposta/Copia tra cartelle + Progresso",
+            ui: {
+              srcFolder: "Cartella",
+              srcMulti: "Selezione",
+              srcSearch: "Ricerca Rapida",
+              bannerText: "File in 3 cartelle diverse",
+              bannerBtn: "Raccogli",
+              sheetHead: "Raccogli in una cartella",
+              modeMove: "Sposta File",
+              modeCopy: "Copia File",
+              targetLbl: "Target: /Documents/Project_2026",
+              progressLbl: "Collisione sicura _1 · Avanzamento"
+            }
+          },
+          {
+            role: "Screen 5 · Cronologia Annulla 1-Tocco",
+            badge: "RIPRISTINO SICURO",
+            h1: "Annulla interi lotti",
+            h2: "con un solo tocco",
+            sub: "Ogni lotto rimane salvato nella cronologia per ripristinare subito i nomi originali",
+            callout: "Cronologia reversibile dell'intero lotto",
+            ui: {
+              head: "Cronologia Annullamento",
+              batch1Title: "24 file · Adesso",
+              batch2Title: "12 file · Ieri",
+              undoBtn: "Annulla lotto",
+              locateBtn: "Trova",
+              restoredTag: "Originali ripristinati"
+            }
+          },
+          {
+            role: "Screen 6 · 100% Locale e Tema Scuro",
+            badge: "100% SUL DISPOSITIVO",
+            h1: "Zero upload nel cloud.",
+            h2: "Tema Chiaro e Scuro",
+            sub: "Elaborazione 100% offline sul telefono con interfaccia Material 3 Edge-to-Edge",
+            callout: "Motore offline · Privacy totale",
+            ui: {
+              shieldTitle: "Motore Locale Privato",
+              shieldSub: "I nomi dei file non lasciano mai il telefono",
+              pill1: "100% Offline",
+              pill2: "Zero Cloud",
+              pill3: "Tema Scuro",
+              wbTitle: "Banco Scuro",
+              applyBtn: "Applica (3)"
+            }
+          }
+        ]
+      },
+      "ms": {
+        brand: "Leaf Namakan Semula",
+        fgTitle1: "Namakan Semula Kelompok",
+        fgTitle2: "Pantas & Luar Talian",
+        fgSub: "Pratonton Diff · +Pemboleh Ubah & RegEx · Kumpul Folder · Batal 1-Ketik",
+        fgPills: ["✨ Diff Langsung", "🧩 +Var & RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Slaid 1 · Pratonton Diff & Anti-Konflik",
+            badge: "PRATONTON DIFF LANGSUNG",
+            h1: "Lihat setiap perubahan",
+            h2: "sebelum laksana nama",
+            sub: "Serlah huruf tambah/buang, selesai konflik _1 automatik & tukar A↔B dengan selamat",
+            callout: "Tukar Selamat + Resolusi _1 Auto",
+            ui: {
+              title: "Meja Kerja Penamaan",
+              count: "4 fail",
+              ruleTag: "Awalan + Tarikh + #01",
+              fullBtn: "Nama Penuh",
+              conflictBtn: "Auto _1",
+              diffAdd: "Tambah",
+              diffDel: "Buang",
+              swapChip: "Tukar Selamat (A ↔ B)",
+              applyBtn: "Laksana (4)"
+            }
+          },
+          {
+            role: "Slaid 2 · Pratetap & +Pemboleh Ubah",
+            badge: "PRATETAP & +PEMBOLEH UBAH",
+            h1: "Pratetap tersimpan &",
+            h2: "tag dinamik sekali ketik",
+            sub: "Tukar pratetap segera dan ketik +Vars untuk tarikh foto, folder atau nombor siri",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Pratetap Peraturan",
+              savePreset: "+ Simpan",
+              preset1: "Susun Tarikh Foto",
+              preset2: "Bersih Ruang Kosong",
+              preset3: "Sambungan Huruf Kecil",
+              varsTitle: "+ Pemboleh Ubah (Ketik)",
+              previewLabel: "Pratonton Serta-Merta",
+              useBtn: "Guna Pratetap"
+            }
+          },
+          {
+            role: "Slaid 3 · RegEx & Saluran 5 Langkah",
+            badge: "REGEX & SALURAN 5-LANGKAH",
+            h1: "Kuasa RegEx $1/$2",
+            h2: "dalam 5 langkah serentak",
+            sub: "Gabung RegEx, imbuhan, penomboran, huruf besar/kecil & sambungan fail sekaligus",
+            callout: "Kumpulan ($1, $2) + 5 Langkah",
+            ui: {
+              steps: ["RegEx", "Imbuh", "#01", "Huruf", ".ext"],
+              findLabel: "Cari (RegEx)",
+              replLabel: "Ganti dengan",
+              optRegex: "RegEx",
+              optCase: "Abai Huruf",
+              pipeTitle: "Saluran 5 Langkah",
+              beforeLbl: "Sebelum",
+              afterLbl: "Selepas"
+            }
+          },
+          {
+            role: "Slaid 4 · Kumpul Folder & Carian Pantas",
+            badge: "KUMPUL & CARIAN PANTAS",
+            h1: "Himpun fail merentas",
+            h2: "folder ke satu tempat",
+            sub: "Pilih dari pelbagai folder atau Carian Pantas, Pindah/Salin dengan perlindungan _1",
+            callout: "Pindah/Salin Folder + Kemajuan",
+            ui: {
+              srcFolder: "Folder",
+              srcMulti: "Pilih Banyak",
+              srcSearch: "Carian Pantas",
+              bannerText: "Item dalam 3 folder berbeza",
+              bannerBtn: "Himpun",
+              sheetHead: "Kumpul ke Satu Folder",
+              modeMove: "Pindah Fail",
+              modeCopy: "Salin Fail",
+              targetLbl: "Sasaran: /Documents/Project_2026",
+              progressLbl: "Elak bertindih _1 · Kemajuan langsung"
+            }
+          },
+          {
+            role: "Slaid 5 · Sejarah Buat Asal 1-Ketik",
+            badge: "PEMULIHAN SELAMAT",
+            h1: "Buat asal satu kelompok",
+            h2: "dengan satu ketikan",
+            sub: "Setiap sesi direkodkan supaya anda boleh pulihkan nama asal bila-bila masa",
+            callout: "Sejarah Kelompok Boleh Pulih",
+            ui: {
+              head: "Sejarah Buat Asal",
+              batch1Title: "24 fail · Sebentar tadi",
+              batch2Title: "12 fail · Semalam",
+              undoBtn: "Buat Asal",
+              locateBtn: "Cari",
+              restoredTag: "Nama Asal Dipulihkan"
+            }
+          },
+          {
+            role: "Slaid 6 · 100% Setempat & Mod Gelap",
+            badge: "100% PRIVASI SETEMPAT",
+            h1: "Tiada muat naik awan.",
+            h2: "Antara Muka Cerah & Gelap",
+            sub: "Semua proses berlaku di peranti anda tanpa penjejakan dengan tema gelap Material 3",
+            callout: "Enjin Luar Talian · Tiada Awan",
+            ui: {
+              shieldTitle: "Enjin Setempat Peribadi",
+              shieldSub: "Nama fail anda kekal selamat dalam peranti",
+              pill1: "100% Offline",
+              pill2: "Tiada Awan",
+              pill3: "Mod Gelap",
+              wbTitle: "Meja Gelap",
+              applyBtn: "Laksana (3)"
+            }
+          }
+        ]
+      },
+      "th": {
+        brand: "Leaf เปลี่ยนชื่อ",
+        fgTitle1: "เปลี่ยนชื่อไฟล์เป็นชุด",
+        fgTitle2: "แม่นยำและออฟไลน์ 100%",
+        fgSub: "ดู Diff สด · +ตัวแปร & RegEx · รวมไฟล์จากหลายโฟลเดอร์ · ย้อนกลับ 1 แตะ",
+        fgPills: ["✨ ดู Diff สด", "🧩 +ตัวแปร & RegEx", "🔒 ออฟไลน์ 100%"],
+        slides: [
+          {
+            role: "ภาพ 1 · ดู Diff สดและป้องกันชื่อซ้ำ",
+            badge: "ดูตัวอย่าง DIFF สด",
+            h1: "เห็นทุกอักษรที่เปลี่ยน",
+            h2: "ก่อนกดเปลี่ยนชื่อจริง",
+            sub: "ไฮไลต์ตัวอักษรเพิ่ม/ลบ แก้ชื่อซ้ำ _1 อัตโนมัติ และสลับชื่อ A↔B อย่างปลอดภัย",
+            callout: "สลับชื่อปลอดภัย + แก้ซ้ำ _1",
+            ui: {
+              title: "หน้างานเปลี่ยนชื่อ",
+              count: "4 ไฟล์",
+              ruleTag: "คำนำหน้า + วันที่ + #01",
+              fullBtn: "ดูชื่อเต็ม",
+              conflictBtn: "แก้ _1",
+              diffAdd: "เพิ่ม",
+              diffDel: "ลบ",
+              swapChip: "สลับชื่อปลอดภัย (A ↔ B)",
+              applyBtn: "ยืนยันเปลี่ยนชื่อ (4)"
+            }
+          },
+          {
+            role: "ภาพ 2 · พรีเซ็ตและแท็กตัวแปร +Vars",
+            badge: "พรีเซ็ต & ตัวแปร +VARS",
+            h1: "บันทึกสูตรที่ใช้บ่อย",
+            h2: "แตะแทรกวันที่และลำดับ",
+            sub: "สลับพรีเซ็ตทันทีและกด +ตัวแปร เพื่อแทรกวันที่แก้ไข โฟลเดอร์ หรือเลขรัน",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "พรีเซ็ตชุดคำสั่ง",
+              savePreset: "+ บันทึก",
+              preset1: "เรียงตามวันถ่ายรูป",
+              preset2: "ล้างช่องว่างเกิน",
+              preset3: "นามสกุลพิมพ์เล็ก",
+              varsTitle: "+ ตัวแปร (แตะเพื่อแทรก)",
+              previewLabel: "ผลลัพธ์ทันที",
+              useBtn: "ใช้พรีเซ็ต"
+            }
+          },
+          {
+            role: "ภาพ 3 · RegEx และลำดับกฎ 5 ขั้นตอน",
+            badge: "REGEX & 5 ขั้นตอน",
+            h1: "พลัง RegEx $1/$2",
+            h2: "เชื่อม 5 กฎในรอบเดียว",
+            sub: "รวม RegEx คำหน้า/ตัดคำ เลขรัน พิมพ์ใหญ่-เล็ก และนามสกุลครบในครั้งเดียว",
+            callout: "จับกลุ่ม ($1, $2) + กฎ 5 ขั้นตอน",
+            ui: {
+              steps: ["RegEx", "เติมคำ", "#01", "ตัวอักษร", ".ext"],
+              findLabel: "ค้นหา (RegEx)",
+              replLabel: "แทนที่ด้วย",
+              optRegex: "RegEx",
+              optCase: "ไม่สนพิมพ์ใหญ่-เล็ก",
+              pipeTitle: "ขั้นตอนการทำงาน 5 ขั้น",
+              beforeLbl: "ชื่อเดิม",
+              afterLbl: "ชื่อใหม่"
+            }
+          },
+          {
+            role: "ภาพ 4 · รวมไฟล์ข้ามโฟลเดอร์ & ค้นหาด่วน",
+            badge: "รวมไฟล์ & ค้นหาด่วน",
+            h1: "ดึงไฟล์จากหลายโฟลเดอร์",
+            h2: "มารวมที่เดียวในแตะเดียว",
+            sub: "เลือกข้ามโฟลเดอร์หรือผ่านค้นหาด่วน แล้วย้าย/คัดลอกมารวมกันพร้อมกันชน _1",
+            callout: "ย้าย/คัดลอกรวมโฟลเดอร์ + แถบความคืบหน้า",
+            ui: {
+              srcFolder: "โฟลเดอร์",
+              srcMulti: "เลือกหลายไฟล์",
+              srcSearch: "ค้นหาด่วน",
+              bannerText: "ไฟล์กระจายอยู่ 3 โฟลเดอร์",
+              bannerBtn: "รวมไฟล์",
+              sheetHead: "รวมไว้ในโฟลเดอร์เดียว",
+              modeMove: "ย้ายไฟล์",
+              modeCopy: "คัดลอกไฟล์",
+              targetLbl: "ปลายทาง: /Documents/Project_2026",
+              progressLbl: "กันชื่อซ้ำ _1 · แสดงความคืบหน้าสด"
+            }
+          },
+          {
+            role: "ภาพ 5 · ประวัติย้อนกลับทั้งชุดใน 1 แตะ",
+            badge: "ย้อนกลับปลอดภัย",
+            h1: "เปลี่ยนผิดไม่ต้องกังวล",
+            h2: "ย้อนกลับทั้งชุดในแตะเดียว",
+            sub: "บันทึกทุกชุดที่ทำรายการเพื่อให้คุณกู้คืนชื่อไฟล์เดิมได้ทุกเมื่อ",
+            callout: "ประวัติย้อนกลับได้ครบทั้งชุด",
+            ui: {
+              head: "ประวัติการย้อนกลับ",
+              batch1Title: "24 ไฟล์ · เมื่อสักครู่",
+              batch2Title: "12 ไฟล์ · เมื่อวาน",
+              undoBtn: "ย้อนกลับชุดนี้",
+              locateBtn: "เปิดดู",
+              restoredTag: "คืนชื่อเดิมแล้ว"
+            }
+          },
+          {
+            role: "ภาพ 6 · ออฟไลน์ 100% & โหมดมืด",
+            badge: "ความเป็นส่วนตัวในเครื่อง 100%",
+            h1: "ไม่อัปโหลดขึ้นคลาวด์",
+            h2: "โหมดสว่างและมืดสบายตา",
+            sub: "ประมวลผลในมือถือ 100% ไม่มีเน็ตก็ใช้งานได้เต็มรูปแบบด้วยธีม Material 3",
+            callout: "ทำงานออฟไลน์ · ไม่ส่งข้อมูลออก",
+            ui: {
+              shieldTitle: "เอนจินออฟไลน์ส่วนตัว",
+              shieldSub: "ชื่อไฟล์และกฎจะไม่ออกจากเครื่องของคุณ",
+              pill1: "ออฟไลน์ 100%",
+              pill2: "ไม่ส่งคลาวด์",
+              pill3: "โหมดมืด",
+              wbTitle: "โหมดมืด",
+              applyBtn: "ยืนยัน (3)"
+            }
+          }
+        ]
+      },
+      "tr-TR": {
+        brand: "Leaf Toplu Adlandır",
+        fgTitle1: "Dosyaları Toplu ve",
+        fgTitle2: "Çevrimdışı Adlandırın",
+        fgSub: "Canlı Diff · +Değişken ve RegEx · Klasör Topla · Tek Dokunuşla Geri Al",
+        fgPills: ["✨ Canlı Diff", "🧩 +Var ve RegEx", "🔒 %100 Çevrimdışı"],
+        slides: [
+          {
+            role: "Ekran 1 · Canlı Diff ve Çakışma Koruması",
+            badge: "CANLI DIFF ÖNİZLEME",
+            h1: "Uygulamadan önce",
+            h2: "her değişikliği görün",
+            sub: "Eklenen/silinen harf vurgusu, otomatik _1 çözümü ve kilitlenmeyen A↔B takası",
+            callout: "Güvenli Takas + Otomatik _1",
+            ui: {
+              title: "Adlandırma Masası",
+              count: "4 dosya",
+              ruleTag: "Önek + Tarih + #01",
+              fullBtn: "Tam Adlar",
+              conflictBtn: "Oto _1",
+              diffAdd: "Eklenen",
+              diffDel: "Silinen",
+              swapChip: "Güvenli Takas (A ↔ B)",
+              applyBtn: "Uygula (4)"
+            }
+          },
+          {
+            role: "Ekran 2 · Hazır Şablonlar ve +Değişkenler",
+            badge: "ŞABLONLAR VE +VAR",
+            h1: "Hazır kuralları kaydedin",
+            h2: "tek tıkla tarih ekleyin",
+            sub: "Ön ayarlar arasında hızla geçiş yapın, +Vars ile tarih, klasör veya sayaç ekleyin",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Kural Ön Ayarları",
+              savePreset: "+ Kaydet",
+              preset1: "Fotoğraf Tarihine Göre",
+              preset2: "Boşlukları Temizle",
+              preset3: "Küçük Harf Uzantı",
+              varsTitle: "+ Değişkenler (Dokun)",
+              previewLabel: "Anlık Önizleme",
+              useBtn: "Şablonu Uygula"
+            }
+          },
+          {
+            role: "Ekran 3 · RegEx ve 5 Adımlı Boru Hattı",
+            badge: "REGEX VE 5 ADIM",
+            h1: "RegEx $1/$2 gücüyle",
+            h2: "5 kuralı tek seferde kurun",
+            sub: "RegEx, önek/kırpma, numaralandırma, büyük/küçük harf ve uzantıyı tek turda birleştirin",
+            callout: "Gruplar ($1, $2) + 5 Adımlı Akış",
+            ui: {
+              steps: ["RegEx", "Ek", "#01", "Harf", ".ext"],
+              findLabel: "Bul (RegEx)",
+              replLabel: "Değiştir",
+              optRegex: "RegEx",
+              optCase: "Büyük/Küçük Yoksay",
+              pipeTitle: "5 Adımlı Kural Akışı",
+              beforeLbl: "Önce",
+              afterLbl: "Sonra"
+            }
+          },
+          {
+            role: "Ekran 4 · Klasör Toplama ve Hızlı Arama",
+            badge: "TOPLA VE HIZLI ARAMA",
+            h1: "Dağınık klasörleri",
+            h2: "tek klasörde toplayın",
+            sub: "Klasörlerden veya Hızlı Arama'dan seçip Taşı/Kopyala ile _1 güvenli birleştirin",
+            callout: "Taşı/Kopyala + Canlı İlerleme",
+            ui: {
+              srcFolder: "Klasör",
+              srcMulti: "Çoklu Seçim",
+              srcSearch: "Hızlı Arama",
+              bannerText: "Dosyalar 3 klasöre dağılmış",
+              bannerBtn: "Topla",
+              sheetHead: "Tek Klasörde Topla",
+              modeMove: "Taşı",
+              modeCopy: "Kopyala",
+              targetLbl: "Hedef: /Documents/Project_2026",
+              progressLbl: "_1 Çakışma Koruması · Canlı İlerleme"
+            }
+          },
+          {
+            role: "Ekran 5 · Tek Dokunuşla Toplu Geri Alma",
+            badge: "GÜVENLİ GERİ ALMA",
+            h1: "Tüm grubu tek bir",
+            h2: "dokunuşla geri alın",
+            sub: "Her toplu işlem geçmişe kaydedilir; orijinal adlara istediğiniz an geri dönün",
+            callout: "Geri Alınabilir Toplu Geçmiş",
+            ui: {
+              head: "Geri Alma Geçmişi",
+              batch1Title: "24 dosya · Az önce",
+              batch2Title: "12 dosya · Dün",
+              undoBtn: "Grubu Geri Al",
+              locateBtn: "Bul",
+              restoredTag: "Geri Yüklendi"
+            }
+          },
+          {
+            role: "Ekran 6 · %100 Yerel Gizlilik ve Koyu Mod",
+            badge: "%100 CİHAZDA GİZLİLİK",
+            h1: "Bulut yüklemesi yok.",
+            h2: "Akıcı Açık ve Koyu Tema",
+            sub: "Tüm işlemler cihazınızda kalır; internet gerekmez ve Material 3 Koyu Mod sunar",
+            callout: "Çevrimdışı Motor · Sıfır Bulut",
+            ui: {
+              shieldTitle: "Yerel Gizlilik Motoru",
+              shieldSub: "Dosya adları asla cihazınızdan dışarı çıkmaz",
+              pill1: "%100 Çevrimdışı",
+              pill2: "Sıfır Bulut",
+              pill3: "Koyu Mod",
+              wbTitle: "Koyu Çalışma Alanı",
+              applyBtn: "Uygula (3)"
+            }
+          }
+        ]
+      },
+      "vi": {
+        brand: "Leaf Đổi tên",
+        fgTitle1: "Đổi Tên Hàng Loạt",
+        fgTitle2: "Chuẩn Xác & Ngoại Tuyến",
+        fgSub: "Xem trước Diff · +Biến & RegEx · Gom Thư Mục · Hoàn Tác 1 Chạm",
+        fgPills: ["✨ Diff Trực Tiếp", "🧩 +Biến & RegEx", "🔒 100% Offline"],
+        slides: [
+          {
+            role: "Ảnh 1 · Xem Diff Trực Tiếp & Chống Trùng",
+            badge: "XEM TRƯỚC DIFF TRỰC TIẾP",
+            h1: "Thấy rõ từng ký tự",
+            h2: "trước khi đổi tên",
+            sub: "Tô màu ký tự thêm/bớt, tự xử lý trùng _1 và hoán đổi chéo A↔B an toàn",
+            callout: "Hoán đổi an toàn + Tự xử lý _1",
+            ui: {
+              title: "Bàn làm việc Đổi tên",
+              count: "4 tệp",
+              ruleTag: "Tiền tố + Ngày + #01",
+              fullBtn: "Tên đầy đủ",
+              conflictBtn: "Tự _1",
+              diffAdd: "Thêm",
+              diffDel: "Xóa",
+              swapChip: "Hoán đổi an toàn (A ↔ B)",
+              applyBtn: "Áp dụng (4)"
+            }
+          },
+          {
+            role: "Ảnh 2 · Mẫu Cài Sẵn & +Biến Động",
+            badge: "MẪU SẴN & +BIẾN ĐỘNG",
+            h1: "Lưu mẫu quy tắc &",
+            h2: "chèn nhanh ngày, thư mục",
+            sub: "Chuyển đổi mẫu cài sẵn và chạm +Biến để chèn ngày sửa, thư mục mẹ, số thứ tự",
+            callout: "{mtime} · {parent} · {index:2} · {rand:4}",
+            ui: {
+              sheetTitle: "Mẫu Quy Tắc Cài Sẵn",
+              savePreset: "+ Lưu mẫu",
+              preset1: "Xếp theo ngày ảnh",
+              preset2: "Xóa khoảng trắng thừa",
+              preset3: "Đuôi tệp chữ thường",
+              varsTitle: "+ Biến (Chạm để chèn)",
+              previewLabel: "Xem trước tức thì",
+              useBtn: "Dùng mẫu"
+            }
+          },
+          {
+            role: "Ảnh 3 · RegEx $1/$2 & Chuỗi 5 Bước",
+            badge: "REGEX & CHUỖI 5 BƯỚC",
+            h1: "Sức mạnh RegEx $1/$2",
+            h2: "trong chuỗi 5 bước liền",
+            sub: "Kết hợp RegEx, tiền tố/cắt chuỗi, đánh số, chữ hoa/thường và đuôi tệp 1 lượt",
+            callout: "Nhóm ($1, $2) + Chuỗi 5 bước",
+            ui: {
+              steps: ["RegEx", "Gắn chữ", "#01", "Hoa/Th", ".ext"],
+              findLabel: "Tìm kiếm (RegEx)",
+              replLabel: "Thay thế bằng",
+              optRegex: "RegEx",
+              optCase: "Bỏ qua hoa/thường",
+              pipeTitle: "Quy trình 5 bước",
+              beforeLbl: "Trước",
+              afterLbl: "Sau"
+            }
+          },
+          {
+            role: "Ảnh 4 · Gom Thư Mục & Tìm Nhanh",
+            badge: "GOM THƯ MỤC & TÌM NHANH",
+            h1: "Gom tệp từ nhiều",
+            h2: "thư mục về một chỗ",
+            sub: "Chọn từ nhiều nơi hoặc Tìm Nhanh, rồi Di chuyển/Sao chép vào 1 thư mục an toàn _1",
+            callout: "Di chuyển/Sao chép + Tiến độ thực",
+            ui: {
+              srcFolder: "Thư mục",
+              srcMulti: "Chọn nhiều",
+              srcSearch: "Tìm Nhanh",
+              bannerText: "Tệp đang ở 3 thư mục",
+              bannerBtn: "Gom lại",
+              sheetHead: "Gom về một thư mục",
+              modeMove: "Di chuyển",
+              modeCopy: "Sao chép",
+              targetLbl: "Đích: /Documents/Project_2026",
+              progressLbl: "Tránh trùng _1 · Tiến độ trực tiếp"
+            }
+          },
+          {
+            role: "Ảnh 5 · Lịch Sử Hoàn Tác 1 Chạm",
+            badge: "HOÀN TÁC AN TOÀN",
+            h1: "Khôi phục cả lô tệp",
+            h2: "chỉ với một chạm",
+            sub: "Mỗi đợt đổi tên đều được lưu lại giúp khôi phục tên gốc bất cứ lúc nào",
+            callout: "Nhật ký hoàn tác nguyên đợt",
+            ui: {
+              head: "Lịch sử hoàn tác",
+              batch1Title: "24 tệp · Vừa xong",
+              batch2Title: "12 tệp · Hôm qua",
+              undoBtn: "Hoàn tác lô",
+              locateBtn: "Vị trí",
+              restoredTag: "Đã khôi phục tên gốc"
+            }
+          },
+          {
+            role: "Ảnh 6 · 100% Ngoại Tuyến & Nền Tối",
+            badge: "100% RIÊNG TƯ CỤC BỘ",
+            h1: "Không tải lên đám mây.",
+            h2: "Giao diện Sáng & Tối mượt",
+            sub: "Xử lý hoàn toàn trên máy không cần mạng, giao diện Material 3 Edge-to-Edge dịu mắt",
+            callout: "Xử lý cục bộ · Không đám mây",
+            ui: {
+              shieldTitle: "Bộ xử lý cục bộ riêng tư",
+              shieldSub: "Tên tệp không bao giờ rời khỏi máy bạn",
+              pill1: "100% Offline",
+              pill2: "Không Đám mây",
+              pill3: "Nền Tối",
+              wbTitle: "Bàn làm việc Tối",
+              applyBtn: "Áp dụng (3)"
+            }
+          }
+        ]
+      }
+    };
+
+    const THEMES = [
+      { bg1: "#032219", bg2: "#065F46", bg3: "#10B981", glow: "#34D399", badgeBg: "rgba(16,185,129,0.22)", badgeTxt: "#A7F3D0", pillBg: "#047857", pillTxt: "#ECFDF5" },
+      { bg1: "#081C3A", bg2: "#1D4ED8", bg3: "#06B6D4", glow: "#38BDF8", badgeBg: "rgba(56,189,248,0.22)", badgeTxt: "#BAE6FD", pillBg: "#1E40AF", pillTxt: "#E0F2FE" },
+      { bg1: "#17143A", bg2: "#4338CA", bg3: "#6366F1", glow: "#A78BFA", badgeBg: "rgba(167,139,250,0.22)", badgeTxt: "#DDD6FE", pillBg: "#3730A3", pillTxt: "#EDE9FE" },
+      { bg1: "#042F2E", bg2: "#0F766E", bg3: "#14B8A6", glow: "#2DD4BF", badgeBg: "rgba(45,212,191,0.22)", badgeTxt: "#99F6E4", pillBg: "#115E59", pillTxt: "#CCFBF1" },
+      { bg1: "#1E1B4B", bg2: "#312E81", bg3: "#0EA5E9", glow: "#38BDF8", badgeBg: "rgba(251,191,36,0.22)", badgeTxt: "#FDE68A", pillBg: "#0F172A", pillTxt: "#FDE68A" },
+      { bg1: "#050A14", bg2: "#0F172A", bg3: "#064E3B", glow: "#10B981", badgeBg: "rgba(16,185,129,0.2)", badgeTxt: "#6EE7B7", pillBg: "#065F46", pillTxt: "#A7F3D0" }
+    ];
+
+    let currentLang = "en-US";
+    const customUploads = {};
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isRtl(langCode = currentLang) {
+      const found = LANGS.find(l => l.code === langCode);
+      return found ? found.rtl : false;
+    }
+
+    function getLangFolderName(langCode) {
+      const found = LANGS.find(l => l.code === langCode);
+      return found ? `${found.zhName} ${found.code}` : langCode;
+    }
+
+    function fontStack() {
+      return "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans JP', 'Noto Sans KR', 'Leelawadee UI', 'Noto Sans Thai', sans-serif";
+    }
+
+    function fitFontSize(text, maxPxWidth, baseSize, minSize) {
+      let units = 0;
+      for (const ch of String(text)) {
+        units += ch.charCodeAt(0) > 255 ? 1.02 : 0.58;
+      }
+      if (units <= 0) return baseSize;
+      const needed = maxPxWidth / units;
+      return Math.max(minSize, Math.min(baseSize, Math.floor(needed)));
+    }
+
+    /* Official Leaf Batch Rename Vector Mark (derived from website/app_icon_batch_rename.svg) */
+    function renderRenameLogoMark(x, y, size) {
+      const s = size / 512;
+      const ff = fontStack();
+      return `
+        <g transform="translate(${x}, ${y}) scale(${s})">
+          <defs>
+            <linearGradient id="brLogoBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#10B981" />
+              <stop offset="100%" stop-color="#047857" />
+            </linearGradient>
+            <linearGradient id="brCardFront" x1="120" y1="120" x2="420" y2="440" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="100%" stop-color="#F2FDF6" />
+            </linearGradient>
+            <linearGradient id="brLeafGrad" x1="160" y1="360" x2="360" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#059669" />
+              <stop offset="60%" stop-color="#10B981" />
+              <stop offset="100%" stop-color="#34D399" />
+            </linearGradient>
+            <linearGradient id="brNibGrad" x1="330" y1="160" x2="375" y2="205" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#D97706" />
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="128" fill="url(#brLogoBg)" stroke="rgba(255,255,255,0.28)" stroke-width="10" />
+          <rect x="180" y="88" width="200" height="260" rx="20" fill="#FFFFFF" fill-opacity="0.18" transform="rotate(10 280 218)" />
+          <rect x="156" y="96" width="208" height="268" rx="20" fill="#FFFFFF" fill-opacity="0.32" transform="rotate(5 260 230)" />
+          <path d="M124 136C124 122.745 134.745 112 148 112H320L376 168V376C376 389.255 365.255 400 352 400H148C134.745 400 124 389.255 124 376V136Z" fill="url(#brCardFront)" />
+          <path d="M320 112V152C320 160.837 327.163 168 336 168H376L320 112Z" fill="#CBD5E1" />
+          <rect x="156" y="196" width="188" height="28" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="4" />
+          <rect x="236" y="202" width="4" height="16" rx="2" fill="#059669" />
+          <rect x="170" y="207" width="56" height="6" rx="3" fill="#059669" fill-opacity="0.85" />
+          <rect x="156" y="240" width="130" height="7" rx="3.5" fill="#CBD5E1" />
+          <rect x="156" y="258" width="90" height="7" rx="3.5" fill="#CBD5E1" />
+          <rect x="156" y="140" width="60" height="28" rx="8" fill="#10B981" fill-opacity="0.18" />
+          <text x="186" y="159" font-family="${ff}" font-size="16" font-weight="900" fill="#059669" text-anchor="middle"># 01</text>
+          <path d="M152 368C162 310 200 240 268 200C315 172 355 160 368 158C366 172 352 214 316 264C268 330 206 368 152 368Z" fill="url(#brLeafGrad)" />
+          <path d="M166 354C190 326 238 274 286 226C326 186 352 170 368 158" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M236 280C262 268 288 268 312 262" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-opacity="0.88" />
+          <path d="M276 236C298 224 318 224 336 218" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-opacity="0.88" />
+          <path d="M368 158L382 144C384 142 388 142 390 144L396 150C398 152 398 156 396 158L382 172L368 158Z" fill="url(#brNibGrad)" />
+          <path d="M382 144L392 134L396 150" fill="#FDE68A" />
+          <circle cx="396" cy="130" r="12" fill="#34D399" />
+          <circle cx="396" cy="130" r="7" fill="#FFFFFF" />
+        </g>
+      `;
+    }
+
+    /* Feature Graphic 1024x500 */
+    function buildFeatureGraphicSVG(langCode = currentLang) {
+      const d = COPY[langCode];
+      const s0 = d.slides[0];
+      const rtl = isRtl(langCode);
+      const ff = fontStack();
+      const textX = rtl ? 968 : 56;
+      const anchor = rtl ? "end" : "start";
+      const phoneX = rtl ? 52 : 636;
+      const logoX = rtl ? 890 : 56;
+      const brandX = rtl ? 872 : 150;
+      const fgTitleSize = Math.min(
+        fitFontSize(d.fgTitle1, 540, 50, 32),
+        fitFontSize(d.fgTitle2, 540, 50, 32)
+      );
+      const fgSubSize = fitFontSize(d.fgSub, 545, 19, 13.5);
+      const brandSize = fitFontSize(d.brand, 420, 26, 20);
+
+      const pillsMarkup = d.fgPills.map((txt, idx) => {
+        const w = 172;
+        const gap = 12;
+        const px = rtl ? (968 - (idx + 1) * w - idx * gap) : (56 + idx * (w + gap));
+        const pSize = fitFontSize(txt, w - 22, 15.5, 11);
+        return `
+          <g>
+            <rect x="${px}" y="392" width="${w}" height="44" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+            <text x="${px + w / 2}" y="420" text-anchor="middle" fill="#ECFDF5" font-size="${pSize}" font-weight="700" font-family="${ff}">${esc(txt)}</text>
+          </g>
+        `;
+      }).join("");
+
+      const fgPairs = [
+        { oldN: "IMG_4092.JPG", newN: "2026_Tokyo_01.jpg", tag: "JPG", col: "#059669", bg: "#D1FAE5" },
+        { oldN: "Scan_004.pdf", newN: "Q3_Budget_02.pdf", tag: "PDF", col: "#DC2626", bg: "#FEE2E2" },
+        { oldN: "track_12.mp3", newN: "Podcast_Ep12.mp3", tag: "MP3", col: "#2563EB", bg: "#DBEAFE" }
+      ];
+
+      return `
+        <svg id="svg-feature" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
+          <defs>
+            <linearGradient id="fgBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#031712" />
+              <stop offset="48%" stop-color="#064E3B" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+            <radialGradient id="fgGlow" cx="${rtl ? "22%" : "78%"}" cy="35%" r="52%">
+              <stop offset="0%" stop-color="#34D399" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+            </radialGradient>
+            <filter id="fgShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.45" />
+            </filter>
+          </defs>
+
+          <rect width="1024" height="500" fill="url(#fgBg)" />
+          <rect width="1024" height="500" fill="url(#fgGlow)" />
+
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="0" y1="100" x2="1024" y2="100" />
+            <line x1="0" y1="200" x2="1024" y2="200" />
+            <line x1="0" y1="300" x2="1024" y2="300" />
+            <line x1="0" y1="400" x2="1024" y2="400" />
+            <line x1="200" y1="0" x2="200" y2="500" />
+            <line x1="400" y1="0" x2="400" y2="500" />
+            <line x1="600" y1="0" x2="600" y2="500" />
+            <line x1="800" y1="0" x2="800" y2="500" />
+          </g>
+
+          <!-- Brand Row -->
+          ${renderRenameLogoMark(logoX, 54, 78)}
+          <text x="${brandX}" y="102" text-anchor="${anchor}" fill="#A7F3D0" font-size="${brandSize}" font-weight="800" font-family="${ff}">${esc(d.brand)}</text>
+
+          <!-- Main Headline -->
+          <text x="${textX}" y="214" text-anchor="${anchor}" fill="#FFFFFF" font-size="${fgTitleSize}" font-weight="900" font-family="${ff}">${esc(d.fgTitle1)}</text>
+          <text x="${textX}" y="280" text-anchor="${anchor}" fill="#6EE7B7" font-size="${fgTitleSize}" font-weight="900" font-family="${ff}">${esc(d.fgTitle2)}</text>
+          <text x="${textX}" y="338" text-anchor="${anchor}" fill="rgba(241,245,249,0.9)" font-size="${fgSubSize}" font-weight="500" font-family="${ff}">${esc(d.fgSub)}</text>
+
+          ${pillsMarkup}
+
+          <!-- Phone Mockup Preview -->
+          <g filter="url(#fgShadow)" transform="translate(${phoneX}, 38)">
+            <rect x="0" y="0" width="336" height="496" rx="42" fill="#0F172A" stroke="rgba(255,255,255,0.22)" stroke-width="4" />
+            <rect x="14" y="14" width="308" height="468" rx="32" fill="#F8FAFC" />
+
+            <!-- Mini Top Header -->
+            <rect x="26" y="34" width="194" height="38" rx="19" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+            <text x="42" y="58" fill="#065F46" font-size="${fitFontSize(s0.ui.ruleTag, 166, 12.5, 9.5)}" font-weight="800" font-family="${ff}">${esc(s0.ui.ruleTag)}</text>
+            <rect x="228" y="34" width="82" height="38" rx="19" fill="#059669" />
+            <text x="269" y="57" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(s0.ui.count, 66, 12, 9)}" font-weight="800" font-family="${ff}">${esc(s0.ui.count)}</text>
+
+            <!-- Mini Diff Preview Cards -->
+            ${fgPairs.map((item, i) => `
+              <g transform="translate(26, ${90 + i * 116})">
+                <rect width="284" height="102" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3" />
+                <rect x="12" y="12" width="42" height="22" rx="6" fill="${item.bg}" />
+                <text x="33" y="27" text-anchor="middle" fill="${item.col}" font-size="11" font-weight="900" font-family="${ff}">${item.tag}</text>
+                <text x="64" y="27" fill="#94A3B8" font-size="12.5" font-weight="600" font-family="${ff}">${item.oldN}</text>
+                <rect x="12" y="44" width="260" height="44" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1" />
+                <text x="22" y="71" fill="#047857" font-size="14" font-weight="800" font-family="${ff}">→  ${item.newN}</text>
+              </g>
+            `).join("")}
+          </g>
+        </svg>
+      `;
+    }
+
+    /* Inner Phone Mockup UI for each of the 6 slides (screen area: x=150, y=542, w=780, h=1378) */
+    function renderPhoneScreen(idx, slide, useCustomUploads = true) {
+      const ff = fontStack();
+      const x0 = 150, y0 = 542, w = 780, h = 1378;
+
+      if (useCustomUploads && customUploads[idx]) {
+        return `
+          <image href="${customUploads[idx]}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMin slice" />
+        `;
+      }
+
+      const statusBar = (dark) => `
+        <text x="${x0 + 52}" y="${y0 + 52}" fill="${dark ? "#E2E8F0" : "#0F172A"}" font-size="28" font-weight="700" font-family="${ff}">9:41</text>
+        <circle cx="${x0 + w / 2}" cy="${y0 + 40}" r="15" fill="#0B1120" />
+        <g transform="translate(${x0 + w - 165}, ${y0 + 28})" fill="${dark ? "#E2E8F0" : "#0F172A"}">
+          <rect x="0" y="14" width="7" height="12" rx="2" opacity="0.5" />
+          <rect x="11" y="10" width="7" height="16" rx="2" opacity="0.7" />
+          <rect x="22" y="5" width="7" height="21" rx="2" />
+          <rect x="33" y="0" width="7" height="26" rx="2" />
+          <rect x="56" y="4" width="48" height="22" rx="6" fill="none" stroke="${dark ? "#E2E8F0" : "#0F172A"}" stroke-width="2.5" />
+          <rect x="61" y="9" width="34" height="12" rx="3" fill="#10B981" />
+        </g>
+      `;
+
+      const appTopBar = (titleText, pillText, dark = false) => `
+        <text x="${x0 + 40}" y="${y0 + 132}" fill="${dark ? "#F8FAFC" : "#0F172A"}" font-size="${fitFontSize(titleText, 440, 34, 24)}" font-weight="900" font-family="${ff}">${esc(titleText)}</text>
+        <rect x="${x0 + w - 220}" y="${y0 + 96}" width="184" height="52" rx="26" fill="${dark ? "rgba(16,185,129,0.22)" : "#ECFDF5"}" stroke="#10B981" stroke-width="2" />
+        <text x="${x0 + w - 128}" y="${y0 + 130}" text-anchor="middle" fill="${dark ? "#6EE7B7" : "#047857"}" font-size="${fitFontSize(pillText, 160, 22, 16)}" font-weight="800" font-family="${ff}">${esc(pillText)}</text>
+      `;
+
+      // Slide 0: Real-Time Diff Preview + Auto _1 Conflict + Swap Safe
+      if (idx === 0) {
+        const items = [
+          { tag: "JPG", bg: "#D1FAE5", fg: "#059669", delTxt: "IMG_4092", ext: ".jpg", addTxt: "20260814_Tokyo_", keep: "01", note: "" },
+          { tag: "PDF", bg: "#FEE2E2", fg: "#DC2626", delTxt: "Scan_04", ext: ".pdf", addTxt: "20260814_Budget_", keep: "02", note: "_1" },
+          { tag: "MP3", bg: "#DBEAFE", fg: "#2563EB", delTxt: "Track_12", ext: ".mp3", addTxt: "20260814_Podcast_", keep: "03", note: "" },
+          { tag: "TXT", bg: "#FEF3C7", fg: "#D97706", delTxt: "Draft_B", ext: ".txt", addTxt: "20260814_Notes_", keep: "04", note: "A↔B" }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          ${appTopBar(slide.ui.title, slide.ui.count, false)}
+
+          <!-- Toolbar Pills Row -->
+          <rect x="${x0 + 34}" y="${y0 + 174}" width="220" height="56" rx="28" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+          <text x="${x0 + 144}" y="${y0 + 210}" text-anchor="middle" fill="#334155" font-size="${fitFontSize(slide.ui.fullBtn, 190, 22, 16)}" font-weight="700" font-family="${ff}">▤ ${esc(slide.ui.fullBtn)}</text>
+
+          <rect x="${x0 + 268}" y="${y0 + 174}" width="218" height="56" rx="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" />
+          <text x="${x0 + 377}" y="${y0 + 210}" text-anchor="middle" fill="#B45309" font-size="${fitFontSize(slide.ui.conflictBtn, 190, 22, 16)}" font-weight="800" font-family="${ff}">⚡ ${esc(slide.ui.conflictBtn)}</text>
+
+          <rect x="${x0 + 500}" y="${y0 + 174}" width="246" height="56" rx="28" fill="#ECFDF5" stroke="#10B981" stroke-width="2" />
+          <text x="${x0 + 623}" y="${y0 + 210}" text-anchor="middle" fill="#047857" font-size="${fitFontSize(slide.ui.swapChip, 220, 20, 14)}" font-weight="800" font-family="${ff}">${esc(slide.ui.swapChip)}</text>
+
+          <!-- Diff Legend -->
+          <rect x="${x0 + 34}" y="${y0 + 248}" width="712" height="44" rx="12" fill="#F1F5F9" />
+          <circle cx="${x0 + 64}" cy="${y0 + 270}" r="8" fill="#10B981" />
+          <text x="${x0 + 82}" y="${y0 + 277}" fill="#047857" font-size="20" font-weight="700" font-family="${ff}">${esc(slide.ui.diffAdd)}</text>
+          <circle cx="${x0 + 214}" cy="${y0 + 270}" r="8" fill="#EF4444" />
+          <text x="${x0 + 232}" y="${y0 + 277}" fill="#B91C1C" font-size="20" font-weight="700" font-family="${ff}">${esc(slide.ui.diffDel)}</text>
+          <text x="${x0 + 724}" y="${y0 + 277}" text-anchor="end" fill="#475569" font-size="${fitFontSize(slide.ui.ruleTag, 300, 20, 15)}" font-weight="700" font-family="${ff}">${esc(slide.ui.ruleTag)}</text>
+
+          <!-- Before/After Diff Cards -->
+          ${items.map((it, i) => {
+            const cy = y0 + 314 + i * 194;
+            return `
+              <g transform="translate(${x0 + 34}, ${cy})">
+                <rect width="712" height="174" rx="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2.2" />
+                <rect x="20" y="20" width="76" height="40" rx="12" fill="${it.bg}" />
+                <text x="58" y="47" text-anchor="middle" fill="${it.fg}" font-size="21" font-weight="900" font-family="${ff}">${it.tag}</text>
+                <!-- Old Name with Red Del Highlight -->
+                <rect x="114" y="20" width="166" height="40" rx="10" fill="#FEE2E2" />
+                <text x="197" y="47" text-anchor="middle" fill="#DC2626" font-size="24" font-weight="700" text-decoration="line-through" font-family="${ff}">${it.delTxt}</text>
+                <text x="290" y="47" fill="#64748B" font-size="24" font-weight="600" font-family="${ff}">${it.ext}</text>
+                ${it.note ? `
+                  <rect x="576" y="20" width="114" height="38" rx="19" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5" />
+                  <text x="633" y="46" text-anchor="middle" fill="#B45309" font-size="20" font-weight="900" font-family="${ff}">${it.note}</text>
+                ` : ""}
+                <!-- New Name with Emerald Diff Highlight -->
+                <rect x="20" y="84" width="672" height="68" rx="18" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="2" />
+                <text x="42" y="128" fill="#059669" font-size="28" font-weight="900" font-family="${ff}">→</text>
+                <rect x="84" y="96" width="322" height="44" rx="10" fill="#A7F3D0" />
+                <text x="245" y="127" text-anchor="middle" fill="#064E3B" font-size="26" font-weight="900" font-family="${ff}">${it.addTxt}</text>
+                <text x="418" y="127" fill="#0F172A" font-size="26" font-weight="800" font-family="${ff}">${it.keep}${it.note === "_1" ? "_1" : ""}${it.ext}</text>
+              </g>
+            `;
+          }).join("")}
+
+          <!-- Bottom Primary Action Bar -->
+          <rect x="${x0 + 34}" y="${y0 + 1110}" width="712" height="86" rx="28" fill="#059669" />
+          <text x="${x0 + 390}" y="${y0 + 1164}" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(slide.ui.applyBtn, 620, 30, 22)}" font-weight="900" font-family="${ff}">${esc(slide.ui.applyBtn)}</text>
+        `;
+      }
+
+      // Slide 1: Rule Presets Sheet + Inline Dynamic +Vars
+      if (idx === 1) {
+        const vars = ["{mtime:yyyyMMdd}", "{parent}", "{name}", "{ext}", "{size}", "{index:2}", "{rand:4}"];
+        const presets = [
+          { title: slide.ui.preset1, sample: "{mtime:yyyyMMdd}_{index:2}", active: true },
+          { title: slide.ui.preset2, sample: "Trim + CollapseSpaces", active: false },
+          { title: slide.ui.preset3, sample: "ext -> lowercase", active: false }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F1F5F9" />
+          ${statusBar(false)}
+          ${appTopBar(slide.ui.sheetTitle, slide.ui.savePreset, false)}
+
+          <!-- Preset Cards -->
+          ${presets.map((p, i) => `
+            <g transform="translate(${x0 + 34}, ${y0 + 174 + i * 116})">
+              <rect width="712" height="100" rx="24" fill="${p.active ? "#ECFDF5" : "#FFFFFF"}" stroke="${p.active ? "#10B981" : "#CBD5E1"}" stroke-width="${p.active ? "3" : "2"}" />
+              <circle cx="48" cy="50" r="18" fill="${p.active ? "#10B981" : "#E2E8F0"}" />
+              ${p.active ? `<text x="48" y="57" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="900" font-family="${ff}">✓</text>` : ""}
+              <text x="86" y="45" fill="#0F172A" font-size="${fitFontSize(p.title, 580, 26, 20)}" font-weight="800" font-family="${ff}">${esc(p.title)}</text>
+              <text x="86" y="79" fill="#059669" font-size="21" font-weight="700" font-family="${ff}">${p.sample}</text>
+            </g>
+          `).join("")}
+
+          <!-- + Vars Interactive Drawer Card -->
+          <rect x="${x0 + 34}" y="${y0 + 536}" width="712" height="390" rx="30" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2.5" />
+          <text x="${x0 + 62}" y="${y0 + 592}" fill="#0284C7" font-size="${fitFontSize(slide.ui.varsTitle, 640, 26, 20)}" font-weight="900" font-family="${ff}">${esc(slide.ui.varsTitle)}</text>
+
+          <!-- Template Input Box -->
+          <rect x="${x0 + 62}" y="${y0 + 616}" width="656" height="72" rx="18" fill="#F8FAFC" stroke="#10B981" stroke-width="2.5" />
+          <text x="${x0 + 86}" y="${y0 + 662}" fill="#0F172A" font-size="25" font-weight="800" font-family="${ff}">{mtime:yyyyMMdd}_{parent}_{index:2}</text>
+
+          <!-- Dynamic Variable Chips Grid -->
+          ${vars.map((v, vi) => {
+            const col = vi % 2;
+            const row = Math.floor(vi / 2);
+            const vx = x0 + 62 + col * 334;
+            const vy = y0 + 708 + row * 54;
+            return `
+              <rect x="${vx}" y="${vy}" width="320" height="44" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8" />
+              <text x="${vx + 160}" y="${vy + 29}" text-anchor="middle" fill="#1D4ED8" font-size="21" font-weight="800" font-family="${ff}">${v}</text>
+            `;
+          }).join("")}
+
+          <!-- Live Result Preview Box -->
+          <rect x="${x0 + 34}" y="${y0 + 948}" width="712" height="148" rx="24" fill="#0F172A" />
+          <text x="${x0 + 62}" y="${y0 + 992}" fill="#6EE7B7" font-size="21" font-weight="800" font-family="${ff}">${esc(slide.ui.previewLabel)}</text>
+          <text x="${x0 + 62}" y="${y0 + 1034}" fill="#94A3B8" font-size="22" font-weight="600" font-family="${ff}">DSC_0941.jpg</text>
+          <text x="${x0 + 62}" y="${y0 + 1072}" fill="#FFFFFF" font-size="27" font-weight="900" font-family="${ff}">→  20260814_Documents_01.jpg</text>
+
+          <rect x="${x0 + 34}" y="${y0 + 1114}" width="712" height="82" rx="26" fill="#2563EB" />
+          <text x="${x0 + 390}" y="${y0 + 1166}" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(slide.ui.useBtn, 620, 29, 22)}" font-weight="900" font-family="${ff}">${esc(slide.ui.useBtn)}</text>
+        `;
+      }
+
+      // Slide 2: RegEx Capture Groups ($1, $2) & 5-Step Rule Pipeline
+      if (idx === 2) {
+        const stepColors = ["#4F46E5", "#0284C7", "#059669", "#D97706", "#7C3AED"];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          ${appTopBar(slide.ui.pipeTitle, "5 / 5 ON", false)}
+
+          <!-- 5-Step Pipeline Chips -->
+          ${slide.ui.steps.map((st, si) => {
+            const sw = 132, sx = x0 + 34 + si * (sw + 13);
+            return `
+              <rect x="${sx}" y="${y0 + 178}" width="${sw}" height="74" rx="20" fill="${stepColors[si]}" />
+              <text x="${sx + sw / 2}" y="${y0 + 206}" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="16" font-weight="800" font-family="${ff}">#${si + 1}</text>
+              <text x="${sx + sw / 2}" y="${y0 + 236}" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(st, sw - 16, 21, 15)}" font-weight="900" font-family="${ff}">${esc(st)}</text>
+            `;
+          }).join("")}
+
+          <!-- RegEx Card -->
+          <rect x="${x0 + 34}" y="${y0 + 280}" width="712" height="388" rx="30" fill="#FFFFFF" stroke="#6366F1" stroke-width="2.5" />
+          <text x="${x0 + 64}" y="${y0 + 332}" fill="#4F46E5" font-size="${fitFontSize(slide.ui.findLabel, 640, 24, 18)}" font-weight="800" font-family="${ff}">${esc(slide.ui.findLabel)}</text>
+          <rect x="${x0 + 64}" y="${y0 + 350}" width="652" height="72" rx="18" fill="#EEF2FF" stroke="#818CF8" stroke-width="2" />
+          <text x="${x0 + 90}" y="${y0 + 397}" fill="#1E1B4B" font-size="30" font-weight="900" font-family="${ff}">(\d{4})_([A-Za-z]+)</text>
+
+          <text x="${x0 + 64}" y="${y0 + 468}" fill="#4F46E5" font-size="${fitFontSize(slide.ui.replLabel, 640, 24, 18)}" font-weight="800" font-family="${ff}">${esc(slide.ui.replLabel)}</text>
+          <rect x="${x0 + 64}" y="${y0 + 486}" width="652" height="72" rx="18" fill="#ECFDF5" stroke="#10B981" stroke-width="2" />
+          <text x="${x0 + 90}" y="${y0 + 533}" fill="#065F46" font-size="30" font-weight="900" font-family="${ff}">$2_$1</text>
+
+          <rect x="${x0 + 64}" y="${y0 + 582}" width="210" height="52" rx="26" fill="#4F46E5" />
+          <text x="${x0 + 169}" y="${y0 + 616}" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(slide.ui.optRegex, 180, 21, 16)}" font-weight="800" font-family="${ff}">✓ ${esc(slide.ui.optRegex)}</text>
+          <rect x="${x0 + 290}" y="${y0 + 582}" width="270" height="52" rx="26" fill="#E0E7FF" />
+          <text x="${x0 + 425}" y="${y0 + 616}" text-anchor="middle" fill="#3730A3" font-size="${fitFontSize(slide.ui.optCase, 240, 21, 15)}" font-weight="800" font-family="${ff}">✓ ${esc(slide.ui.optCase)}</text>
+
+          <!-- Chained Output Cards -->
+          <rect x="${x0 + 34}" y="${y0 + 696}" width="712" height="492" rx="30" fill="#1E1B4B" />
+          <text x="${x0 + 66}" y="${y0 + 750}" fill="#C7D2FE" font-size="22" font-weight="800" font-family="${ff}">${esc(slide.ui.beforeLbl)} → ${esc(slide.ui.afterLbl)}</text>
+
+          ${[
+            { b: "2026_Contract_FINAL.PDF", a: "contract_2026_01.pdf" },
+            { b: "2026_Invoice_Q3.PDF", a: "invoice_2026_02.pdf" },
+            { b: "2026_Report_Team.PDF", a: "report_2026_03.pdf" }
+          ].map((r, ri) => `
+            <g transform="translate(${x0 + 64}, ${y0 + 778 + ri * 130})">
+              <rect width="652" height="110" rx="20" fill="rgba(255,255,255,0.08)" stroke="rgba(165,180,252,0.28)" stroke-width="1.5" />
+              <text x="24" y="42" fill="#94A3B8" font-size="22" font-weight="600" font-family="${ff}">${r.b}</text>
+              <text x="24" y="84" fill="#34D399" font-size="27" font-weight="900" font-family="${ff}">→  ${r.a}</text>
+            </g>
+          `).join("")}
+        `;
+      }
+
+      // Slide 3: Cross-Folder Collect Banner + Move/Copy + Fast Search Pick (v1.1.8 Highlight!)
+      if (idx === 3) {
+        const sources = [
+          { path: "/DCIM/Camera/IMG_801.jpg", folder: "/DCIM/Camera", tag: "JPG", bg: "#D1FAE5", fg: "#059669" },
+          { path: "/Download/Spec_v3.pdf", folder: "/Download", tag: "PDF", bg: "#FEE2E2", fg: "#DC2626" },
+          { path: "/WhatsApp/Doc_12.docx", folder: "/WhatsApp", tag: "DOC", bg: "#DBEAFE", fg: "#2563EB" }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F8FAFC" />
+          ${statusBar(false)}
+          <!-- Source Picker Row -->
+          ${[slide.ui.srcFolder, slide.ui.srcMulti, slide.ui.srcSearch].map((lbl, si) => {
+            const bw = 224, bx = x0 + 34 + si * (bw + 20);
+            const active = si === 2;
+            return `
+              <rect x="${bx}" y="${y0 + 104}" width="${bw}" height="62" rx="20" fill="${active ? "#0D9488" : "#FFFFFF"}" stroke="${active ? "#0D9488" : "#CBD5E1"}" stroke-width="2" />
+              <text x="${bx + bw / 2}" y="${y0 + 144}" text-anchor="middle" fill="${active ? "#FFFFFF" : "#0F172A"}" font-size="${fitFontSize(lbl, bw - 22, 22, 16)}" font-weight="800" font-family="${ff}">${active ? "⚡ " : ""}${esc(lbl)}</text>
+            `;
+          }).join("")}
+
+          <!-- v1.1.8 Cross-Folder Warning/Action Banner -->
+          <rect x="${x0 + 34}" y="${y0 + 190}" width="712" height="92" rx="22" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2.5" />
+          <text x="${x0 + 62}" y="${y0 + 245}" fill="#92400E" font-size="${fitFontSize(slide.ui.bannerText, 420, 24, 18)}" font-weight="800" font-family="${ff}">📁 ${esc(slide.ui.bannerText)}</text>
+          <rect x="${x0 + 506}" y="${y0 + 208}" width="220" height="56" rx="28" fill="#0F766E" />
+          <text x="${x0 + 616}" y="${y0 + 244}" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(slide.ui.bannerBtn, 196, 22, 16)}" font-weight="900" font-family="${ff}">${esc(slide.ui.bannerBtn)}</text>
+
+          <!-- Scattered Source File Rows -->
+          ${sources.map((s, si) => `
+            <g transform="translate(${x0 + 34}, ${y0 + 306 + si * 116})">
+              <rect width="712" height="100" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+              <rect x="20" y="26" width="76" height="46" rx="12" fill="${s.bg}" />
+              <text x="58" y="57" text-anchor="middle" fill="${s.fg}" font-size="21" font-weight="900" font-family="${ff}">${s.tag}</text>
+              <text x="114" y="45" fill="#0F172A" font-size="24" font-weight="800" font-family="${ff}">${s.path.split("/").pop()}</text>
+              <text x="114" y="79" fill="#64748B" font-size="20" font-weight="600" font-family="${ff}">📂 ${s.folder}</text>
+            </g>
+          `).join("")}
+
+          <!-- Bottom Sheet: Collect to Unified Folder -->
+          <rect x="${x0 + 18}" y="${y0 + 670}" width="744" height="544" rx="38" fill="#FFFFFF" stroke="#0D9488" stroke-width="3" />
+          <rect x="${x0 + 330}" y="${y0 + 690}" width="120" height="10" rx="5" fill="#CBD5E1" />
+          <text x="${x0 + 60}" y="${y0 + 748}" fill="#0F172A" font-size="${fitFontSize(slide.ui.sheetHead, 640, 31, 22)}" font-weight="900" font-family="${ff}">${esc(slide.ui.sheetHead)}</text>
+
+          <rect x="${x0 + 60}" y="${y0 + 774}" width="660" height="66" rx="18" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="2" />
+          <text x="${x0 + 84}" y="${y0 + 816}" fill="#0F766E" font-size="${fitFontSize(slide.ui.targetLbl, 610, 23, 17)}" font-weight="800" font-family="${ff}">${esc(slide.ui.targetLbl)}</text>
+
+          <!-- Move vs Copy Mode Cards -->
+          <rect x="${x0 + 60}" y="${y0 + 866}" width="318" height="150" rx="24" fill="#CCFBF1" stroke="#0D9488" stroke-width="3" />
+          <text x="${x0 + 219}" y="${y0 + 932}" text-anchor="middle" fill="#0F766E" font-size="38" font-family="${ff}">📦</text>
+          <text x="${x0 + 219}" y="${y0 + 984}" text-anchor="middle" fill="#134E4A" font-size="${fitFontSize(slide.ui.modeMove, 280, 26, 18)}" font-weight="900" font-family="${ff}">${esc(slide.ui.modeMove)}</text>
+
+          <rect x="${x0 + 402}" y="${y0 + 866}" width="318" height="150" rx="24" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+          <text x="${x0 + 561}" y="${y0 + 932}" text-anchor="middle" fill="#475569" font-size="38" font-family="${ff}">📑</text>
+          <text x="${x0 + 561}" y="${y0 + 984}" text-anchor="middle" fill="#334155" font-size="${fitFontSize(slide.ui.modeCopy, 280, 26, 18)}" font-weight="800" font-family="${ff}">${esc(slide.ui.modeCopy)}</text>
+
+          <!-- Progress Visual -->
+          <rect x="${x0 + 60}" y="${y0 + 1042}" width="660" height="18" rx="9" fill="#E2E8F0" />
+          <rect x="${x0 + 60}" y="${y0 + 1042}" width="510" height="18" rx="9" fill="#0D9488" />
+          <text x="${x0 + 60}" y="${y0 + 1094}" fill="#475569" font-size="${fitFontSize(slide.ui.progressLbl, 650, 21, 16)}" font-weight="700" font-family="${ff}">${esc(slide.ui.progressLbl)}</text>
+        `;
+      }
+
+      // Slide 4: 1-Tap Undo History & Batch Rollback
+      if (idx === 4) {
+        const historyPairs = [
+          { cur: "2026_Tokyo_01.jpg", orig: "IMG_4092.JPG" },
+          { cur: "2026_Tokyo_02.jpg", orig: "IMG_4095.JPG" },
+          { cur: "2026_Tokyo_03.jpg", orig: "IMG_4108.JPG" }
+        ];
+        return `
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#F1F5F9" />
+          ${statusBar(false)}
+          ${appTopBar(slide.ui.head, "2 Batches", false)}
+
+          <!-- Latest Batch Expanded Card -->
+          <rect x="${x0 + 34}" y="${y0 + 174}" width="712" height="650" rx="30" fill="#FFFFFF" stroke="#6366F1" stroke-width="2.5" />
+          <text x="${x0 + 64}" y="${y0 + 230}" fill="#0F172A" font-size="${fitFontSize(slide.ui.batch1Title, 440, 28, 20)}" font-weight="900" font-family="${ff}">🕒 ${esc(slide.ui.batch1Title)}</text>
+          <rect x="${x0 + 506}" y="${y0 + 196}" width="214" height="54" rx="27" fill="#FEF3C7" />
+          <text x="${x0 + 613}" y="${y0 + 231}" text-anchor="middle" fill="#B45309" font-size="${fitFontSize(slide.ui.locateBtn, 180, 21, 16)}" font-weight="800" font-family="${ff}">📍 ${esc(slide.ui.locateBtn)}</text>
+
+          ${historyPairs.map((hp, hi) => `
+            <g transform="translate(${x0 + 64}, ${y0 + 270 + hi * 142})">
+              <rect width="652" height="122" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" />
+              <text x="24" y="46" fill="#0F172A" font-size="25" font-weight="800" font-family="${ff}">${hp.cur}</text>
+              <text x="24" y="92" fill="#059669" font-size="24" font-weight="800" font-family="${ff}">↺  ${hp.orig}</text>
+            </g>
+          `).join("")}
+
+          <rect x="${x0 + 64}" y="${y0 + 716}" width="652" height="78" rx="24" fill="#4F46E5" />
+          <text x="${x0 + 390}" y="${y0 + 766}" text-anchor="middle" fill="#FFFFFF" font-size="${fitFontSize(slide.ui.undoBtn, 580, 28, 20)}" font-weight="900" font-family="${ff}">↺  ${esc(slide.ui.undoBtn)}</text>
+
+          <!-- Earlier Batch Card (Restored State) -->
+          <rect x="${x0 + 34}" y="${y0 + 850}" width="712" height="236" rx="28" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+          <text x="${x0 + 64}" y="${y0 + 908}" fill="#334155" font-size="${fitFontSize(slide.ui.batch2Title, 420, 26, 19)}" font-weight="800" font-family="${ff}">📦 ${esc(slide.ui.batch2Title)}</text>
+          <rect x="${x0 + 468}" y="${y0 + 874}" width="252" height="50" rx="25" fill="#D1FAE5" />
+          <text x="${x0 + 594}" y="${y0 + 907}" text-anchor="middle" fill="#047857" font-size="${fitFontSize(slide.ui.restoredTag, 224, 21, 15)}" font-weight="900" font-family="${ff}">✓ ${esc(slide.ui.restoredTag)}</text>
+          <text x="${x0 + 64}" y="${y0 + 968}" fill="#64748B" font-size="23" font-weight="600" font-family="${ff}">Q2_Report_v1.pdf  ↺  Scan_Document_09.pdf</text>
+          <text x="${x0 + 64}" y="${y0 + 1018}" fill="#64748B" font-size="23" font-weight="600" font-family="${ff}">Q2_Report_v2.pdf  ↺  Scan_Document_10.pdf</text>
+        `;
+      }
+
+      // Slide 5: 100% Local Offline Privacy & Material 3 Dark Mode
+      const darkItems = [
+        { oldN: "RAW_8821.dng", newN: "Studio_Shoot_01.dng", tag: "DNG" },
+        { oldN: "RAW_8822.dng", newN: "Studio_Shoot_02.dng", tag: "DNG" },
+        { oldN: "Clip_094.mp4", newN: "Studio_Behind_03.mp4", tag: "MP4" }
+      ];
+      return `
+        <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#0B1120" />
+        ${statusBar(true)}
+        ${appTopBar(slide.ui.wbTitle, "Dark M3", true)}
+
+        <!-- Privacy Shield Banner -->
+        <rect x="${x0 + 34}" y="${y0 + 184}" width="712" height="290" rx="30" fill="#064E3B" stroke="#10B981" stroke-width="2.5" />
+        <circle cx="${x0 + 104}" cy="${y0 + 264}" r="42" fill="#10B981" />
+        <text x="${x0 + 104}" y="${y0 + 278}" text-anchor="middle" fill="#FFFFFF" font-size="40" font-family="${ff}">🔒</text>
+        <text x="${x0 + 168}" y="${y0 + 256}" fill="#FFFFFF" font-size="${fitFontSize(slide.ui.shieldTitle, 520, 30, 22)}" font-weight="900" font-family="${ff}">${esc(slide.ui.shieldTitle)}</text>
+        <text x="${x0 + 168}" y="${y0 + 300}" fill="#A7F3D0" font-size="${fitFontSize(slide.ui.shieldSub, 540, 22, 16)}" font-weight="600" font-family="${ff}">${esc(slide.ui.shieldSub)}</text>
+
+        ${[slide.ui.pill1, slide.ui.pill2, slide.ui.pill3].map((p, pi) => {
+          const pw = 208, px = x0 + 60 + pi * (pw + 18);
+          return `
+            <rect x="${px}" y="${y0 + 382}" width="${pw}" height="56" rx="28" fill="rgba(255,255,255,0.12)" stroke="rgba(167,243,208,0.4)" stroke-width="1.5" />
+            <text x="${px + pw / 2}" y="${y0 + 418}" text-anchor="middle" fill="#ECFDF5" font-size="${fitFontSize(p, pw - 20, 20, 14)}" font-weight="800" font-family="${ff}">${esc(p)}</text>
+          `;
+        }).join("")}
+
+        <!-- Dark Mode Live Preview List -->
+        ${darkItems.map((di, k) => `
+          <g transform="translate(${x0 + 34}, ${y0 + 506 + k * 176})">
+            <rect width="712" height="154" rx="26" fill="#1E293B" stroke="#334155" stroke-width="2" />
+            <rect x="22" y="24" width="78" height="40" rx="12" fill="rgba(16,185,129,0.2)" />
+            <text x="61" y="52" text-anchor="middle" fill="#34D399" font-size="21" font-weight="900" font-family="${ff}">${di.tag}</text>
+            <text x="118" y="52" fill="#94A3B8" font-size="24" font-weight="600" font-family="${ff}">${di.oldN}</text>
+            <text x="24" y="114" fill="#6EE7B7" font-size="29" font-weight="900" font-family="${ff}">→  ${di.newN}</text>
+          </g>
+        `).join("")}
+
+        <rect x="${x0 + 34}" y="${y0 + 1064}" width="712" height="84" rx="28" fill="#10B981" />
+        <text x="${x0 + 390}" y="${y0 + 1117}" text-anchor="middle" fill="#022C22" font-size="${fitFontSize(slide.ui.applyBtn, 620, 30, 22)}" font-weight="900" font-family="${ff}">${esc(slide.ui.applyBtn)}</text>
+      `;
+    }
+
+    /* Full 1080x1920 Store Screenshot SVG */
+    function buildScreenshotSVG(idx, langCode = currentLang, useCustomUploads = true) {
+      const slide = COPY[langCode].slides[idx];
+      const t = THEMES[idx];
+      const ff = fontStack();
+      const clipId = `phoneClip_${idx}`;
+      const gradId = `slideGrad_${idx}`;
+      const glowId = `slideGlow_${idx}`;
+      const shadowId = `phoneShadow_${idx}`;
+
+      const hSize = Math.min(
+        fitFontSize(slide.h1, 930, 82, 52),
+        fitFontSize(slide.h2, 930, 82, 52)
+      );
+      const subSize = fitFontSize(slide.sub, 940, 32, 22);
+      const calloutSize = fitFontSize(slide.callout, 580, 30, 20);
+      const badgeSize = fitFontSize(slide.badge, 520, 26, 18);
+
+      return `
+        <svg id="svg-slide-${idx}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${t.bg1}" />
+              <stop offset="55%" stop-color="${t.bg2}" />
+              <stop offset="100%" stop-color="${t.bg3}" />
+            </linearGradient>
+            <radialGradient id="${glowId}" cx="50%" cy="18%" r="58%">
+              <stop offset="0%" stop-color="${t.glow}" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="${t.glow}" stop-opacity="0" />
+            </radialGradient>
+            <filter id="${shadowId}" x="-15%" y="-10%" width="130%" height="125%">
+              <feDropShadow dx="0" dy="28" stdDeviation="28" flood-color="#000000" flood-opacity="0.38" />
+            </filter>
+            <clipPath id="${clipId}">
+              <rect x="150" y="542" width="780" height="1378" rx="64" />
+            </clipPath>
+          </defs>
+
+          <!-- Background -->
+          <rect width="1080" height="1920" fill="url(#${gradId})" />
+          <rect width="1080" height="1920" fill="url(#${glowId})" />
+          <circle cx="940" cy="240" r="260" fill="#FFFFFF" opacity="0.06" />
+          <circle cx="120" cy="620" r="210" fill="#FFFFFF" opacity="0.05" />
+
+          <!-- Eyebrow Badge -->
+          <g>
+            <rect x="240" y="76" width="600" height="62" rx="31" fill="${t.badgeBg}" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
+            <text x="540" y="117" text-anchor="middle" fill="${t.badgeTxt}" font-size="${badgeSize}" font-weight="800" letter-spacing="1" font-family="${ff}">${esc(slide.badge)}</text>
+          </g>
+
+          <!-- Big Readable Headline -->
+          <text x="540" y="242" text-anchor="middle" fill="#FFFFFF" font-size="${hSize}" font-weight="900" font-family="${ff}">${esc(slide.h1)}</text>
+          <text x="540" y="344" text-anchor="middle" fill="#FFFFFF" font-size="${hSize}" font-weight="900" font-family="${ff}">${esc(slide.h2)}</text>
+
+          <!-- Subtitle -->
+          <text x="540" y="422" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-size="${subSize}" font-weight="600" font-family="${ff}">${esc(slide.sub)}</text>
+
+          <!-- Android Phone Hardware Frame -->
+          <g filter="url(#${shadowId})">
+            <rect x="124" y="516" width="832" height="1450" rx="84" fill="#0B1120" stroke="rgba(255,255,255,0.28)" stroke-width="6" />
+            <rect x="956" y="740" width="8" height="130" rx="4" fill="#334155" />
+            <rect x="956" y="905" width="8" height="80" rx="4" fill="#334155" />
+          </g>
+
+          <!-- Phone Screen Content -->
+          <g clip-path="url(#${clipId})">
+            ${renderPhoneScreen(idx, slide, useCustomUploads)}
+          </g>
+
+          <!-- Floating 3D Callout Pill -->
+          <g filter="url(#${shadowId})">
+            <rect x="180" y="1754" width="720" height="84" rx="42" fill="${t.pillBg}" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" />
+            <text x="540" y="1807" text-anchor="middle" fill="${t.pillTxt}" font-size="${calloutSize}" font-weight="800" font-family="${ff}">✦  ${esc(slide.callout)}  ✦</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function normalizeBrowserLang(raw) {
+      if (!raw) return null;
+      const lower = String(raw).toLowerCase().replace(/_/g, "-");
+      const exact = LANGS.find(l => l.code.toLowerCase() === lower);
+      if (exact) return exact.code;
+      if (lower.startsWith("zh")) {
+        if (lower.includes("tw") || lower.includes("hk") || lower.includes("mo") || lower.includes("hant")) {
+          return "zh-TW";
+        }
+        return "zh-CN";
+      }
+      if (lower === "in" || lower.startsWith("in-") || lower === "id" || lower.startsWith("id-")) {
+        return "id";
+      }
+      if (lower.startsWith("ms")) return "ms";
+      if (lower.startsWith("vi")) return "vi";
+      if (lower.startsWith("th")) return "th";
+      if (lower.startsWith("tr")) return "tr-TR";
+      if (lower.startsWith("it")) return "it-IT";
+      if (lower.startsWith("ja")) return "ja-JP";
+      if (lower.startsWith("ko")) return "ko-KR";
+      if (lower.startsWith("de")) return "de-DE";
+      if (lower.startsWith("fr")) return "fr-FR";
+      if (lower.startsWith("pt")) return "pt-BR";
+      if (lower.startsWith("ru")) return "ru-RU";
+      if (lower.startsWith("ar")) return "ar";
+      if (lower.startsWith("es")) {
+        return LANGS.find(l => l.code.startsWith("es"))?.code || "en-US";
+      }
+      if (lower.startsWith("en")) return "en-US";
+      return null;
+    }
+
+    function detectInitialLang() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = normalizeBrowserLang(params.get("lang"));
+      if (qLang) return qLang;
+      const list = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || "en-US"];
+      for (const item of list) {
+        const matched = normalizeBrowserLang(item);
+        if (matched) return matched;
+      }
+      return "en-US";
+    }
+
+    const langSelect = document.getElementById("langSelect");
+    LANGS.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.code;
+      opt.textContent = item.label;
+      langSelect.appendChild(opt);
+    });
+
+    function applyLanguage(langCode) {
+      if (!COPY[langCode] || !STORE_LISTINGS[langCode]) langCode = "en-US";
+      currentLang = langCode;
+      langSelect.value = langCode;
+
+      const meta = LANGS.find(l => l.code === langCode);
+      const rtl = !!(meta && meta.rtl);
+      document.documentElement.lang = langCode;
+      document.documentElement.dir = rtl ? "rtl" : "ltr";
+
+      const store = STORE_LISTINGS[langCode];
+      const ui = UI_CHROME[langCode] || UI_CHROME["en-US"];
+
+      document.title = store.title + " · OneLeaf Studio";
+      document.getElementById("uiBackHome").textContent = ui.backHome;
+      document.getElementById("uiFooterHome").textContent = ui.backHome;
+      document.getElementById("uiOfflineBadge").textContent = "🛡️ " + ui.offlineBadge;
+      document.getElementById("appTitle").textContent = store.title;
+      document.getElementById("appShort").textContent = store.short;
+      document.getElementById("appFullDesc").textContent = store.full;
+      document.getElementById("uiPlayBtn").textContent = "▶ " + ui.getOnPlay;
+      document.getElementById("uiApkFold").textContent = "📦 " + ui.apkFold;
+      document.getElementById("uiDirectDl").textContent = ui.directDl;
+      document.getElementById("uiMirror1").textContent = ui.mirror1;
+      document.getElementById("uiMirror2").textContent = ui.mirror2;
+      document.getElementById("uiMirror3").textContent = ui.mirror3;
+      document.getElementById("uiScreenshotsTitle").textContent = ui.screenshotsTitle;
+      document.getElementById("uiTapToZoom").textContent = ui.tapToZoom;
+      document.getElementById("uiBannerTitle").textContent = ui.bannerTitle;
+      document.getElementById("uiAboutTitle").textContent = ui.aboutTitle;
+      document.getElementById("uiPrivacy").textContent = ui.privacy;
+      document.getElementById("uiTerms").textContent = ui.terms;
+
+      document.getElementById("fgFrame").innerHTML = buildFeatureGraphicSVG(langCode);
+
+      const rail = document.getElementById("shotsRail");
+      rail.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const card = document.createElement("div");
+        card.className = "shot-item";
+        card.innerHTML = buildScreenshotSVG(i, langCode, false);
+        card.addEventListener("click", () => {
+          document.getElementById("lightboxInner").innerHTML = buildScreenshotSVG(i, currentLang, false);
+          document.getElementById("lightbox").classList.add("open");
+        });
+        rail.appendChild(card);
+      }
+    }
+
+    langSelect.addEventListener("change", (e) => {
+      applyLanguage(e.target.value);
+    });
+
+    document.getElementById("lightbox").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let next = "dark";
+      if (cur === "dark") next = "light";
+      else if (cur === "light") next = "dark";
+      else next = prefersDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+    });
+
+    applyLanguage(detectInitialLang());
+  </script>
+</body>
+</html>
