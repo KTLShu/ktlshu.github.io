@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OneLeaf Studio · 一叶应用工坊 | 专注本地极致性能与隐私安全的工具软件</title>
-    <meta name="description" content="OneLeaf Studio (一叶应用工坊) 官方网站。代表作品：黑盒闪搜、一叶批量重命名、一叶文档搜索。坚持 100% 本地运算、零隐私收集、极速纯净。">
+    <title>OneLeaf Studio · 一叶应用工坊 | 顺手好用的 Android 文件工具</title>
+    <meta name="description" content="OneLeaf Studio (一叶应用工坊) 官方网站，包含黑盒闪搜、一叶批量重命名与一叶文档搜索，专注在本地解决找文件、搜文档和批量改名。">
     <meta name="keywords" content="OneLeaf, 一叶应用工坊, 黑盒闪搜, BX File Search, 一叶批量重命名, 一叶文档搜索, Android工具, 批量重命名, 文件秒搜, 文档全文搜索, app-ads.txt">
     <meta name="author" content="OneLeaf Studio">
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="app_icon_search_512.png">
+    <link rel="icon" type="image/svg+xml" href="oneleaf_studio_logo.svg">
     <style>
         :root {
             --primary: #10B981;
@@ -28,7 +27,7 @@
             --radius-sm: 8px;
             --radius-md: 16px;
             --radius-lg: 24px;
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans JP", "Noto Sans KR", "Noto Sans Thai", sans-serif;
             --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -77,96 +76,92 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* 顶部导航栏 */
+        /* 顶部导航栏：对齐详情页紧凑响应式设计 */
         header {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border-color);
             transition: var(--transition);
         }
 
         [data-theme="dark"] header {
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
         }
 
         @media (prefers-color-scheme: dark) {
             [data-theme="auto"] header {
-                background: rgba(15, 23, 42, 0.85);
+                background: rgba(15, 23, 42, 0.88);
             }
         }
 
         .nav-container {
-            max-width: 1200px;
+            max-width: 1100px;
             margin: 0 auto;
-            padding: 14px 24px;
+            padding: 12px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .brand-logo {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 9px;
             text-decoration: none;
             color: var(--text-primary);
             font-weight: 700;
-            font-size: 1.25rem;
-            letter-spacing: -0.5px;
+            font-size: 1rem;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+            min-width: 0;
         }
 
         .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            flex-shrink: 0;
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
         }
 
-        .nav-link {
-            text-decoration: none;
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-
-        .nav-link:hover {
-            color: var(--primary);
-        }
-
-        .btn-toggle {
+        .ctrl-select, .ctrl-btn {
             background: var(--bg-card);
-            border: 1px solid var(--border-color);
             color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
             padding: 6px 12px;
-            border-radius: 20px;
-            cursor: pointer;
             font-size: 0.85rem;
             font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            cursor: pointer;
+            outline: none;
             transition: var(--transition);
         }
 
-        .btn-toggle:hover {
+        .ctrl-select {
+            max-width: 150px;
+        }
+
+        .ctrl-select:hover, .ctrl-btn:hover {
             border-color: var(--primary);
             color: var(--primary);
         }
 
         /* Hero 区域 */
         .hero {
-            padding: 70px 24px 50px;
+            padding: 64px 20px 44px;
             text-align: center;
             max-width: 900px;
             margin: 0 auto;
@@ -180,20 +175,30 @@
             color: var(--primary-dark);
             padding: 6px 16px;
             border-radius: 999px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 600;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
+        }
+
+        [data-theme="dark"] .hero-badge {
+            color: #6EE7B7;
+        }
+        @media (prefers-color-scheme: dark) {
+            [data-theme="auto"] .hero-badge {
+                color: #6EE7B7;
+            }
         }
 
         .hero-title {
-            font-size: 3rem;
+            font-size: 2.85rem;
             font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -1px;
-            margin-bottom: 20px;
+            line-height: 1.22;
+            letter-spacing: -0.8px;
+            margin-bottom: 18px;
             background: linear-gradient(135deg, #10B981 0%, #047857 50%, #064E3B 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            word-break: break-word;
         }
 
         [data-theme="dark"] .hero-title {
@@ -211,21 +216,21 @@
         }
 
         .hero-desc {
-            font-size: 1.18rem;
+            font-size: 1.12rem;
             color: var(--text-secondary);
-            margin-bottom: 32px;
+            margin-bottom: 24px;
             max-width: 720px;
             margin-left: auto;
             margin-right: auto;
         }
 
-        /* 核心优势卡片 */
+        /* 特点展示横幅 */
         .features-banner {
             max-width: 1100px;
-            margin: 0 auto 60px;
-            padding: 0 24px;
+            margin: 0 auto 56px;
+            padding: 0 20px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 20px;
         }
 
@@ -239,104 +244,91 @@
         }
 
         .feature-item:hover {
-            transform: translateY(-3px);
+            transform: translateY(-4px);
             box-shadow: var(--shadow-md);
             border-color: var(--primary);
         }
 
         .feature-icon {
-            font-size: 1.8rem;
-            margin-bottom: 12px;
-            display: inline-block;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 16px;
         }
 
         .feature-title {
             font-size: 1.1rem;
             font-weight: 700;
             margin-bottom: 8px;
-            color: var(--text-primary);
         }
 
         .feature-desc {
             font-size: 0.92rem;
             color: var(--text-secondary);
-            line-height: 1.5;
         }
 
-        /* 应用列表容器 */
+        /* 产品展示区 */
         .section-title {
             text-align: center;
             font-size: 2rem;
             font-weight: 800;
             margin-bottom: 12px;
-            color: var(--text-primary);
         }
 
         .section-sub {
             text-align: center;
-            font-size: 1rem;
-            color: var(--text-muted);
-            margin-bottom: 40px;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            font-size: 1.02rem;
+            padding: 0 18px;
         }
 
         .apps-container {
             max-width: 1100px;
-            margin: 0 auto 80px;
-            padding: 0 24px;
+            margin: 0 auto 64px;
+            padding: 0 20px;
             display: flex;
             flex-direction: column;
-            gap: 32px;
+            gap: 28px;
         }
 
-        /* 单个应用卡片 */
         .app-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 36px;
-            box-shadow: var(--shadow-md);
+            padding: 30px;
             display: grid;
-            grid-template-columns: 140px 1fr;
-            gap: 32px;
+            grid-template-columns: 112px 1fr;
+            gap: 26px;
             align-items: center;
+            box-shadow: var(--shadow-md);
             transition: var(--transition);
-            position: relative;
-            overflow: hidden;
         }
 
         .app-card:hover {
-            transform: translateY(-4px);
             box-shadow: var(--shadow-lg);
-            border-color: var(--primary);
-        }
-
-        .app-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 6px;
-            height: 100%;
-            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            border-color: rgba(16, 185, 129, 0.5);
         }
 
         .app-icon {
-            width: 130px;
-            height: 130px;
-            border-radius: 28px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+            width: 112px;
+            height: 112px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
             object-fit: cover;
-            transition: var(--transition);
-        }
-
-        .app-card:hover .app-icon {
-            transform: scale(1.05) rotate(-2deg);
         }
 
         .app-info {
             display: flex;
             flex-direction: column;
             gap: 12px;
+            min-width: 0;
         }
 
         .app-header {
@@ -347,7 +339,7 @@
         }
 
         .app-name {
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: 800;
             color: var(--text-primary);
         }
@@ -355,48 +347,48 @@
         .tag-pill {
             font-size: 0.78rem;
             font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 20px;
-            background: var(--primary-light);
-            color: var(--primary-dark);
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
         }
 
         .tag-pill.featured {
-            background: #FEF3C7;
-            color: #92400E;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-color: transparent;
+        }
+
+        [data-theme="dark"] .tag-pill.featured {
+            color: #6EE7B7;
         }
 
         .app-desc {
             font-size: 1rem;
             color: var(--text-secondary);
-            line-height: 1.6;
+            line-height: 1.65;
         }
 
         .app-features-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px 16px;
+            gap: 8px;
             margin-top: 4px;
         }
 
         .app-feature-tag {
             font-size: 0.85rem;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .app-feature-tag::before {
-            content: "✓";
-            color: var(--primary);
-            font-weight: 800;
+            color: var(--text-primary);
+            background: var(--bg-page);
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
         }
 
         .app-actions {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             gap: 10px;
             margin-top: 8px;
         }
@@ -512,11 +504,10 @@
             }
         }
 
-        /* 未来扩展卡片插槽示例样式 */
         .app-card-placeholder {
             border: 2px dashed var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 32px;
+            padding: 28px;
             text-align: center;
             background: rgba(255, 255, 255, 0.4);
             transition: var(--transition);
@@ -536,65 +527,16 @@
             border-color: var(--primary);
         }
 
-        /* 开发者合规与 AdMob 信息 */
-        .compliance-section {
-            max-width: 1100px;
-            margin: 0 auto 60px;
-            padding: 32px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-        }
-
-        .compliance-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 24px;
-        }
-
-        .compliance-item h4 {
-            font-size: 1.05rem;
-            font-weight: 700;
-            margin-bottom: 8px;
-            color: var(--text-primary);
-        }
-
-        .compliance-item p {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            margin-bottom: 12px;
-        }
-
-        .badge-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--bg-page);
-            border: 1px solid var(--border-color);
-            padding: 4px 10px;
-            border-radius: var(--radius-sm);
-            font-family: monospace;
-            font-size: 0.85rem;
-            color: var(--primary);
-            text-decoration: none;
-        }
-
-        .badge-link:hover {
-            background: var(--primary-light);
-            border-color: var(--primary);
-        }
-
-        /* 页脚 */
         footer {
             border-top: 1px solid var(--border-color);
             background: var(--bg-card);
-            padding: 40px 24px;
+            padding: 36px 20px;
             font-size: 0.9rem;
             color: var(--text-secondary);
         }
 
         .footer-container {
-            max-width: 1200px;
+            max-width: 1100px;
             margin: 0 auto;
             display: flex;
             flex-wrap: wrap;
@@ -606,7 +548,7 @@
         .footer-links {
             display: flex;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 18px;
         }
 
         .footer-links a {
@@ -620,20 +562,51 @@
         }
 
         /* 移动端适配 */
-        @media (max-width: 768px) {
+        @media (max-width: 680px) {
+            .nav-container {
+                padding: 10px 14px;
+                gap: 8px;
+            }
+            .brand-logo {
+                font-size: 0.95rem;
+                gap: 8px;
+            }
+            .brand-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 7px;
+            }
+            .ctrl-select {
+                max-width: 122px;
+                padding: 5px 10px;
+                font-size: 0.82rem;
+            }
+            .ctrl-btn {
+                padding: 5px 10px;
+                font-size: 0.82rem;
+            }
+            .hero {
+                padding: 42px 16px 32px;
+            }
             .hero-title {
-                font-size: 2.2rem;
+                font-size: 2rem;
+            }
+            .hero-desc {
+                font-size: 1rem;
+            }
+            .section-title {
+                font-size: 1.65rem;
             }
             .app-card {
                 grid-template-columns: 1fr;
                 text-align: center;
-                gap: 20px;
-                padding: 24px;
+                gap: 18px;
+                padding: 22px 18px;
             }
             .app-icon {
                 margin: 0 auto;
-                width: 100px;
-                height: 100px;
+                width: 96px;
+                height: 96px;
             }
             .app-header {
                 justify-content: center;
@@ -644,68 +617,71 @@
             .app-actions {
                 justify-content: center;
             }
+            .apk-fold-list {
+                justify-content: center;
+            }
             .footer-container {
                 flex-direction: column;
                 text-align: center;
+            }
+            .footer-links {
+                justify-content: center;
             }
         }
     </style>
 </head>
 <body>
 
-<!-- 顶部导航 -->
 <header>
     <div class="nav-container">
         <a href="index.html" class="brand-logo">
-            <img src="app_icon_search_512.png" alt="OneLeaf Logo" class="brand-icon">
+            <img src="oneleaf_studio_logo.svg" alt="OneLeaf Studio" class="brand-icon">
             <span>OneLeaf Studio</span>
         </a>
         <div class="nav-links">
-            <button class="btn-toggle" id="themeBtn" aria-label="切换深浅主题">🌓 <span id="themeText">模式</span></button>
-            <button class="btn-toggle" id="langBtn" aria-label="切换中英文">🌐 <span id="langText">EN</span></button>
+            <select class="ctrl-select" id="langSelect" aria-label="Language"></select>
+            <button class="ctrl-btn" id="themeBtn" type="button" aria-label="Theme">🌓</button>
         </div>
     </div>
 </header>
 
-<!-- Hero 区域 -->
 <section class="hero">
-    <div class="hero-badge" data-i18n="hero_badge">🍃 100% 本地运算 · 零隐私数据收集 · 极致性能</div>
+    <div class="hero-badge" data-i18n="hero_badge">Android 效率小工具 · 本地运行不折腾</div>
     <h1 class="hero-title" data-i18n="hero_title">一叶应用工坊<br>OneLeaf Studio</h1>
     <p class="hero-desc" data-i18n="hero_desc">
-        我们致力于打造高效、纯净且无干扰的 Android 实用工具，主打针对文件处理的全链条工具。
+        做几款简单顺手的 Android 小工具，专门解决找文件难、翻文档累和批量改名慢的问题。不用注册登录，文件都在手机本地处理。
     </p>
 </section>
 
-<!-- 应用矩阵展厅 -->
 <section id="apps">
-    <h2 class="section-title" data-i18n="apps_title">核心应用矩阵</h2>
-    <p class="section-sub" data-i18n="apps_sub">经过 Google Play 政策严谨审核认证的实用工具</p>
+    <h2 class="section-title" data-i18n="apps_title">应用列表</h2>
+    <p class="section-sub" data-i18n="apps_sub">已上架 Google Play 的实用工具，打开就能用</p>
 
     <div class="apps-container">
 
         <!-- 应用 1：一叶批量重命名 -->
         <article class="app-card">
-            <img src="app_icon_batch_rename_512.png" alt="一叶批量重命名图标" class="app-icon">
+            <img src="app_icon_batch_rename_512.png" alt="Leaf Batch Rename" class="app-icon">
             <div class="app-info">
                 <div class="app-header">
                     <h3 class="app-name" data-i18n="rename_name">一叶批量重命名</h3>
-                    <span class="tag-pill featured" data-i18n="rename_tag">专业生产力</span>
+                    <span class="tag-pill featured" data-i18n="rename_tag">批量改名</span>
                 </div>
                 <p class="app-desc" data-i18n="rename_desc">
-                    专为 Android 打造的专业文件与文件夹批量重命名利器。流水线多规则组合、正则表达式替换、递增补零编号、安全防重名诊断与一键撤销（Undo），文件整理轻而易举。
+                    给手机里的照片、下载文件或文件夹批量改名。支持按顺序叠加多条规则、正则替换、递增编号、改前预览冲突提示，改错了也能一键撤销。
                 </p>
                 <div class="app-features-list">
-                    <span class="app-feature-tag" data-i18n="rename_f1">流水线按序多规则运算</span>
-                    <span class="app-feature-tag" data-i18n="rename_f2">正则表达式与高级反向捕获</span>
-                    <span class="app-feature-tag" data-i18n="rename_f3">毫秒级实时重名冲突诊断</span>
-                    <span class="app-feature-tag" data-i18n="rename_f4">持久化历史快照与一键回滚撤销</span>
+                    <span class="app-feature-tag" data-i18n="rename_f1">多规则按序叠加</span>
+                    <span class="app-feature-tag" data-i18n="rename_f2">正则替换与分组提取</span>
+                    <span class="app-feature-tag" data-i18n="rename_f3">改前预览与防重名提醒</span>
+                    <span class="app-feature-tag" data-i18n="rename_f4">保留历史并支持一键撤销</span>
                 </div>
                 <div class="app-actions">
                     <a href="https://play.google.com/store/apps/details?id=com.oneleaf.batchrename.play" target="_blank" class="btn-primary">
                         <span>Google Play</span>
                         <span data-i18n="btn_install">获取应用</span>
                     </a>
-                    <a href="./rename/" class="btn-detail" data-i18n="btn_details">查看详情与截图 ›</a>
+                    <a href="./rename/" class="btn-detail" data-detail-base="./rename/" data-i18n="btn_details">查看详情与截图 ›</a>
                 </div>
                 <details class="apk-fold">
                     <summary class="btn-secondary" data-i18n="btn_apk_fold">📦 直接下载 APK (GitHub / 镜像)</summary>
@@ -721,27 +697,27 @@
 
         <!-- 应用 2：黑盒闪搜 -->
         <article class="app-card">
-            <img src="app_icon_search_512.png" alt="黑盒闪搜图标" class="app-icon">
+            <img src="app_icon_search_512.png" alt="BX File Search" class="app-icon">
             <div class="app-info">
                 <div class="app-header">
                     <h3 class="app-name" data-i18n="search_name">黑盒闪搜 (BX File Search)</h3>
-                    <span class="tag-pill featured" data-i18n="search_tag">极速全盘索引</span>
+                    <span class="tag-pill featured" data-i18n="search_tag">全盘快搜</span>
                 </div>
                 <p class="app-desc" data-i18n="search_desc">
-                    全盘文件毫秒级瞬间秒搜工具。底层 C++ 原生遍历，突破 Android 11~17 隔离限制，支持免 Root 穿透 /Android/data 与 /Android/obb 目录，瞬间找出目标文件。
+                    在几十万个手机文件里边输入边出结果，不用漫长转圈。支持按图片、文档、APK 和已安装应用快速筛选，授权后也能直接查看 /Android/data 目录。
                 </p>
                 <div class="app-features-list">
-                    <span class="app-feature-tag" data-i18n="search_f1">全盘百万文件瞬时毫秒级定位</span>
-                    <span class="app-feature-tag" data-i18n="search_f2">免 Root 穿透 Android/data 目录</span>
-                    <span class="app-feature-tag" data-i18n="search_f3">多维度智能分类（图片/文档/音视频/APK）</span>
-                    <span class="app-feature-tag" data-i18n="search_f4">内存常驻智能增量索引感知</span>
+                    <span class="app-feature-tag" data-i18n="search_f1">边输入边出全盘搜索结果</span>
+                    <span class="app-feature-tag" data-i18n="search_f2">支持授权查看 Android/data</span>
+                    <span class="app-feature-tag" data-i18n="search_f3">按图片 / 文档 / 视频 / APK / 应用分类</span>
+                    <span class="app-feature-tag" data-i18n="search_f4">本地建索引，日常打开直接搜</span>
                 </div>
                 <div class="app-actions">
                     <a href="https://play.google.com/store/apps/details?id=com.oneleaf.filesearch.play" target="_blank" class="btn-primary">
                         <span>Google Play</span>
                         <span data-i18n="btn_install">获取应用</span>
                     </a>
-                    <a href="./search/" class="btn-detail" data-i18n="btn_details">查看详情与截图 ›</a>
+                    <a href="./search/" class="btn-detail" data-detail-base="./search/" data-i18n="btn_details">查看详情与截图 ›</a>
                 </div>
                 <details class="apk-fold">
                     <summary class="btn-secondary" data-i18n="btn_apk_fold">📦 直接下载 APK (GitHub / 镜像)</summary>
@@ -757,27 +733,27 @@
 
         <!-- 应用 3：一叶文档搜索 -->
         <article class="app-card">
-            <img src="app_icon_docsearch_512.png" alt="一叶文档搜索图标" class="app-icon">
+            <img src="app_icon_docsearch_512.png" alt="Leaf Doc Search" class="app-icon">
             <div class="app-info">
                 <div class="app-header">
                     <h3 class="app-name" data-i18n="docsearch_name">一叶文档搜索</h3>
-                    <span class="tag-pill featured" data-i18n="docsearch_tag">全文正文检索</span>
+                    <span class="tag-pill featured" data-i18n="docsearch_tag">文档搜正文</span>
                 </div>
                 <p class="app-desc" data-i18n="docsearch_desc">
-                    纯本地离线文档全文检索与工作台工具。无需联网上传云端，秒级穿透 PDF、Word、Excel、PPT 与多种编码纯文本内部正文，精准高亮定位所在页码、段落或表格单元格。
+                    不用逐个打开文件，直接在手机里搜出 PDF、Word、Excel、PPT 和纯文本中的正文句子。命中后自动高亮关键词，直接给出页码、段落或表格行号。
                 </p>
                 <div class="app-features-list">
-                    <span class="app-feature-tag" data-i18n="docsearch_f1">支持 PDF / Office / 纯文本全文检索</span>
-                    <span class="app-feature-tag" data-i18n="docsearch_f2">关键词高亮摘录与页码段落定位</span>
+                    <span class="app-feature-tag" data-i18n="docsearch_f1">搜 PDF / Office / 纯文本正文</span>
+                    <span class="app-feature-tag" data-i18n="docsearch_f2">关键词高亮与页码行号定位</span>
                     <span class="app-feature-tag" data-i18n="docsearch_f3">微信 / QQ / 钉钉等常用目录一键直达</span>
-                    <span class="app-feature-tag" data-i18n="docsearch_f4">100% 本地离线解析与增量索引缓存</span>
+                    <span class="app-feature-tag" data-i18n="docsearch_f4">本地解析正文，文档不上传云端</span>
                 </div>
                 <div class="app-actions">
                     <a href="https://play.google.com/store/apps/details?id=com.oneleaf.docsearch.play" target="_blank" class="btn-primary">
                         <span>Google Play</span>
                         <span data-i18n="btn_install">获取应用</span>
                     </a>
-                    <a href="./docsearch/" class="btn-detail" data-i18n="btn_details">查看详情与截图 ›</a>
+                    <a href="./docsearch/" class="btn-detail" data-detail-base="./docsearch/" data-i18n="btn_details">查看详情与截图 ›</a>
                 </div>
                 <details class="apk-fold">
                     <summary class="btn-secondary" data-i18n="btn_apk_fold">📦 直接下载 APK (GitHub / 镜像)</summary>
@@ -791,221 +767,151 @@
             </div>
         </article>
 
-        <!-- ============================================================== -->
-        <!-- 【新应用拓展插槽】：以后发布新应用时，只需复制一份上述 article 粘贴在此即可 -->
-        <!-- ============================================================== -->
         <div class="app-card-placeholder">
-            <div style="font-size: 2rem; margin-bottom: 8px;">🚀</div>
-            <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;" data-i18n="slot_title">更多精品工具孵化中...</h4>
-            <p style="font-size: 0.92rem; color: var(--text-muted);" data-i18n="slot_desc">一叶应用工坊将持续推出更多秉承“极速、本地、纯净”理念的实用工具，敬请期待。</p>
+            <div style="font-size: 2rem; margin-bottom: 8px;">🌱</div>
+            <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;" data-i18n="slot_title">新工具正在打磨中</h4>
+            <p style="font-size: 0.92rem; color: var(--text-muted);" data-i18n="slot_desc">后面还会陆续做更多解决日常小麻烦的实用工具，有空可以回来看看。</p>
         </div>
     </div>
 </section>
 
-<!-- 核心优势特点 -->
 <section class="features-banner">
     <div class="feature-item">
         <div class="feature-icon">⚡</div>
-        <h3 class="feature-title" data-i18n="feat1_title">顶级算法加持</h3>
-        <p class="feature-desc" data-i18n="feat1_desc">采用 Native C/C++ 与 Linux 底层内核，自研顶级文件处理算法，用最快的速度，解决最难的问题。</p>
+        <h3 class="feature-title" data-i18n="feat1_title">文件再多也搜得快</h3>
+        <p class="feature-desc" data-i18n="feat1_desc">用 C/C++ 原生扫描替代层层递归等待，手机里存了几万张照片和文档，找起来依然顺畅。</p>
     </div>
     <div class="feature-item">
         <div class="feature-icon">🛡️</div>
-        <h3 class="feature-title" data-i18n="feat2_title">100% 纯本地离线</h3>
-        <p class="feature-desc" data-i18n="feat2_desc">不搭建任何收集用户个人数据的云服务器。文件索引、重命名演算、撤销记录全流程在手机芯片沙盒内完成。</p>
+        <h3 class="feature-title" data-i18n="feat2_title">文件只留在自己手机里</h3>
+        <p class="feature-desc" data-i18n="feat2_desc">不需要注册账号，也不用把文件上传到云端。扫描、批量改名和文档解析都在设备本地完成。</p>
     </div>
     <div class="feature-item">
         <div class="feature-icon">✨</div>
-        <h3 class="feature-title" data-i18n="feat3_title">纯粹无干扰交互</h3>
-        <p class="feature-desc" data-i18n="feat3_desc">全面适配现代 Android 沉浸式边到边（Edge-to-Edge）视效与自适应深色模式，设计优雅，克制高效。</p>
+        <h3 class="feature-title" data-i18n="feat3_title">界面简单好上手</h3>
+        <p class="feature-desc" data-i18n="feat3_desc">适配深色模式和现代 Android 全面屏手势，常用按钮摆在顺手的地方，打开就能用。</p>
     </div>
 </section>
 
-<!-- 底部页脚 -->
 <footer>
     <div class="footer-container">
         <div>
             <strong>OneLeaf Studio · 一叶应用工坊</strong><br>
-            <span>© 2026 OneLeaf Studio. All rights reserved. 专注纯净本地工具开发。</span>
+            <span>© 2026 OneLeaf Studio. All rights reserved.</span>
         </div>
         <div class="footer-links">
             <a href="app-ads.txt" target="_blank">app-ads.txt</a>
-            <a href="https://ktlshu.github.io/privacy-policy/rename">重命名隐私政策</a>
-            <a href="https://ktlshu.github.io/privacy-policy/search/">秒搜隐私政策</a>
-            <a href="https://ktlshu.github.io/privacy-policy/docsearch/">文档搜索隐私政策</a>
-            <a href="mailto:KTLShu@163.com">开发者支持 (KTLShu@163.com)</a>
+            <a href="https://ktlshu.github.io/privacy-policy/rename" target="_blank" data-i18n="footer_privacy_rename">重命名隐私政策</a>
+            <a href="https://ktlshu.github.io/privacy-policy/search/" target="_blank" data-i18n="footer_privacy_search">闪搜隐私政策</a>
+            <a href="https://ktlshu.github.io/privacy-policy/docsearch/" target="_blank" data-i18n="footer_privacy_docsearch">文档搜索隐私政策</a>
+            <a href="mailto:KTLShu@163.com" data-i18n="footer_support">联系作者 (KTLShu@163.com)</a>
         </div>
     </div>
 </footer>
 
-<!-- 中英文与主题自适应脚本 -->
 <script>
-    // 国际化文案字典
-    const i18nData = {
-        zh: {
-            nav_apps: "应用矩阵",
-            nav_compliance: "开发者合规",
-            nav_contact: "联系我们",
-            hero_badge: "🍃 100% 本地运算 · 零隐私数据收集 · 极致性能",
-            hero_title: "一叶应用工坊<br>OneLeaf Studio",
-            hero_desc: "我们致力于打造高效、纯净且无干扰的 Android 实用工具。坚持以本地 Native C++ 核心驱动极速体验，守护用户数字资产安全与隐私。",
-            feat1_title: "底层硬件级加速",
-            feat1_desc: "采用 Native C/C++ 与 Linux 底层内核调用加速，免除上层堆内存垃圾回收压力，百万级文件毫秒即达。",
-            feat2_title: "100% 纯本地离线",
-            feat2_desc: "不搭建任何收集用户个人数据的云服务器。文件索引、重命名演算、撤销记录全流程在手机芯片沙盒内完成。",
-            feat3_title: "纯粹无干扰交互",
-            feat3_desc: "全面适配现代 Android 沉浸式边到边（Edge-to-Edge）视效与自适应深色模式，设计优雅，克制高效。",
-            apps_title: "核心应用矩阵",
-            apps_sub: "经过 Google Play 政策严谨审核认证的实用工具",
-            rename_name: "一叶批量重命名",
-            rename_tag: "专业生产力",
-            rename_desc: "专为 Android 打造的专业文件与文件夹批量重命名利器。流水线多规则组合、正则表达式替换、递增补零编号、安全防重名诊断与一键撤销（Undo），文件整理轻而易举。",
-            rename_f1: "流水线按序多规则运算",
-            rename_f2: "正则表达式与高级反向捕获",
-            rename_f3: "毫秒级实时重名冲突诊断",
-            rename_f4: "持久化历史快照与一键回滚撤销",
-            search_name: "黑盒闪搜 (BX File Search)",
-            search_tag: "极速全盘索引",
-            search_desc: "全盘文件毫秒级瞬间秒搜工具。底层 C++ 原生遍历，突破 Android 11~17 隔离限制，支持免 Root 穿透 /Android/data 与 /Android/obb 目录，支持本机应用搜索与文本内容查找。",
-            search_f1: "全盘百万文件瞬时毫秒级定位",
-            search_f2: "免 Root 穿透 Android/data 目录",
-            search_f3: "多维度智能分类（图片/文档/音视频/APK/应用）",
-            search_f4: "内存常驻智能增量索引感知",
-            docsearch_name: "一叶文档搜索",
-            docsearch_tag: "全文正文检索",
-            docsearch_desc: "纯本地离线文档全文检索与工作台工具。无需联网上传云端，秒级穿透 PDF、Word、Excel、PPT 与多种编码纯文本内部正文，精准高亮定位所在页码、段落或表格单元格。",
-            docsearch_f1: "支持 PDF / Office / 纯文本全文检索",
-            docsearch_f2: "关键词高亮摘录与页码段落定位",
-            docsearch_f3: "微信 / QQ / 钉钉等常用目录一键直达",
-            docsearch_f4: "100% 本地离线解析与增量索引缓存",
-            btn_install: "获取应用",
-            btn_details: "查看详情与截图 ›",
-            btn_apk_fold: "📦 直接下载 APK (GitHub / 镜像)",
-            btn_github: "直链下载",
-            btn_mirror1: "备用下载 1",
-            btn_mirror2: "备用下载 2",
-            btn_mirror3: "备用下载 3",
-            btn_privacy: "📜 专属隐私政策",
-            slot_title: "更多精品工具孵化中...",
-            slot_desc: "一叶应用工坊将持续推出更多秉承“极速、本地、纯净”理念的实用工具，敬请期待。",
-            comp_title: "开发者官方网站与广告合规验证",
-            comp_ads_title: "AdMob app-ads.txt 授权公开",
-            comp_ads_desc: "本网站遵循 IAB Tech Lab 与 Google AdMob 官方授权数字卖家规范，公开维护 app-ads.txt 文件，确保广告分发合规与反欺诈安全：",
-            comp_play_title: "Google Play 开发者网站认证",
-            comp_play_desc: "本网站为 Google Play 商店中发布的所有“一叶 (OneLeaf)”系列应用的官方开发者网站，承载官方信息、隐私政策与技术支持通道。",
-            comp_privacy_title: "用户隐私权与数据准则",
-            comp_privacy_desc: "所有产品严格遵循 Google Play 用户数据政策。绝不向任何第三方转售、共享或上传用户个人隐私与本地文件数据。"
-        },
-        en: {
-            nav_apps: "Apps",
-            nav_compliance: "Compliance",
-            nav_contact: "Contact",
-            hero_badge: "🍃 100% Local Processing · Zero Personal Data Collection · Ultimate Speed",
-            hero_title: "OneLeaf Studio<br>Local-First Utilities",
-            hero_desc: "Crafting fast, clean, and distraction-free Android tools. Powered by local Native C++ kernels to deliver instant performance while fiercely safeguarding your digital privacy.",
-            feat1_title: "Kernel-Level Speed",
-            feat1_desc: "Harnessing Native C/C++ and low-level Linux syscalls to bypass JVM garbage collection overhead, locating millions of files in milliseconds.",
-            feat2_title: "100% Local & Offline",
-            feat2_desc: "Zero tracking servers. File indexing, rename pipeline evaluations, and undo histories execute strictly inside your local device sandbox.",
-            feat3_title: "Pure & Refined UX",
-            feat3_desc: "Fully compliant with modern Android Edge-to-Edge immersive standards and adaptive dark theme. Clean, lightweight, and respectful.",
-            apps_title: "Our Applications",
-            apps_sub: "Production-ready Android utilities certified for Google Play",
-            rename_name: "Leaf Batch Rename",
-            rename_tag: "Productivity",
-            rename_desc: "Professional batch file and folder renaming utility for Android. Pipeline multi-rule chaining, RegEx find & replace, auto-numbering, instant collision diagnosis, and safe Undo history.",
-            rename_f1: "Chained Multi-Rule Pipeline Processing",
-            rename_f2: "Regular Expressions with Group Back-references",
-            rename_f3: "Sub-millisecond Name Collision Diagnosis",
-            rename_f4: "Persistent Transaction Snapshots & 1-Tap Undo",
-            search_name: "BX File Search",
-            search_tag: "Instant Indexing",
-            search_desc: "Blazing fast on-device file & installed app search utility. Native C++ traversal penetrating Android 11+ storage restrictions, offering Root-free access to /Android/data and instant lookup.",
-            search_f1: "Instant Millisecond Search across Millions of Files",
-            search_f2: "Root-Free Penetration for Android/data & obb",
-            search_f3: "Smart Categories (Photos, Videos, Audio, Docs, APKs, Apps)",
-            search_f4: "In-Memory Incremental Indexing Engine",
-            docsearch_name: "Leaf Doc Search",
-            docsearch_tag: "Full-Text Search",
-            docsearch_desc: "100% offline full-text document search and workspace utility. Penetrate inside PDF, Word, Excel, PPT, and plain-text files locally with highlighted snippets, exact page numbers, and paragraph locations.",
-            docsearch_f1: "Full-Text Search for PDF, Office & Plain Text",
-            docsearch_f2: "Highlighted Snippets with Page & Paragraph Locators",
-            docsearch_f3: "Quick Access to Download, Docs & Messaging Folders",
-            docsearch_f4: "100% Local Offline Parsing & Incremental Index",
-            btn_install: "Get on Play",
-            btn_details: "Details & Screenshots ›",
-            btn_apk_fold: "📦 Direct APK Download (GitHub / Mirrors)",
-            btn_github: "Download APK",
-            btn_mirror1: "Mirror 1",
-            btn_mirror2: "Mirror 2 ",
-            btn_mirror3: "Mirror 3 ",
-            btn_privacy: "📜 Privacy Policy",
-            slot_title: "More Utilities in Development...",
-            slot_desc: "OneLeaf Studio is actively developing more local-first, high-performance tools adhering to our clean philosophy. Stay tuned.",
-            comp_title: "Official Developer Website & AdMob Compliance",
-            comp_ads_title: "Authorized Digital Sellers (app-ads.txt)",
-            comp_ads_desc: "Compliant with IAB Tech Lab and Google AdMob standards to prevent unauthorized ad inventory spoofing and fraud:",
-            comp_play_title: "Google Play Developer Verification",
-            comp_play_desc: "This domain serves as the official developer website for all OneLeaf Studio applications on Google Play, providing documentation and support channels.",
-            comp_privacy_title: "Privacy & User Data Principles",
-            comp_privacy_desc: "All apps strictly comply with Google Play Developer Policies. We never collect, sell, or upload users' files, names, or personal identities."
-        }
-    };
+    const LANGS = [{"code": "en-US", "label": "English", "rtl": false}, {"code": "zh-CN", "label": "简体中文", "rtl": false}, {"code": "zh-TW", "label": "繁體中文", "rtl": false}, {"code": "ja-JP", "label": "日本語", "rtl": false}, {"code": "ko-KR", "label": "한국어", "rtl": false}, {"code": "de-DE", "label": "Deutsch", "rtl": false}, {"code": "fr-FR", "label": "Français", "rtl": false}, {"code": "es-419", "label": "Español", "rtl": false}, {"code": "pt-BR", "label": "Português", "rtl": false}, {"code": "ru-RU", "label": "Русский", "rtl": false}, {"code": "ar", "label": "العربية", "rtl": true}, {"code": "id", "label": "Indonesia", "rtl": false}, {"code": "it-IT", "label": "Italiano", "rtl": false}, {"code": "ms", "label": "Melayu", "rtl": false}, {"code": "th", "label": "ไทย", "rtl": false}, {"code": "tr-TR", "label": "Türkçe", "rtl": false}, {"code": "vi", "label": "Tiếng Việt", "rtl": false}];
+    const i18nData = {"en-US": {"page_title": "OneLeaf Studio | Practical Android File Tools", "hero_badge": "Focused Android Utilities · Built for Daily Speed", "hero_title": "OneLeaf Studio<br>Practical Android Tools", "hero_desc": "Small Android tools for finding files, searching inside documents, and renaming batches in seconds. No sign-up, no cloud upload—just straight to the job.", "apps_title": "Our Apps", "apps_sub": "Focused Android utilities available on Google Play", "rename_name": "Leaf Batch Rename", "rename_tag": "Batch Rename", "rename_desc": "Rename dozens or hundreds of files and folders on your phone at once. Stack rules in order, match patterns with RegEx, check naming conflicts before applying, and undo in one tap.", "rename_f1": "Stack multiple rename rules", "rename_f2": "RegEx & group back-references", "rename_f3": "Live preview & conflict check", "rename_f4": "One-tap Undo history", "search_name": "BX File Search", "search_tag": "Fast File Search", "search_desc": "Find files and installed apps across your phone storage as you type. Filter by photos, videos, docs, or APKs, and browse /Android/data directories when permission is granted.", "search_f1": "Search as you type across storage", "search_f2": "Access /Android/data with permission", "search_f3": "Filter by photos, docs, APKs & apps", "search_f4": "Incremental local index updates", "docsearch_name": "Leaf Doc Search", "docsearch_tag": "Full-Text Search", "docsearch_desc": "Search inside PDF, Word, Excel, PPT, and plain-text files without opening them one by one. Jump straight to the matching page, paragraph, or sheet cell—right on your phone.", "docsearch_f1": "Search inside PDF, Office & text", "docsearch_f2": "Highlighted snippets with page numbers", "docsearch_f3": "Shortcuts to Download & Docs folders", "docsearch_f4": "Parsed on-device—files stay private", "btn_install": "Get on Play", "btn_details": "Details & Screenshots ›", "btn_apk_fold": "📦 Direct APK Download (GitHub / Mirrors)", "btn_github": "Download APK", "btn_mirror1": "Mirror 1", "btn_mirror2": "Mirror 2", "btn_mirror3": "Mirror 3", "slot_title": "More small tools on the way", "slot_desc": "We keep building practical utilities for everyday phone tasks. Check back anytime.", "feat1_title": "Fast Even with Huge Folders", "feat1_desc": "Native C/C++ directory scanning keeps lookups responsive even when your phone holds tens of thousands of files.", "feat2_title": "Your Files Stay on Your Phone", "feat2_desc": "No account required and no cloud upload. File indexing, batch renaming, and document text parsing all run on your device.", "feat3_title": "Clean & Easy to Use", "feat3_desc": "Adapts smoothly to Dark Mode and modern Android gestures, with clear layouts you can pick up right away.", "footer_privacy_rename": "Rename Privacy", "footer_privacy_search": "Search Privacy", "footer_privacy_docsearch": "Doc Search Privacy", "footer_support": "Support (KTLShu@163.com)"}, "zh-CN": {"page_title": "OneLeaf Studio · 一叶应用工坊 | 顺手好用的 Android 文件工具", "hero_badge": "Android 效率小工具 · 本地运行不折腾", "hero_title": "一叶应用工坊<br>OneLeaf Studio", "hero_desc": "做几款简单顺手的 Android 小工具，专门解决找文件难、翻文档累和批量改名慢的问题。不用注册登录，文件都在手机本地处理。", "apps_title": "应用列表", "apps_sub": "已上架 Google Play 的实用工具，打开就能用", "rename_name": "一叶批量重命名", "rename_tag": "批量改名", "rename_desc": "给手机里的照片、下载文件或文件夹批量改名。支持按顺序叠加多条规则、正则替换、递增编号、改前预览冲突提示，改错了也能一键撤销。", "rename_f1": "多规则按序叠加", "rename_f2": "正则替换与分组提取", "rename_f3": "改前预览与防重名提醒", "rename_f4": "保留历史并支持一键撤销", "search_name": "黑盒闪搜 (BX File Search)", "search_tag": "全盘快搜", "search_desc": "在几十万个手机文件里边输入边出结果，不用漫长转圈。支持按图片、文档、APK 和已安装应用快速筛选，授权后也能直接查看 /Android/data 目录。", "search_f1": "边输入边出全盘搜索结果", "search_f2": "支持授权查看 Android/data", "search_f3": "按图片 / 文档 / 视频 / APK / 应用分类", "search_f4": "本地建索引，日常打开直接搜", "docsearch_name": "一叶文档搜索", "docsearch_tag": "文档搜正文", "docsearch_desc": "不用逐个打开文件，直接在手机里搜出 PDF、Word、Excel、PPT 和纯文本中的正文句子。命中后自动高亮关键词，直接给出页码、段落或表格行号。", "docsearch_f1": "搜 PDF / Office / 纯文本正文", "docsearch_f2": "关键词高亮与页码行号定位", "docsearch_f3": "微信 / QQ / 钉钉等常用目录一键直达", "docsearch_f4": "本地解析正文，文档不上传云端", "btn_install": "获取应用", "btn_details": "查看详情与截图 ›", "btn_apk_fold": "📦 直接下载 APK (GitHub / 镜像)", "btn_github": "直链下载", "btn_mirror1": "备用下载 1", "btn_mirror2": "备用下载 2", "btn_mirror3": "备用下载 3", "slot_title": "新工具正在打磨中", "slot_desc": "后面还会陆续做更多解决日常小麻烦的实用工具，有空可以回来看看。", "feat1_title": "文件再多也搜得快", "feat1_desc": "用 C/C++ 原生扫描替代层层递归等待，手机里存了几万张照片和文档，找起来依然顺畅。", "feat2_title": "文件只留在自己手机里", "feat2_desc": "不需要注册账号，也不用把文件上传到云端。扫描、批量改名和文档解析都在设备本地完成。", "feat3_title": "界面简单好上手", "feat3_desc": "适配深色模式和现代 Android 全面屏手势，常用按钮摆在顺手的地方，打开就能用。", "footer_privacy_rename": "重命名隐私政策", "footer_privacy_search": "闪搜隐私政策", "footer_privacy_docsearch": "文档搜索隐私政策", "footer_support": "联系作者 (KTLShu@163.com)"}, "zh-TW": {"page_title": "OneLeaf Studio · 一葉應用工坊 | 順手好用的 Android 檔案工具", "hero_badge": "Android 效率小工具 · 本機運行不折騰", "hero_title": "一葉應用工坊<br>OneLeaf Studio", "hero_desc": "做幾款簡單順手的 Android 小工具，專門解決找檔案難、翻文件累與批次改名慢的問題。無須註冊登入，檔案都在手機本機處理。", "apps_title": "應用列表", "apps_sub": "已上架 Google Play 的實用工具，開啟就能用", "rename_name": "一葉批次重命名", "rename_tag": "批次改名", "rename_desc": "幫手機裡的照片、下載檔案或資料夾批次改名。支援依序疊加多條規則、正規替換、遞增編號、改前預覽衝突提示，改錯了也能一鍵復原。", "rename_f1": "多規則依序疊加", "rename_f2": "正規替換與分組提取", "rename_f3": "改前預覽與防重名提醒", "rename_f4": "保留紀錄並支援一鍵復原", "search_name": "黑盒閃搜 (BX File Search)", "search_tag": "全盤快搜", "search_desc": "在數十萬個手機檔案裡邊輸入邊出結果，不用漫長轉圈。支援依圖片、文件、APK 與已安裝應用快速篩選，授權後也能直接檢視 /Android/data 目錄。", "search_f1": "邊輸入邊出全盤搜尋結果", "search_f2": "支援授權檢視 Android/data", "search_f3": "依圖片 / 文件 / 影片 / APK / 應用分類", "search_f4": "本機建索引，日常開啟直接搜", "docsearch_name": "一葉文檔搜尋", "docsearch_tag": "文件搜內文", "docsearch_desc": "不用逐個開啟檔案，直接在手機裡搜出 PDF、Word、Excel、PPT 與純文字中的內文句子。命中後自動高亮關鍵字，直接給出頁碼、段落或表格列號。", "docsearch_f1": "搜 PDF / Office / 純文字內文", "docsearch_f2": "關鍵字高亮與頁碼列號定位", "docsearch_f3": "常用下載與通訊目錄一鍵直達", "docsearch_f4": "本機解析內文，檔案不上傳雲端", "btn_install": "取得應用", "btn_details": "查看詳情與截圖 ›", "btn_apk_fold": "📦 直接下載 APK (GitHub / 鏡像)", "btn_github": "直鏈下載", "btn_mirror1": "備用下載 1", "btn_mirror2": "備用下載 2", "btn_mirror3": "備用下載 3", "slot_title": "新工具正在打磨中", "slot_desc": "之後還會陸續製作更多解決日常小麻煩的實用工具，歡迎常回來看看。", "feat1_title": "檔案再多也搜得快", "feat1_desc": "以 C/C++ 原生掃描取代層層等待，手機裡存了幾萬張照片與文件，找起來依然順暢。", "feat2_title": "檔案只留在自己手機裡", "feat2_desc": "不須註冊帳號，也不用把檔案上傳到雲端。掃描、批次改名與文件解析都在裝置本機完成。", "feat3_title": "介面簡單好上手", "feat3_desc": "適配深色模式與現代 Android 全螢幕手勢，常用按鈕擺在順手位置，開啟就能用。", "footer_privacy_rename": "重命名隱私權政策", "footer_privacy_search": "閃搜隱私權政策", "footer_privacy_docsearch": "文檔搜尋隱私權政策", "footer_support": "聯絡作者 (KTLShu@163.com)"}, "ja-JP": {"page_title": "OneLeaf Studio | 実用的な Android ファイル管理ツール", "hero_badge": "実用 Android ツール · 軽快なローカル動作", "hero_title": "OneLeaf Studio<br>実用的な Android ツール", "hero_desc": "ファイル探し、文書内の全文検索、一括リネームを手早く済ませる小さな Android アプリ集です。アカウント登録もクラウド送信も不要で、すべて端末内で完結します。", "apps_title": "公開中のアプリ", "apps_sub": "Google Play で公開中の Android ツール", "rename_name": "リーフ一括リネーム", "rename_tag": "一括リネーム", "rename_desc": "写真やダウンロードしたファイル、フォルダの名前をまとめて変更できます。複数ルールの順番適用、正規表現、変更前プレビューと重複チェック、ワンタップ復元に対応しています。", "rename_f1": "複数ルールを順番に連結適用", "rename_f2": "正規表現とグループ置換", "rename_f3": "変更前プレビューと重複警告", "rename_f4": "履歴保存とワンタップ復元", "search_name": "BX ファイル検索", "search_tag": "高速ファイル検索", "search_desc": "文字を入力すると同時に端末内のファイルやインストール済みアプリを候補表示します。画像・文書・APK で絞り込め、許可があれば /Android/data の閲覧にも対応します。", "search_f1": "入力と同時に端末内を高速検索", "search_f2": "許可に応じて Android/data を閲覧", "search_f3": "画像・文書・動画・APK・アプリ別分類", "search_f4": "ローカルインデックスの差分更新", "docsearch_name": "リーフ文書検索", "docsearch_tag": "文書全文検索", "docsearch_desc": "PDF・Word・Excel・PPT・テキストファイルの中身を1つずつ開かずに一括検索できます。一致箇所をハイライトし、該当ページや段落・行番号までそのまま表示します。", "docsearch_f1": "PDF・Office・テキストの中身を検索", "docsearch_f2": "ハイライト抜粋とページ番号表示", "docsearch_f3": "ダウンロードや主要フォルダへ素早く移動", "docsearch_f4": "端末内のみで解析し、外部送信なし", "btn_install": "Play で入手", "btn_details": "詳細とスクショ ›", "btn_apk_fold": "📦 APK を直接ダウンロード (GitHub / ミラー)", "btn_github": "APK ダウンロード", "btn_mirror1": "ミラー 1", "btn_mirror2": "ミラー 2", "btn_mirror3": "ミラー 3", "slot_title": "新しいツールも開発中です", "slot_desc": "日々のちょっとした手間を減らす実用ツールを少しずつ増やしています。", "feat1_title": "ファイルが多くても軽快", "feat1_desc": "C/C++ ネイティブ走査により、数万件のファイルがある端末でも検索の待ち時間を抑えます。", "feat2_title": "ファイルは端末の外に出ません", "feat2_desc": "ログイン不要でクラウド送信もありません。索引作成、名前変更、文書解析はすべて端末内で実行されます。", "feat3_title": "迷わず使えるシンプルな画面", "feat3_desc": "ダークモードと最新の Android ジェスチャー操作に対応し、よく使う操作をすぐに見つけられます。", "footer_privacy_rename": "リネーム プライバシー", "footer_privacy_search": "ファイル検索 プライバシー", "footer_privacy_docsearch": "文書検索 プライバシー", "footer_support": "サポート (KTLShu@163.com)"}, "ko-KR": {"page_title": "OneLeaf Studio | 실용적인 Android 파일 도구", "hero_badge": "실용적인 Android 유틸리티 · 빠른 로컬 실행", "hero_title": "OneLeaf Studio<br>실용적인 Android 도구", "hero_desc": "파일 찾기, 문서 본문 검색, 파일명 일괄 변경을 빠르게 처리하는 가벼운 Android 도구 모음입니다. 회원가입이나 클라우드 업로드 없이 모두 기기에서 바로 실행됩니다.", "apps_title": "앱 목록", "apps_sub": "Google Play에서 바로 받아 사용할 수 있는 유틸리티", "rename_name": "리프 일괄변경", "rename_tag": "일괄 이름 변경", "rename_desc": "휴대폰 속 사진, 다운로드 파일, 폴더 이름을 한꺼번에 바꿀 수 있습니다. 여러 규칙 순서 적용, 정규식 치환, 적용 전 미리보기와 중복 검사, 원터치 실행 취소를 지원합니다.", "rename_f1": "여러 변경 규칙 순서대로 조합", "rename_f2": "정규표현식 및 그룹 역참조", "rename_f3": "실시간 미리보기 및 중복 이름 확인", "rename_f4": "이전 상태 원터치 실행 취소", "search_name": "BX 파일 검색", "search_tag": "빠른 파일 검색", "search_desc": "글자를 입력하는 즉시 저장소의 파일과 설치된 앱을 찾아줍니다. 사진·문서·APK 등 카테고리 필터를 지원하며, 권한 허용 시 /Android/data 폴더도 탐색할 수 있습니다.", "search_f1": "입력과 동시에 전체 저장소 검색", "search_f2": "권한 허용 시 Android/data 탐색", "search_f3": "사진·문서·동영상·APK·앱 분류 필터", "search_f4": "로컬 인덱스 증분 업데이트", "docsearch_name": "리프 문서 검색", "docsearch_tag": "문서 본문 검색", "docsearch_desc": "PDF, Word, Excel, PPT, 텍스트 파일을 하나씩 열지 않고 본문 문장을 바로 검색합니다. 일치하는 키워드를 강조 표시하고 정확한 페이지·문단·행 번호를 알려줍니다.", "docsearch_f1": "PDF·Office·텍스트 본문 검색", "docsearch_f2": "키워드 강조 및 페이지 위치 표시", "docsearch_f3": "다운로드·문서 폴더 빠른 이동", "docsearch_f4": "기기 내 로컬 분석 · 외부 전송 없음", "btn_install": "Play에서 받기", "btn_details": "자세히 및 스크린샷 ›", "btn_apk_fold": "📦 APK 직접 다운로드 (GitHub / 미러)", "btn_github": "APK 다운로드", "btn_mirror1": "미러 1", "btn_mirror2": "미러 2", "btn_mirror3": "미러 3", "slot_title": "새 도구를 준비 중입니다", "slot_desc": "일상의 번거로움을 줄여 주는 작은 유틸리티를 계속 다듬고 있습니다.", "feat1_title": "파일이 많아도 빠른 반응", "feat1_desc": "C/C++ 네이티브 디렉터리 탐색을 사용해 수만 개의 파일이 쌓여 있어도 검색이 빠르게 동작합니다.", "feat2_title": "파일은 내 기기 안에만 보관", "feat2_desc": "계정 로그인이나 클라우드 전송 없이, 파일 색인·이름 변경·문서 본문 분석이 모두 기기 내부에서 이루어집니다.", "feat3_title": "깔끔하고 쓰기 쉬운 화면", "feat3_desc": "다크 모드와 최신 Android 제스처를 자연스럽게 지원하며 필요한 기능을 찾기 쉽게 배치했습니다.", "footer_privacy_rename": "일괄변경 개인정보처리방침", "footer_privacy_search": "파일 검색 개인정보처리방침", "footer_privacy_docsearch": "문서 검색 개인정보처리방침", "footer_support": "문의 (KTLShu@163.com)"}, "de-DE": {"page_title": "OneLeaf Studio | Praktische Android-Dateitools", "hero_badge": "Kompakte Android-Tools · Lokal & Schnell", "hero_title": "OneLeaf Studio<br>Praktische Android-Tools", "hero_desc": "Schlanke Android-Werkzeuge zum schnellen Finden von Dateien, Durchsuchen von Dokumentinhalten und Stapel-Umbenennen. Ohne Konto, ohne Cloud-Upload – alles läuft auf dem Gerät.", "apps_title": "Unsere Apps", "apps_sub": "Auf Google Play verfügbare Android-Hilfsprogramme", "rename_name": "Leaf Umbenennen", "rename_tag": "Stapel-Umbenennen", "rename_desc": "Benennen Sie viele Dateien und Ordner auf dem Smartphone gleichzeitig um. Regeln verketten, RegEx nutzen, Namenskonflikte vorab prüfen und Änderungen mit einem Tipp rückgängig machen.", "rename_f1": "Mehrere Regeln nacheinander anwenden", "rename_f2": "RegEx & Gruppen-Rückverweise", "rename_f3": "Live-Vorschau & Konfliktprüfung", "rename_f4": "Rückgängig mit einem Tipp", "search_name": "BX Dateisuche", "search_tag": "Schnelle Suche", "search_desc": "Finden Sie Dateien und installierte Apps schon während des Tippens. Filtern Sie nach Fotos, Videos, Dokumenten oder APKs und greifen Sie mit Freigabe auch auf /Android/data zu.", "search_f1": "Sofortige Suche beim Tippen", "search_f2": "Zugriff auf Android/data nach Freigabe", "search_f3": "Filter für Fotos, Docs, APKs & Apps", "search_f4": "Inkrementelle lokale Index-Updates", "docsearch_name": "Leaf Dokumentensuche", "docsearch_tag": "Volltextsuche", "docsearch_desc": "Durchsuchen Sie PDF, Word, Excel, PPT und Textdateien nach Inhalten, ohne jedes Dokument einzeln zu öffnen. Springen Sie direkt zur passenden Seite, zum Absatz oder zur Tabellenzeile.", "docsearch_f1": "Textsuche in PDF, Office & Klartext", "docsearch_f2": "Markierte Auszüge mit Seitenzahl", "docsearch_f3": "Schnellzugriff auf Downloads & Docs", "docsearch_f4": "Lokal analysiert – kein Cloud-Upload", "btn_install": "Bei Google Play", "btn_details": "Details & Vorschau ›", "btn_apk_fold": "📦 Direkter APK-Download (GitHub / Mirrors)", "btn_github": "APK laden", "btn_mirror1": "Mirror 1", "btn_mirror2": "Mirror 2", "btn_mirror3": "Mirror 3", "slot_title": "Weitere kleine Tools in Arbeit", "slot_desc": "Wir bauen laufend weitere praktische Helfer für alltägliche Aufgaben am Smartphone.", "feat1_title": "Schnell auch bei vielen Dateien", "feat1_desc": "Nativer C/C++-Verzeichnisscan hält die Suche flüssig, selbst wenn Zehntausende Dateien gespeichert sind.", "feat2_title": "Ihre Dateien bleiben auf dem Gerät", "feat2_desc": "Kein Konto nötig, kein Upload in die Cloud. Indexierung, Umbenennen und Textanalyse laufen lokal auf dem Smartphone.", "feat3_title": "Klar & angenehm zu bedienen", "feat3_desc": "Passt sich dem Dark Mode und modernen Android-Gesten an, mit übersichtlichen Oberflächen ohne Ballast.", "footer_privacy_rename": "Datenschutz Umbenennen", "footer_privacy_search": "Datenschutz Suche", "footer_privacy_docsearch": "Datenschutz Dok-Suche", "footer_support": "Kontakt (KTLShu@163.com)"}, "fr-FR": {"page_title": "OneLeaf Studio | Outils Android pratiques pour vos fichiers", "hero_badge": "Utilitaires Android simples · Pensés pour aller vite", "hero_title": "OneLeaf Studio<br>Outils Android pratiques", "hero_desc": "Des outils légers pour retrouver un fichier, chercher dans le texte de vos documents et renommer par lots en quelques secondes. Sans inscription ni envoi dans le cloud.", "apps_title": "Nos applications", "apps_sub": "Utilitaires Android disponibles sur Google Play", "rename_name": "Leaf Renommage", "rename_tag": "Renommage par lot", "rename_desc": "Renommez des dizaines ou centaines de fichiers et dossiers en une seule fois. Enchaînez des règles, utilisez des RegEx, vérifiez les doublons avant d'appliquer et annulez en un geste.", "rename_f1": "Enchaînement de plusieurs règles", "rename_f2": "Expressions régulières & groupes", "rename_f3": "Aperçu en direct & détection de conflits", "rename_f4": "Historique et annulation rapide", "search_name": "BX Chercher Fichiers", "search_tag": "Recherche rapide", "search_desc": "Trouvez fichiers et applications installées dès les premières lettres tapées. Filtrez par photos, vidéos, documents ou APK, et accédez à /Android/data avec autorisation.", "search_f1": "Résultats en direct pendant la saisie", "search_f2": "Accès à Android/data avec permission", "search_f3": "Filtres photos, docs, APK & applis", "search_f4": "Index local mis à jour en douceur", "docsearch_name": "Leaf Recherche de Documents", "docsearch_tag": "Recherche plein texte", "docsearch_desc": "Cherchez un mot ou une phrase dans vos fichiers PDF, Word, Excel, PPT et texte sans les ouvrir un par un. Voyez tout de suite la page, le paragraphe ou la ligne exacte.", "docsearch_f1": "Recherche dans PDF, Office & texte", "docsearch_f2": "Extraits surlignés avec n° de page", "docsearch_f3": "Raccourcis Téléchargements & Docs", "docsearch_f4": "Analysé sur l'appareil, sans cloud", "btn_install": "Sur Google Play", "btn_details": "Détails & aperçus ›", "btn_apk_fold": "📦 Téléchargement APK direct (GitHub / Miroirs)", "btn_github": "Télécharger APK", "btn_mirror1": "Miroir 1", "btn_mirror2": "Miroir 2", "btn_mirror3": "Miroir 3", "slot_title": "D'autres petits outils en préparation", "slot_desc": "Nous continuons à concevoir des utilitaires simples pour faciliter vos tâches quotidiennes sur Android.", "feat1_title": "Rapide même avec beaucoup de fichiers", "feat1_desc": "Le parcours natif en C/C++ garde la recherche réactive même avec des dizaines de milliers de fichiers.", "feat2_title": "Vos fichiers restent sur votre téléphone", "feat2_desc": "Aucun compte requis, aucun envoi vers le cloud. Indexation, renommage et lecture de documents se font en local.", "feat3_title": "Épuré et facile à prendre en main", "feat3_desc": "Compatible avec le mode sombre et les gestes Android récents, avec une interface claire dès l'ouverture.", "footer_privacy_rename": "Confidentialité Renommage", "footer_privacy_search": "Confidentialité Recherche", "footer_privacy_docsearch": "Confidentialité Docs", "footer_support": "Contact (KTLShu@163.com)"}, "es-419": {"page_title": "OneLeaf Studio | Herramientas prácticas de archivos para Android", "hero_badge": "Utilidades Android · Rápidas y en tu dispositivo", "hero_title": "OneLeaf Studio<br>Herramientas prácticas", "hero_desc": "Aplicaciones ligeras para encontrar archivos, buscar texto dentro de documentos y renombrar por lotes en segundos. Sin registro ni subidas a la nube.", "apps_title": "Nuestras aplicaciones", "apps_sub": "Utilidades Android disponibles en Google Play", "rename_name": "Leaf Renombrador", "rename_tag": "Renombrar por lotes", "rename_desc": "Cambia el nombre de decenas o cientos de archivos y carpetas a la vez. Combina reglas en orden, usa RegEx, revisa conflictos antes de aplicar y deshaz en un toque.", "rename_f1": "Combina varias reglas en orden", "rename_f2": "RegEx y referencias de grupo", "rename_f3": "Vista previa y aviso de duplicados", "rename_f4": "Deshacer en un toque", "search_name": "BX Buscar Archivos", "search_tag": "Búsqueda rápida", "search_desc": "Encuentra archivos y apps instaladas mientras escribes. Filtra por fotos, videos, documentos o APK y explora carpetas /Android/data con permiso.", "search_f1": "Resultados al instante al escribir", "search_f2": "Acceso a Android/data con permiso", "search_f3": "Filtros de fotos, docs, APK y apps", "search_f4": "Índice local incremental", "docsearch_name": "Leaf Búsqueda de Documentos", "docsearch_tag": "Texto completo", "docsearch_desc": "Busca texto dentro de archivos PDF, Word, Excel, PPT y texto plano sin abrirlos uno por uno. Ve directo a la página, párrafo o fila exacta en tu teléfono.", "docsearch_f1": "Busca dentro de PDF, Office y texto", "docsearch_f2": "Fragmentos resaltados con n.º de página", "docsearch_f3": "Accesos a Descargas y Documentos", "docsearch_f4": "Procesado local sin subir a la nube", "btn_install": "En Google Play", "btn_details": "Detalles y capturas ›", "btn_apk_fold": "📦 Descarga directa de APK (GitHub / Espejos)", "btn_github": "Descargar APK", "btn_mirror1": "Espejo 1", "btn_mirror2": "Espejo 2", "btn_mirror3": "Espejo 3", "slot_title": "Más herramientas en camino", "slot_desc": "Seguimos creando utilidades prácticas para resolver tareas cotidianas en tu Android.", "feat1_title": "Rápido incluso con miles de archivos", "feat1_desc": "El escaneo nativo en C/C++ mantiene las búsquedas ágiles aunque guardes decenas de miles de archivos.", "feat2_title": "Tus archivos se quedan en tu teléfono", "feat2_desc": "Sin cuentas ni cargas a la nube. Indexación, renombrado y lectura de documentos ocurren en tu dispositivo.", "feat3_title": "Limpio y fácil de usar", "feat3_desc": "Se adapta al modo oscuro y a los gestos modernos de Android con un diseño claro desde el primer uso.", "footer_privacy_rename": "Privacidad Renombrador", "footer_privacy_search": "Privacidad Buscador", "footer_privacy_docsearch": "Privacidad Documentos", "footer_support": "Soporte (KTLShu@163.com)"}, "pt-BR": {"page_title": "OneLeaf Studio | Ferramentas práticas para arquivos no Android", "hero_badge": "Utilitários Android · Rápidos e no seu aparelho", "hero_title": "OneLeaf Studio<br>Ferramentas práticas", "hero_desc": "Aplicativos leves para achar arquivos, pesquisar dentro de documentos e renomear em lote em segundos. Sem conta, sem envio para a nuvem.", "apps_title": "Nossos aplicativos", "apps_sub": "Utilitários Android disponíveis no Google Play", "rename_name": "Leaf Renomeador", "rename_tag": "Renomear em lote", "rename_desc": "Renomeie dezenas ou centenas de arquivos e pastas de uma vez. Empilhe regras em sequência, use RegEx, confira conflitos antes de aplicar e desfaça com um toque.", "rename_f1": "Combine várias regras em sequência", "rename_f2": "RegEx e grupos de captura", "rename_f3": "Prévia ao vivo e checagem de conflitos", "rename_f4": "Histórico e desfazer em um toque", "search_name": "BX Busca Arquivos", "search_tag": "Busca rápida", "search_desc": "Encontre arquivos e apps instalados enquanto digita. Filtre por fotos, vídeos, documentos ou APKs e acesse /Android/data quando autorizado.", "search_f1": "Busca instantânea ao digitar", "search_f2": "Acesso a Android/data com permissão", "search_f3": "Filtros de fotos, docs, APKs e apps", "search_f4": "Atualização local incremental do índice", "docsearch_name": "Leaf Busca de Documentos", "docsearch_tag": "Texto completo", "docsearch_desc": "Pesquise palavras dentro de PDF, Word, Excel, PPT e texto simples sem abrir um por um. Veja a página, parágrafo ou linha exata direto no celular.", "docsearch_f1": "Busca em PDF, Office e texto", "docsearch_f2": "Trechos destacados com nº da página", "docsearch_f3": "Atalhos para Downloads e Documentos", "docsearch_f4": "Análise local sem enviar à nuvem", "btn_install": "Baixar no Play", "btn_details": "Detalhes e capturas ›", "btn_apk_fold": "📦 Download direto do APK (GitHub / Espelhos)", "btn_github": "Baixar APK", "btn_mirror1": "Espelho 1", "btn_mirror2": "Espelho 2", "btn_mirror3": "Espelho 3", "slot_title": "Novas ferramentas a caminho", "slot_desc": "Seguimos criando utilitários práticos para o dia a dia no Android. Volte quando quiser.", "feat1_title": "Rápido mesmo com pastas enormes", "feat1_desc": "A varredura nativa em C/C++ mantém a busca ágil mesmo quando há dezenas de milhares de arquivos.", "feat2_title": "Seus arquivos ficam no seu celular", "feat2_desc": "Sem login nem envio para a nuvem. Indexação, renomeação e leitura de documentos rodam no aparelho.", "feat3_title": "Simples e direto ao ponto", "feat3_desc": "Adapta-se ao Modo Escuro e aos gestos modernos do Android, com visual limpo e fácil de usar.", "footer_privacy_rename": "Privacidade Renomeador", "footer_privacy_search": "Privacidade Busca", "footer_privacy_docsearch": "Privacidade Documentos", "footer_support": "Suporte (KTLShu@163.com)"}, "ru-RU": {"page_title": "OneLeaf Studio | Удобные утилиты для файлов на Android", "hero_badge": "Инструменты для Android · Быстро и локально", "hero_title": "OneLeaf Studio<br>Практичные Android-утилиты", "hero_desc": "Небольшие утилиты для быстрого поиска файлов, поиска текста внутри документов и пакетного переименования. Без регистрации и облака — всё работает на устройстве.", "apps_title": "Наши приложения", "apps_sub": "Приложения, доступные в Google Play", "rename_name": "Leaf Переименование", "rename_tag": "Пакетное переименование", "rename_desc": "Переименовывайте десятки и сотни файлов и папок за раз. Комбинируйте правила по порядку, используйте RegEx, проверяйте совпадения заранее и откатывайте одним касанием.", "rename_f1": "Цепочка из нескольких правил", "rename_f2": "RegEx и обратные ссылки", "rename_f3": "Предпросмотр и проверка конфликтов", "rename_f4": "Откат истории в одно касание", "search_name": "BX Поиск файлов", "search_tag": "Быстрый поиск", "search_desc": "Ищите файлы и установленные приложения по мере ввода текста. Фильтруйте по фото, видео, документам или APK и открывайте /Android/data при наличии разрешения.", "search_f1": "Поиск на лету по всему хранилищу", "search_f2": "Доступ к Android/data с разрешением", "search_f3": "Фильтры: фото, документы, APK и приложения", "search_f4": "Быстрое обновление локального индекса", "docsearch_name": "Leaf Поиск Документов", "docsearch_tag": "Поиск по тексту", "docsearch_desc": "Ищите текст внутри PDF, Word, Excel, PPT и текстовых файлов, не открывая их по очереди. Сразу переходите к нужной странице, абзацу или строке таблицы.", "docsearch_f1": "Поиск внутри PDF, Office и текста", "docsearch_f2": "Подсветка совпадений и номер страницы", "docsearch_f3": "Быстрый вход в Загрузки и Документы", "docsearch_f4": "Разбор на устройстве без облака", "btn_install": "В Google Play", "btn_details": "Подробнее и скриншоты ›", "btn_apk_fold": "📦 Прямая загрузка APK (GitHub / Зеркала)", "btn_github": "Скачать APK", "btn_mirror1": "Зеркало 1", "btn_mirror2": "Зеркало 2", "btn_mirror3": "Зеркало 3", "slot_title": "Новые утилиты в разработке", "slot_desc": "Мы постепенно делаем ещё больше полезных инструментов для повседневных задач на телефоне.", "feat1_title": "Быстро даже при тысячах файлов", "feat1_desc": "Нативное сканирование на C/C++ сохраняет отзывчивость поиска даже при большом объёме данных.", "feat2_title": "Файлы остаются на вашем телефоне", "feat2_desc": "Не нужен аккаунт и нет отправки в облако. Индексация, переименование и анализ текстов идут локально.", "feat3_title": "Простой и понятный интерфейс", "feat3_desc": "Поддерживает тёмную тему и жесты современного Android — всё нужное сразу под рукой.", "footer_privacy_rename": "Приватность: Переименование", "footer_privacy_search": "Приватность: Поиск", "footer_privacy_docsearch": "Приватность: Документы", "footer_support": "Поддержка (KTLShu@163.com)"}, "ar": {"page_title": "OneLeaf Studio | أدوات عملية لإدارة الملفات على أندرويد", "hero_badge": "أدوات أندرويد عملية · سريعة وعلى جهازك", "hero_title": "OneLeaf Studio<br>أدوات أندرويد عملية", "hero_desc": "تطبيقات خفيفة للعثور على الملفات، والبحث داخل نصوص المستندات، وإعادة التسمية دفعة واحدة خلال ثوانٍ. دون تسجيل حساب ودون رفع للسحابة.", "apps_title": "تطبيقاتنا", "apps_sub": "أدوات أندرويد متوفرة على Google Play", "rename_name": "ليف إعادة التسمية", "rename_tag": "تسمية جماعية", "rename_desc": "أعد تسمية عشرات أو مئات الملفات والمجلدات دفعة واحدة. اجمع القواعد بالترتيب، استخدم RegEx، افحص التعارضات قبل التطبيق، وتراجع بلمسة واحدة.", "rename_f1": "دمج عدة قواعد بالترتيب", "rename_f2": "التعابير النمطية RegEx", "rename_f3": "معاينة فورية وفحص التكرار", "rename_f4": "تراجع بلمسة واحدة", "search_name": "BX بحث الملفات", "search_tag": "بحث سريع", "search_desc": "اعثر على الملفات والتطبيقات المثبتة أثناء الكتابة. صفِّ النتائج حسب الصور أو الفيديو أو المستندات أو APK، وتصفح /Android/data عند منح الإذن.", "search_f1": "نتائج فورية أثناء الكتابة", "search_f2": "تصفح Android/data عند منح الإذن", "search_f3": "فلاتر للصور والمستندات وAPK والتطبيقات", "search_f4": "تحديث تدريجي للفهرس المحلي", "docsearch_name": "ليف بحث المستندات", "docsearch_tag": "بحث داخل النصوص", "docsearch_desc": "ابحث داخل ملفات PDF وWord وExcel وPPT والنصوص دون فتحها واحدًا تلو الآخر. انتقل مباشرة إلى رقم الصفحة أو الفقرة أو الصف المطابق.", "docsearch_f1": "بحث داخل PDF وOffice والنصوص", "docsearch_f2": "مقتطفات مميزة مع رقم الصفحة", "docsearch_f3": "وصول سريع للتنزيلات والمستندات", "docsearch_f4": "معالجة محلية دون رفع للسحابة", "btn_install": "من Google Play", "btn_details": "التفاصيل واللقطات ›", "btn_apk_fold": "📦 تنزيل APK مباشر (GitHub / مرايا)", "btn_github": "تنزيل APK", "btn_mirror1": "مرآة 1", "btn_mirror2": "مرآة 2", "btn_mirror3": "مرآة 3", "slot_title": "أدوات جديدة قيد التطوير", "slot_desc": "نعمل باستمرار على أدوات بسيطة تحل المهام اليومية على هاتفك. تفضل بزيارتنا لاحقًا.", "feat1_title": "سريع حتى مع آلاف الملفات", "feat1_desc": "المسح الأصلي بلغة C/C++ يحافظ على استجابة البحث حتى مع وجود عشرات الآلاف من الملفات.", "feat2_title": "ملفاتك تبقى على هاتفك", "feat2_desc": "لا حاجة لحساب ولا رفع للسحابة. الفهرسة وإعادة التسمية وقراءة المستندات تتم محليًا على جهازك.", "feat3_title": "واجهة واضحة وسهلة", "feat3_desc": "يتكيف بسلاسة مع الوضع الداكن وإيماءات أندرويد الحديثة بترتيب واضح يسهل استخدامه.", "footer_privacy_rename": "خصوصية إعادة التسمية", "footer_privacy_search": "خصوصية بحث الملفات", "footer_privacy_docsearch": "خصوصية بحث المستندات", "footer_support": "الدعم (KTLShu@163.com)"}, "id": {"page_title": "OneLeaf Studio | Aplikasi File Android yang Praktis", "hero_badge": "Utilitas Android Ringkas · Cepat di Perangkat", "hero_title": "OneLeaf Studio<br>Alat Android Praktis", "hero_desc": "Aplikasi ringan untuk mencari file, mencari teks di dalam dokumen, dan ganti nama massal dalam hitungan detik. Tanpa akun, tanpa unggah cloud.", "apps_title": "Aplikasi Kami", "apps_sub": "Utilitas Android yang tersedia di Google Play", "rename_name": "Leaf Ganti Nama", "rename_tag": "Ganti Nama Massal", "rename_desc": "Ubah nama puluhan hingga ratusan file dan folder sekaligus. Susun aturan berurutan, pakai RegEx, cek bentrok nama sebelum diterapkan, dan urungkan dalam sekali ketuk.", "rename_f1": "Gabungkan banyak aturan berurutan", "rename_f2": "RegEx & referensi grup", "rename_f3": "Pratinjau langsung & cek bentrok", "rename_f4": "Riwayat & Urungkan sekali ketuk", "search_name": "BX Cari File", "search_tag": "Cari File Cepat", "search_desc": "Temukan file dan aplikasi terpasang di penyimpanan ponsel saat Anda mengetik. Filter menurut foto, video, dokumen, atau APK, serta buka /Android/data saat diizinkan.", "search_f1": "Hasil muncul saat Anda mengetik", "search_f2": "Akses Android/data dengan izin", "search_f3": "Filter foto, dokumen, APK & aplikasi", "search_f4": "Pembaruan indeks lokal bertahap", "docsearch_name": "Leaf Cari Dokumen", "docsearch_tag": "Cari Isi Dokumen", "docsearch_desc": "Cari kata di dalam file PDF, Word, Excel, PPT, dan teks biasa tanpa membukanya satu per satu. Langsung lihat nomor halaman, paragraf, atau baris tabelnya.", "docsearch_f1": "Cari isi PDF, Office & teks", "docsearch_f2": "Cuplikan sorotan & nomor halaman", "docsearch_f3": "Pintasan folder Unduhan & Dokumen", "docsearch_f4": "Diproses di perangkat tanpa cloud", "btn_install": "Di Google Play", "btn_details": "Detail & Tangkapan Layar ›", "btn_apk_fold": "📦 Unduh APK Langsung (GitHub / Mirror)", "btn_github": "Unduh APK", "btn_mirror1": "Mirror 1", "btn_mirror2": "Mirror 2", "btn_mirror3": "Mirror 3", "slot_title": "Alat baru sedang disiapkan", "slot_desc": "Kami terus membuat utilitas sederhana untuk tugas harian di Android. Silakan mampir lagi nanti.", "feat1_title": "Tetap Cepat meski File Banyak", "feat1_desc": "Pemindaian native C/C++ menjaga pencarian tetap responsif meski ponsel menyimpan puluhan ribu file.", "feat2_title": "File Tetap di Ponsel Anda", "feat2_desc": "Tidak perlu daftar akun dan tidak diunggah ke cloud. Pengindeksan, ganti nama, dan baca dokumen berjalan lokal.", "feat3_title": "Bersih & Mudah Dipakai", "feat3_desc": "Menyesuaikan Mode Gelap dan gestur Android modern dengan tata letak rapi yang langsung nyaman digunakan.", "footer_privacy_rename": "Privasi Ganti Nama", "footer_privacy_search": "Privasi Cari File", "footer_privacy_docsearch": "Privasi Cari Dokumen", "footer_support": "Dukungan (KTLShu@163.com)"}, "it-IT": {"page_title": "OneLeaf Studio | Strumenti pratici per file su Android", "hero_badge": "Utility Android essenziali · Veloci sul dispositivo", "hero_title": "OneLeaf Studio<br>Strumenti Android pratici", "hero_desc": "App leggere per trovare file, cercare testo dentro i documenti e rinominare in blocco in pochi secondi. Nessun account e nessun caricamento sul cloud.", "apps_title": "Le nostre app", "apps_sub": "Utility Android disponibili su Google Play", "rename_name": "Leaf Rinomina", "rename_tag": "Rinomina in blocco", "rename_desc": "Rinomina decine o centinaia di file e cartelle insieme sul telefono. Combina regole in sequenza, usa RegEx, controlla conflitti prima di applicare e annulla con un tocco.", "rename_f1": "Combina più regole in sequenza", "rename_f2": "RegEx e gruppi di cattura", "rename_f3": "Anteprima live e verifica duplicati", "rename_f4": "Annulla in un tocco", "search_name": "BX Cerca File", "search_tag": "Ricerca rapida", "search_desc": "Trova file e app installate mentre digiti. Filtra per foto, video, documenti o APK ed esplora /Android/data quando concedi il permesso.", "search_f1": "Risultati istantanei mentre digiti", "search_f2": "Accesso a Android/data con permesso", "search_f3": "Filtri foto, documenti, APK e app", "search_f4": "Aggiornamento incrementale locale", "docsearch_name": "Leaf Cerca Doc", "docsearch_tag": "Ricerca nel testo", "docsearch_desc": "Cerca parole dentro PDF, Word, Excel, PPT e file di testo senza aprirli uno a uno. Vai subito alla pagina, paragrafo o riga esatta dal telefono.", "docsearch_f1": "Cerca dentro PDF, Office e testo", "docsearch_f2": "Estratti evidenziati con n. pagina", "docsearch_f3": "Scorciatoie Download e Documenti", "docsearch_f4": "Analisi locale, nessun cloud", "btn_install": "Su Google Play", "btn_details": "Dettagli e anteprime ›", "btn_apk_fold": "📦 Download diretto APK (GitHub / Mirror)", "btn_github": "Scarica APK", "btn_mirror1": "Mirror 1", "btn_mirror2": "Mirror 2", "btn_mirror3": "Mirror 3", "slot_title": "Altri piccoli strumenti in arrivo", "slot_desc": "Continuiamo a sviluppare utility pratiche per le operazioni di tutti i giorni su Android.", "feat1_title": "Veloce anche con migliaia di file", "feat1_desc": "La scansione nativa in C/C++ mantiene la ricerca reattiva anche con decine di migliaia di file sul telefono.", "feat2_title": "I tuoi file restano sul dispositivo", "feat2_desc": "Nessuna registrazione e nessun caricamento sul cloud. Indicizzazione, rinomina e lettura documenti avvengono in locale.", "feat3_title": "Pulito e facile da usare", "feat3_desc": "Si adatta al Tema Scuro e ai gesti moderni di Android, con schermate chiare fin dal primo utilizzo.", "footer_privacy_rename": "Privacy Rinomina", "footer_privacy_search": "Privacy Cerca File", "footer_privacy_docsearch": "Privacy Cerca Doc", "footer_support": "Supporto (KTLShu@163.com)"}, "ms": {"page_title": "OneLeaf Studio | Alat Fail Android yang Praktikal", "hero_badge": "Utiliti Android Ringkas · Pantas di Peranti", "hero_title": "OneLeaf Studio<br>Alat Android Praktikal", "hero_desc": "Aplikasi ringan untuk mencari fail, mencari teks dalam dokumen, dan menamakan semula secara berkelompok dalam beberapa saat. Tanpa akaun dan tanpa muat naik awan.", "apps_title": "Aplikasi Kami", "apps_sub": "Utiliti Android yang tersedia di Google Play", "rename_name": "Leaf Namakan Semula", "rename_tag": "Nama Semula Berkelompok", "rename_desc": "Tukar nama puluhan atau ratusan fail dan folder serentak pada telefon. Susun beberapa peraturan, guna RegEx, semak pertindihan sebelum guna, dan buat asal sekali ketik.", "rename_f1": "Susun berbilang peraturan mengikut urutan", "rename_f2": "RegEx & rujukan kumpulan", "rename_f3": "Pratonton langsung & semak pertindihan", "rename_f4": "Sejarah & buat asal sekali ketik", "search_name": "BX Cari Fail", "search_tag": "Carian Fail Pantas", "search_desc": "Cari fail dan aplikasi terpasang dalam storan telefon semasa anda menaip. Tapis mengikut foto, video, dokumen atau APK, dan semak imbas /Android/data jika dibenarkan.", "search_f1": "Hasil muncul pantas semasa menaip", "search_f2": "Akses Android/data dengan kebenaran", "search_f3": "Tapis foto, dokumen, APK & aplikasi", "search_f4": "Kemas kini indeks setempat secara beransur", "docsearch_name": "Leaf Cari Dokumen", "docsearch_tag": "Carian Teks Penuh", "docsearch_desc": "Cari perkataan di dalam fail PDF, Word, Excel, PPT dan teks biasa tanpa membukanya satu demi satu. Terus lihat nombor halaman, perenggan atau baris jadual.", "docsearch_f1": "Cari dalam PDF, Office & teks", "docsearch_f2": "Petikan diserlahkan dengan nombor halaman", "docsearch_f3": "Pintasan ke Muat Turun & Dokumen", "docsearch_f4": "Diproses di peranti tanpa awan", "btn_install": "Di Google Play", "btn_details": "Butiran & Paparan ›", "btn_apk_fold": "📦 Muat Turun APK Terus (GitHub / Cermin)", "btn_github": "Muat Turun APK", "btn_mirror1": "Cermin 1", "btn_mirror2": "Cermin 2", "btn_mirror3": "Cermin 3", "slot_title": "Lebih banyak alat kecil sedang dibangunkan", "slot_desc": "Kami terus membina utiliti ringkas untuk tugasan harian pada Android. Singgahlah lagi nanti.", "feat1_title": "Pantas Walaupun Fail Banyak", "feat1_desc": "Imbasan asli C/C++ memastikan carian kekal responsif walaupun telefon menyimpan puluhan ribu fail.", "feat2_title": "Fail Anda Kekal di Telefon", "feat2_desc": "Tiada pendaftaran dan tiada muat naik awan. Pengindeksan, penamaan semula dan pembacaan dokumen berjalan setempat.", "feat3_title": "Kemas & Mudah Digunakan", "feat3_desc": "Menyesuaikan Mod Gelap dan gerak isyarat Android moden dengan susun atur yang jelas untuk terus digunakan.", "footer_privacy_rename": "Privasi Namakan Semula", "footer_privacy_search": "Privasi Cari Fail", "footer_privacy_docsearch": "Privasi Cari Dokumen", "footer_support": "Sokongan (KTLShu@163.com)"}, "th": {"page_title": "OneLeaf Studio | เครื่องมือจัดการไฟล์ Android ที่ใช้งานง่าย", "hero_badge": "เครื่องมือ Android ขนาดเบา · ทำงานไวบนเครื่อง", "hero_title": "OneLeaf Studio<br>เครื่องมือ Android ที่ใช้งานง่าย", "hero_desc": "แอปขนาดเล็กสำหรับค้นหาไฟล์ ค้นข้อความในเอกสาร และเปลี่ยนชื่อไฟล์เป็นชุดในไม่กี่วินาที ไม่ต้องสมัครบัญชี ไม่ต้องอัปโหลดขึ้นคลาวด์", "apps_title": "แอปของเรา", "apps_sub": "เครื่องมือสำหรับ Android บน Google Play", "rename_name": "Leaf เปลี่ยนชื่อ", "rename_tag": "เปลี่ยนชื่อเป็นชุด", "rename_desc": "เปลี่ยนชื่อไฟล์และโฟลเดอร์หลายสิบหรือหลายร้อยรายการพร้อมกันบนมือถือ เรียงลำดับกฎหลายข้อ ใช้ RegEx ตรวจชื่อซ้ำก่อนยืนยัน และย้อนกลับได้ในแตะเดียว", "rename_f1": "ต่อกฎหลายข้อตามลำดับ", "rename_f2": "รองรับ RegEx และการจับกลุ่ม", "rename_f3": "ดูตัวอย่างสดและเตือนชื่อซ้ำ", "rename_f4": "ย้อนกลับได้ในแตะเดียว", "search_name": "BX ค้นหาไฟล์", "search_tag": "ค้นหาไฟล์ไว", "search_desc": "ค้นหาไฟล์และแอปที่ติดตั้งในเครื่องทันทีที่พิมพ์ กรองตามรูปภาพ วิดีโอ เอกสาร หรือ APK และเข้าดูโฟลเดอร์ /Android/data ได้เมื่อได้รับสิทธิ์", "search_f1": "พิมพ์แล้วแสดงผลทันทีทั่วเครื่อง", "search_f2": "เข้าดู Android/data เมื่อได้รับสิทธิ์", "search_f3": "แยกหมวดรูป เอกสาร APK และแอป", "search_f4": "อัปเดตดัชนีในเครื่องแบบค่อยเป็นค่อยไป", "docsearch_name": "Leaf ค้นเอกสาร", "docsearch_tag": "ค้นเนื้อหาเอกสาร", "docsearch_desc": "ค้นหาคำภายในไฟล์ PDF, Word, Excel, PPT และไฟล์ข้อความโดยไม่ต้องเปิดทีละไฟล์ ระบุเลขหน้า ย่อหน้า หรือแถวในตารางให้ดูทันที", "docsearch_f1": "ค้นข้อความใน PDF, Office และไฟล์ข้อความ", "docsearch_f2": "ไฮไลต์ข้อความพร้อมระบุเลขหน้า", "docsearch_f3": "ทางลัดไปโฟลเดอร์ดาวน์โหลดและเอกสาร", "docsearch_f4": "ประมวลผลบนเครื่อง ไม่อัปโหลดขึ้นคลาวด์", "btn_install": "รับบน Play", "btn_details": "รายละเอียดและภาพตัวอย่าง ›", "btn_apk_fold": "📦 ดาวน์โหลด APK โดยตรง (GitHub / ลิงก์สำรอง)", "btn_github": "ดาวน์โหลด APK", "btn_mirror1": "ลิงก์สำรอง 1", "btn_mirror2": "ลิงก์สำรอง 2", "btn_mirror3": "ลิงก์สำรอง 3", "slot_title": "กำลังทำเครื่องมือใหม่เพิ่มเติม", "slot_desc": "เรายังคงพัฒนาเครื่องมือเล็ก ๆ เพื่อช่วยงานประจำวันบนมือถือให้สะดวกขึ้น", "feat1_title": "ค้นไวแม้ไฟล์ในเครื่องเยอะ", "feat1_desc": "การสแกนแบบ C/C++ ช่วยให้การค้นหายังลื่นไหล แม้ในเครื่องมีไฟล์นับหมื่นรายการ", "feat2_title": "ไฟล์ของคุณอยู่ในเครื่องเสมอ", "feat2_desc": "ไม่ต้องล็อกอินและไม่อัปโหลดขึ้นคลาวด์ การทำดัชนี เปลี่ยนชื่อ และอ่านเอกสารทำงานบนอุปกรณ์ทั้งหมด", "feat3_title": "หน้าตาสะอาด ใช้ง่าย", "feat3_desc": "รองรับโหมดมืดและท่าทางสัมผัสของ Android ยุคใหม่ จัดวางปุ่มสำคัญให้ใช้งานได้ทันที", "footer_privacy_rename": "ความเป็นส่วนตัว เปลี่ยนชื่อ", "footer_privacy_search": "ความเป็นส่วนตัว ค้นหาไฟล์", "footer_privacy_docsearch": "ความเป็นส่วนตัว ค้นเอกสาร", "footer_support": "ติดต่อ (KTLShu@163.com)"}, "tr-TR": {"page_title": "OneLeaf Studio | Pratik Android Dosya Araçları", "hero_badge": "Odaklı Android Araçları · Hızlı ve Yerel", "hero_title": "OneLeaf Studio<br>Pratik Android Araçları", "hero_desc": "Dosya bulma, belgelerin içinde metin arama ve toplu yeniden adlandırma işlerini saniyeler içinde çözen hafif Android araçları. Hesap yok, buluta yükleme yok.", "apps_title": "Uygulamalarımız", "apps_sub": "Google Play'de yayında olan Android araçları", "rename_name": "Leaf Toplu Adlandır", "rename_tag": "Toplu Adlandırma", "rename_desc": "Telefonunuzdaki onlarca veya yüzlerce dosya ve klasörü tek seferde adlandırın. Kuralları sırayla birleştirin, RegEx kullanın, çakışmaları önceden görün ve tek dokunuşla geri alın.", "rename_f1": "Birden çok kuralı sırayla birleştir", "rename_f2": "RegEx ve grup referansları", "rename_f3": "Canlı önizleme ve çakışma uyarısı", "rename_f4": "Tek dokunuşla geri alma geçmişi", "search_name": "BX Dosya Ara", "search_tag": "Hızlı Dosya Arama", "search_desc": "Siz yazarken telefonunuzdaki dosyaları ve yüklü uygulamaları anında bulun. Fotoğraf, video, belge veya APK'ya göre filtreleyin; izin verildiğinde /Android/data klasörüne erişin.", "search_f1": "Yazarken cihaz genelinde arama", "search_f2": "İzinle Android/data klasörüne erişim", "search_f3": "Fotoğraf, belge, APK ve uygulama filtresi", "search_f4": "Artımlı yerel dizin güncellemeleri", "docsearch_name": "Leaf Belge Ara", "docsearch_tag": "Tam Metin Arama", "docsearch_desc": "PDF, Word, Excel, PPT ve düz metin dosyalarını tek tek açmadan içlerindeki metni arayın. Eşleşen sayfa, paragraf veya tablo satırını hemen görün.", "docsearch_f1": "PDF, Office ve metin içi arama", "docsearch_f2": "Vurgulu alıntılar ve sayfa numarası", "docsearch_f3": "İndirilenler ve Belgeler kısayolları", "docsearch_f4": "Cihazda işlenir, buluta gitmez", "btn_install": "Google Play'de", "btn_details": "Detaylar ve Görüntüler ›", "btn_apk_fold": "📦 Doğrudan APK İndir (GitHub / Yansılar)", "btn_github": "APK İndir", "btn_mirror1": "Yansı 1", "btn_mirror2": "Yansı 2", "btn_mirror3": "Yansı 3", "slot_title": "Yeni küçük araçlar yolda", "slot_desc": "Günlük telefon işlerini kolaylaştıran pratik araçlar geliştirmeye devam ediyoruz.", "feat1_title": "Çok Sayıda Dosyada Bile Hızlı", "feat1_desc": "Yerel C/C++ tarama sayesinde telefonunuzda on binlerce dosya olsa bile arama akıcı kalır.", "feat2_title": "Dosyalarınız Telefonunuzda Kalır", "feat2_desc": "Hesap gerekmez, buluta yükleme yapılmaz. Dizinleme, adlandırma ve belge çözümleme cihazınızda çalışır.", "feat3_title": "Sade ve Kullanımı Kolay", "feat3_desc": "Karanlık Mod ve güncel Android hareketlerine uyum sağlar, aradığınız düğmeleri kolayca bulursunuz.", "footer_privacy_rename": "Gizlilik: Adlandırma", "footer_privacy_search": "Gizlilik: Dosya Ara", "footer_privacy_docsearch": "Gizlilik: Belge Ara", "footer_support": "Destek (KTLShu@163.com)"}, "vi": {"page_title": "OneLeaf Studio | Công cụ tệp tin Android gọn nhẹ", "hero_badge": "Tiện ích Android · Nhanh và chạy trên máy", "hero_title": "OneLeaf Studio<br>Công cụ Android hữu ích", "hero_desc": "Các ứng dụng nhỏ giúp tìm tệp, tìm chữ bên trong tài liệu và đổi tên hàng loạt trong vài giây. Không cần tài khoản, không tải lên đám mây.", "apps_title": "Ứng dụng của chúng tôi", "apps_sub": "Các tiện ích Android đang có trên Google Play", "rename_name": "Leaf Đổi tên", "rename_tag": "Đổi tên hàng loạt", "rename_desc": "Đổi tên hàng chục hoặc hàng trăm tệp và thư mục cùng lúc trên điện thoại. Xếp nhiều quy tắc theo thứ tự, dùng RegEx, kiểm tra trùng tên trước khi áp dụng và hoàn tác một chạm.", "rename_f1": "Xếp nhiều quy tắc theo thứ tự", "rename_f2": "RegEx và trích xuất nhóm", "rename_f3": "Xem trước trực tiếp & báo trùng tên", "rename_f4": "Hoàn tác chỉ với một chạm", "search_name": "BX Tìm tệp", "search_tag": "Tìm tệp nhanh", "search_desc": "Tìm tệp và ứng dụng đã cài trong bộ nhớ máy ngay khi bạn gõ. Lọc nhanh theo ảnh, video, tài liệu hoặc APK và mở /Android/data khi được cấp quyền.", "search_f1": "Hiện kết quả ngay khi gõ chữ", "search_f2": "Mở Android/data khi có quyền", "search_f3": "Lọc ảnh, tài liệu, APK & ứng dụng", "search_f4": "Cập nhật chỉ mục cục bộ từng phần", "docsearch_name": "Leaf Tìm tài liệu", "docsearch_tag": "Tìm nội dung chữ", "docsearch_desc": "Tìm chữ bên trong file PDF, Word, Excel, PPT và văn bản thuần mà không cần mở từng tệp. Xem ngay số trang, đoạn văn hoặc dòng bảng tính khớp từ khóa.", "docsearch_f1": "Tìm chữ trong PDF, Office & văn bản", "docsearch_f2": "Đoạn trích nổi bật kèm số trang", "docsearch_f3": "Lối tắt vào Tải xuống & Tài liệu", "docsearch_f4": "Xử lý trên máy, không gửi lên mạng", "btn_install": "Trên Google Play", "btn_details": "Chi tiết & ảnh chụp ›", "btn_apk_fold": "📦 Tải APK trực tiếp (GitHub / Link dự phòng)", "btn_github": "Tải APK", "btn_mirror1": "Link dự phòng 1", "btn_mirror2": "Link dự phòng 2", "btn_mirror3": "Link dự phòng 3", "slot_title": "Đang hoàn thiện thêm công cụ mới", "slot_desc": "Chúng tôi tiếp tục làm thêm những tiện ích nhỏ gọn cho các việc hằng ngày trên điện thoại.", "feat1_title": "Nhanh kể cả khi rất nhiều tệp", "feat1_desc": "Quét thư mục bằng C/C++ gốc giúp tìm kiếm vẫn mượt mà ngay cả khi máy lưu hàng chục nghìn tệp.", "feat2_title": "Tệp của bạn luôn ở trên máy", "feat2_desc": "Không cần đăng nhập và không tải lên đám mây. Lập chỉ mục, đổi tên và đọc tài liệu đều chạy trên thiết bị.", "feat3_title": "Gọn gàng & dễ dùng", "feat3_desc": "Hỗ trợ Chế độ tối và cử chỉ Android hiện đại, bố cục rõ ràng để dùng ngay từ lần đầu.", "footer_privacy_rename": "Bảo mật Đổi tên", "footer_privacy_search": "Bảo mật Tìm tệp", "footer_privacy_docsearch": "Bảo mật Tìm tài liệu", "footer_support": "Hỗ trợ (KTLShu@163.com)"}};
 
-    // 识别 ?channel=play（Play 渠道隐藏主页 APK 折叠下载区，保留 Play 商店与软件详情页入口）
     const urlParams = new URLSearchParams(window.location.search);
     if ((urlParams.get("channel") || "").toLowerCase() === "play") {
         document.documentElement.classList.add("play-channel");
     }
 
-    let currentLang = "zh";
+    function normalizeBrowserLang(raw) {
+        if (!raw) return null;
+        const lower = String(raw).toLowerCase().replace(/_/g, "-");
+        const exact = LANGS.find(l => l.code.toLowerCase() === lower);
+        if (exact) return exact.code;
+        if (lower.startsWith("zh")) {
+            if (lower.includes("tw") || lower.includes("hk") || lower.includes("mo") || lower.includes("hant")) {
+                return "zh-TW";
+            }
+            return "zh-CN";
+        }
+        if (lower === "in" || lower.startsWith("in-") || lower === "id" || lower.startsWith("id-")) return "id";
+        if (lower.startsWith("ms")) return "ms";
+        if (lower.startsWith("vi")) return "vi";
+        if (lower.startsWith("th")) return "th";
+        if (lower.startsWith("tr")) return "tr-TR";
+        if (lower.startsWith("it")) return "it-IT";
+        if (lower.startsWith("ja")) return "ja-JP";
+        if (lower.startsWith("ko")) return "ko-KR";
+        if (lower.startsWith("de")) return "de-DE";
+        if (lower.startsWith("fr")) return "fr-FR";
+        if (lower.startsWith("pt")) return "pt-BR";
+        if (lower.startsWith("ru")) return "ru-RU";
+        if (lower.startsWith("ar")) return "ar";
+        if (lower.startsWith("es")) return "es-419";
+        if (lower.startsWith("en")) return "en-US";
+        return null;
+    }
 
     function detectInitialLang() {
-        const paramLang = (urlParams.get("lang") || "").toLowerCase();
-        if (paramLang.startsWith("zh")) return "zh";
-        if (paramLang.startsWith("en")) return "en";
-        const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "zh").toLowerCase();
-        return navLang.startsWith("zh") ? "zh" : "en";
+        const qLang = normalizeBrowserLang(urlParams.get("lang"));
+        if (qLang) return qLang;
+        const list = Array.isArray(navigator.languages) && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || "en-US"];
+        for (const item of list) {
+            const matched = normalizeBrowserLang(item);
+            if (matched) return matched;
+        }
+        return "en-US";
     }
 
-    function updateLanguage(lang) {
-        currentLang = lang;
-        document.querySelectorAll("[data-i18n]").forEach(el => {
-            const key = el.getAttribute("data-i18n");
-            if (i18nData[lang][key]) {
-                el.innerHTML = i18nData[lang][key];
-            }
-        });
-        document.getElementById("langText").textContent = (lang === "zh") ? "EN" : "中";
-        document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
-    }
-
-    updateLanguage(detectInitialLang());
-
-    document.getElementById("langBtn").addEventListener("click", () => {
-        updateLanguage(currentLang === "zh" ? "en" : "zh");
+    const langSelect = document.getElementById("langSelect");
+    LANGS.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.code;
+        opt.textContent = item.label;
+        langSelect.appendChild(opt);
     });
 
-    // 深浅主题切换
-    const themeBtn = document.getElementById("themeBtn");
-    const themeText = document.getElementById("themeText");
+    let currentLang = "en-US";
 
-    function toggleTheme() {
-        const currentTheme = document.documentElement.getAttribute("data-theme");
-        let newTheme = "dark";
-        if (currentTheme === "dark") {
-            newTheme = "light";
-        } else if (currentTheme === "light") {
-            newTheme = "dark";
-        } else {
-            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-            newTheme = prefersDark ? "light" : "dark";
+    function updateLanguage(lang, syncDetailLinks = false) {
+        if (!i18nData[lang]) lang = "en-US";
+        currentLang = lang;
+        langSelect.value = lang;
+
+        const meta = LANGS.find(l => l.code === lang);
+        const rtl = !!(meta && meta.rtl);
+        document.documentElement.lang = lang;
+        document.documentElement.dir = rtl ? "rtl" : "ltr";
+
+        const dict = i18nData[lang];
+        document.title = dict.page_title;
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            const key = el.getAttribute("data-i18n");
+            if (dict[key]) {
+                if (key === "hero_title") el.innerHTML = dict[key];
+                else el.textContent = dict[key];
+            }
+        });
+
+        if (syncDetailLinks || urlParams.get("lang")) {
+            document.querySelectorAll("[data-detail-base]").forEach(a => {
+                a.href = a.getAttribute("data-detail-base") + "?lang=" + encodeURIComponent(lang);
+            });
         }
-        document.documentElement.setAttribute("data-theme", newTheme);
-        themeText.textContent = newTheme === "dark" ? "浅色" : "深色";
     }
 
-    themeBtn.addEventListener("click", toggleTheme);
+    updateLanguage(detectInitialLang(), false);
+
+    langSelect.addEventListener("change", (e) => {
+        updateLanguage(e.target.value, true);
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        let next = "dark";
+        if (cur === "dark") next = "light";
+        else if (cur === "light") next = "dark";
+        else next = prefersDark ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+    });
 </script>
 </body>
 </html>
