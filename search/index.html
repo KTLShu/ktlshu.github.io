@@ -369,29 +369,154 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, 0.88);
+      background: rgba(2, 6, 23, 0.92);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: contain;
     }
 
     .lightbox.open { display: flex; }
 
-    .lightbox-inner {
-      width: min(420px, 92vw);
-      max-height: 90vh;
+    .lightbox-topbar {
+      width: min(460px, 94vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #F8FAFC;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .lightbox-counter {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      width: min(510px, 96vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-viewport {
+      width: min(410px, 84vw, calc(76vh * 9 / 16));
+      aspect-ratio: 9 / 16;
       border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      background: #0B1120;
+      touch-action: none;
+      direction: ltr;
+      cursor: grab;
     }
 
-    .lightbox-inner svg {
+    .lightbox-viewport.dragging { cursor: grabbing; }
+
+    .lightbox-track {
+      display: flex;
       width: 100%;
-      height: auto;
-      max-height: 88vh;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .lightbox-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lightbox-slide svg {
+      width: 100%;
+      height: 100%;
       display: block;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      font-size: 1.45rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .lightbox-nav:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .lightbox-nav:disabled {
+      opacity: 0.26;
+      cursor: default;
+    }
+
+    .lightbox-prev { left: 0; }
+    .lightbox-next { right: 0; }
+
+    .lightbox-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      direction: ltr;
+    }
+
+    .lightbox-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.34);
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .lightbox-dot.active {
+      width: 22px;
+      background: var(--primary);
     }
 
     @media (max-width: 680px) {
@@ -406,6 +531,14 @@
       .apk-links { justify-content: center; }
       .shot-item { flex: 0 0 185px; }
       .hero-title { font-size: 1.42rem; }
+      .lightbox-nav {
+        width: 34px;
+        height: 34px;
+        font-size: 1.2rem;
+        background: rgba(15, 23, 42, 0.56);
+      }
+      .lightbox-prev { left: 2px; }
+      .lightbox-next { right: 2px; }
     }
   </style>
 </head>
@@ -479,8 +612,19 @@
     <div>© 2026 OneLeaf Studio. All rights reserved.</div>
   </footer>
 
-  <div class="lightbox" id="lightbox">
-    <div class="lightbox-inner" id="lightboxInner"></div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-topbar">
+      <span class="lightbox-counter" id="lightboxCounter">1 / 6</span>
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <button class="lightbox-nav lightbox-prev" id="lbPrev" type="button" aria-label="Previous">‹</button>
+      <div class="lightbox-viewport" id="lightboxViewport">
+        <div class="lightbox-track" id="lightboxTrack"></div>
+      </div>
+      <button class="lightbox-nav lightbox-next" id="lbNext" type="button" aria-label="Next">›</button>
+    </div>
+    <div class="lightbox-dots" id="lightboxDots"></div>
   </div>
 
   <script>
@@ -2216,20 +2360,201 @@
         const card = document.createElement("div");
         card.className = "shot-item";
         card.innerHTML = buildScreenshotSVG(i, langCode, false);
-        card.addEventListener("click", () => {
-          document.getElementById("lightboxInner").innerHTML = buildScreenshotSVG(i, currentLang, false);
-          document.getElementById("lightbox").classList.add("open");
-        });
+        card.addEventListener("click", () => openLightbox(i));
         rail.appendChild(card);
       }
+      if (lightboxOpen) {
+        renderLightboxSlides(langCode);
+        updateLightboxPosition(false, 0);
+      } else {
+        renderedLightboxLang = "";
+      }
     }
+
+    const TOTAL_SLIDES = 6;
+    const lightboxEl = document.getElementById("lightbox");
+    const lightboxStage = document.getElementById("lightboxStage");
+    const lightboxViewport = document.getElementById("lightboxViewport");
+    const lightboxTrack = document.getElementById("lightboxTrack");
+    const lightboxCounter = document.getElementById("lightboxCounter");
+    const lightboxDots = document.getElementById("lightboxDots");
+    const lbPrevBtn = document.getElementById("lbPrev");
+    const lbNextBtn = document.getElementById("lbNext");
+    const lbCloseBtn = document.getElementById("lightboxClose");
+
+    let lightboxOpen = false;
+    let currentSlideIdx = 0;
+    let hasLightboxHistory = false;
+    let ignorePopCount = 0;
+    let renderedLightboxLang = "";
+
+    function scopeLightboxSvgIds(svgHtml, idx) {
+      const suffix = "_lb_" + idx;
+      return svgHtml
+        .replace(/\bid="([^"]+)"/g, (_, id) => `id="${id}${suffix}"`)
+        .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${id}${suffix})`);
+    }
+
+    function renderLightboxSlides(langCode) {
+      if (renderedLightboxLang === langCode && lightboxTrack.children.length === TOTAL_SLIDES) return;
+      renderedLightboxLang = langCode;
+      lightboxTrack.innerHTML = "";
+      lightboxDots.innerHTML = "";
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const slide = document.createElement("div");
+        slide.className = "lightbox-slide";
+        slide.innerHTML = scopeLightboxSvgIds(buildScreenshotSVG(i, langCode, false), i);
+        lightboxTrack.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "lightbox-dot";
+        dot.setAttribute("aria-label", String(i + 1));
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToSlide(i);
+        });
+        lightboxDots.appendChild(dot);
+      }
+    }
+
+    function updateLightboxPosition(animate = true, dragOffsetPx = 0) {
+      lightboxTrack.style.transition = animate ? "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+      lightboxTrack.style.transform = `translateX(calc(${-currentSlideIdx * 100}% + ${dragOffsetPx}px))`;
+      lightboxCounter.textContent = `${currentSlideIdx + 1} / ${TOTAL_SLIDES}`;
+      lbPrevBtn.disabled = currentSlideIdx <= 0;
+      lbNextBtn.disabled = currentSlideIdx >= TOTAL_SLIDES - 1;
+      Array.from(lightboxDots.children).forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentSlideIdx);
+      });
+    }
+
+    function goToSlide(idx) {
+      currentSlideIdx = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+      updateLightboxPosition(true, 0);
+    }
+
+    function openLightbox(idx) {
+      renderLightboxSlides(currentLang);
+      currentSlideIdx = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+      lightboxOpen = true;
+      document.body.style.overflow = "hidden";
+      lightboxEl.classList.add("open");
+      updateLightboxPosition(false, 0);
+      if (!hasLightboxHistory) {
+        try {
+          history.pushState({ lightbox: true }, "");
+          hasLightboxHistory = true;
+        } catch (_) {}
+      }
+    }
+
+    function closeLightbox(fromPopState = false) {
+      if (!lightboxOpen) return;
+      lightboxOpen = false;
+      lightboxEl.classList.remove("open");
+      document.body.style.overflow = "";
+      if (fromPopState) {
+        hasLightboxHistory = false;
+      } else if (hasLightboxHistory) {
+        hasLightboxHistory = false;
+        ignorePopCount++;
+        history.back();
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (ignorePopCount > 0) {
+        ignorePopCount--;
+        return;
+      }
+      if (lightboxOpen) {
+        closeLightbox(true);
+      }
+    });
 
     langSelect.addEventListener("change", (e) => {
       applyLanguage(e.target.value);
     });
 
-    document.getElementById("lightbox").addEventListener("click", () => {
-      document.getElementById("lightbox").classList.remove("open");
+    lbPrevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(currentSlideIdx - 1);
+    });
+
+    lbNextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(currentSlideIdx + 1);
+    });
+
+    lbCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeLightbox(false);
+    });
+
+    lightboxEl.addEventListener("click", (e) => {
+      if (e.target === lightboxEl || e.target === lightboxStage) {
+        closeLightbox(false);
+      }
+    });
+
+    let dragActive = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragDeltaX = 0;
+    let dragAxisLocked = null;
+
+    lightboxViewport.addEventListener("pointerdown", (e) => {
+      if (!lightboxOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+      dragActive = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragDeltaX = 0;
+      dragAxisLocked = null;
+      lightboxViewport.classList.add("dragging");
+      try { lightboxViewport.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    lightboxViewport.addEventListener("pointermove", (e) => {
+      if (!dragActive) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (dragAxisLocked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        dragAxisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+      }
+      if (dragAxisLocked !== "x") return;
+      dragDeltaX = dx;
+      const atLeftEdge = currentSlideIdx === 0 && dx > 0;
+      const atRightEdge = currentSlideIdx === TOTAL_SLIDES - 1 && dx < 0;
+      const visualOffset = (atLeftEdge || atRightEdge) ? dx * 0.28 : dx;
+      updateLightboxPosition(false, visualOffset);
+    });
+
+    function finishDrag() {
+      if (!dragActive) return;
+      dragActive = false;
+      lightboxViewport.classList.remove("dragging");
+      const w = lightboxViewport.clientWidth || 320;
+      const threshold = Math.min(60, w * 0.16);
+      if (dragAxisLocked === "x" && dragDeltaX < -threshold && currentSlideIdx < TOTAL_SLIDES - 1) {
+        goToSlide(currentSlideIdx + 1);
+      } else if (dragAxisLocked === "x" && dragDeltaX > threshold && currentSlideIdx > 0) {
+        goToSlide(currentSlideIdx - 1);
+      } else {
+        updateLightboxPosition(true, 0);
+      }
+      dragDeltaX = 0;
+      dragAxisLocked = null;
+    }
+
+    lightboxViewport.addEventListener("pointerup", finishDrag);
+    lightboxViewport.addEventListener("pointercancel", finishDrag);
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxOpen) return;
+      if (e.key === "Escape") closeLightbox(false);
+      else if (e.key === "ArrowLeft") goToSlide(currentSlideIdx - 1);
+      else if (e.key === "ArrowRight") goToSlide(currentSlideIdx + 1);
     });
 
     document.getElementById("themeBtn").addEventListener("click", () => {
