@@ -377,7 +377,10 @@
     /* Lightbox modal */
     .lightbox {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 100;
       background: rgba(2, 6, 23, 0.92);
       backdrop-filter: blur(8px);
@@ -395,7 +398,8 @@
     .lightbox.open { display: flex; }
 
     .lightbox-topbar {
-      width: min(460px, 94vw);
+      width: 94vw;
+      max-width: 460px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -433,15 +437,18 @@
 
     .lightbox-stage {
       position: relative;
-      width: min(510px, 96vw);
+      width: 96vw;
+      max-width: 510px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .lightbox-viewport {
-      width: min(410px, 84vw, calc(76vh * 9 / 16));
-      aspect-ratio: 9 / 16;
+      width: 84vw;
+      max-width: 380px;
+      height: 70vh;
+      max-height: 675px;
       border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
@@ -449,6 +456,16 @@
       touch-action: none;
       direction: ltr;
       cursor: grab;
+    }
+
+    @supports (aspect-ratio: 9 / 16) {
+      .lightbox-viewport {
+        width: min(410px, 84vw, calc(76vh * 9 / 16));
+        max-width: none;
+        height: auto;
+        max-height: none;
+        aspect-ratio: 9 / 16;
+      }
     }
 
     .lightbox-viewport.dragging { cursor: grabbing; }
@@ -579,20 +596,20 @@
     <section class="hero-card">
       <img src="../app_icon_batch_rename_512.png" alt="Leaf Batch Rename" class="hero-icon" />
       <div class="hero-meta">
-        <span class="offline-pill" id="uiOfflineBadge"></span>
-        <h1 class="hero-title" id="appTitle"></h1>
-        <p class="hero-short" id="appShort"></p>
+        <span class="offline-pill" id="uiOfflineBadge">Live Preview · One-Tap Undo</span>
+        <h1 class="hero-title" id="appTitle">Leaf Batch Rename</h1>
+        <p class="hero-short" id="appShort">Batch rename files &amp; folders with RegEx, variables, presets, preview, and undo.</p>
         <div class="actions-row">
-          <a href="https://play.google.com/store/apps/details?id=com.oneleaf.batchrename.play" target="_blank" class="btn-primary" id="uiPlayBtn"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.oneleaf.batchrename.play" target="_blank" class="btn-primary" id="uiPlayBtn">▶ Get on Google Play</a>
         </div>
         <!-- 国内版后续正式发布后，可将下方链接替换为国内版独立 APK 下载地址 -->
         <details class="apk-fold">
-          <summary class="btn-secondary" id="uiApkFold"></summary>
+          <summary class="btn-secondary" id="uiApkFold">📦 Direct Download (GitHub / Mirrors)</summary>
           <div class="apk-links">
-            <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiDirectDl"></a>
-            <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror1"></a>
-            <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror2"></a>
-            <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror3"></a>
+            <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiDirectDl">Direct Download (GitHub)</a>
+            <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror1">Mirror 1</a>
+            <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror2">Mirror 2</a>
+            <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-BatchRename-Play.apk" target="_blank" class="btn-secondary" id="uiMirror3">Mirror 3</a>
           </div>
         </details>
       </div>
@@ -600,32 +617,68 @@
 
     <section class="card-section">
       <div class="section-head">
-        <h2 class="section-title" id="uiScreenshotsTitle"></h2>
-        <span class="section-hint" id="uiTapToZoom"></span>
+        <h2 class="section-title" id="uiScreenshotsTitle">Feature Previews</h2>
+        <span class="section-hint" id="uiTapToZoom">Tap any preview to enlarge</span>
       </div>
       <div class="shots-rail" id="shotsRail"></div>
     </section>
 
     <section class="card-section">
       <div class="section-head">
-        <h2 class="section-title" id="uiBannerTitle"></h2>
+        <h2 class="section-title" id="uiBannerTitle">Feature Overview</h2>
       </div>
       <div class="fg-frame" id="fgFrame"></div>
     </section>
 
     <section class="card-section">
       <div class="section-head">
-        <h2 class="section-title" id="uiAboutTitle"></h2>
+        <h2 class="section-title" id="uiAboutTitle">About this app</h2>
       </div>
-      <div class="desc-body" id="appFullDesc"></div>
+      <div class="desc-body" id="appFullDesc">Leaf Batch Rename is a fast, local-first utility for batch renaming files and folders on Android.
+
+Whether you are organizing camera photos, TV episodes, music tracks, or work documents, Leaf Batch Rename lets you configure flexible rules, inspect every change before applying, and revert mistakes with one tap.
+
+━━━━━━━━━━━━━━━━━━━
+FLEXIBLE RENAMING RULES
+━━━━━━━━━━━━━━━━━━━
+• Find &amp; Replace / RegEx: Replace plain text with case-sensitive or whole-word matching, or use Regular Expressions with capture group back-references ($1, $2).
+• Prefix, Suffix, Trim &amp; Positional Insert: Add text to the start or end, trim characters from the beginning or end, or insert text at any character index (counting from start or end).
+• Dynamic Variables: Insert file metadata inline with &quot;+ Vars&quot; toggles, including modified date, modified time, parent folder name, original name, extension, file size, sequence index, and random codes.
+• Incremental Numbering: Generate sequential numbers with custom start values, steps, and zero-padding (such as 001, 002), placed as prefix, suffix, or full base name.
+• Change Case: Convert names to UPPERCASE, lowercase, Title Case, or Sentence case.
+• Extension Normalization: Standardize extensions to lowercase or uppercase (such as .JPG to .jpg) or replace extensions without touching base names (folders are skipped automatically).
+• Multi-Rule Pipeline: Chain replacement, affixes, numbering, case conversion, and extension normalization in a single pass.
+• Rule Presets: Start faster with built-in templates (Remove Spaces, Strip [Tags], Date Prefix, Parent Prefix, Normalize, Sequence Archive) or save and manage your own presets.
+
+━━━━━━━━━━━━━━━━━━━
+SAFE PREVIEW &amp; EXECUTION
+━━━━━━━━━━━━━━━━━━━
+• Real-Time Before/After Preview: See every filename change instantly with diff highlights. Expand full filenames globally or tap any row to inspect and long-press to copy names.
+• Conflict Detection &amp; Auto-Resolve: Duplicate names, empty names, and illegal characters are flagged automatically, with one-tap auto suffix (_1) resolution.
+• Deadlock-Free Swaps: Safely executes chained or swapped renames (such as A to B and B to A) using two-phase staging, and processes deeper subfolders safely.
+• Undo History: Saves local snapshots of recent rename batches so you can roll back changes anytime.
+
+━━━━━━━━━━━━━━━━━━━
+CONVENIENT WORKSPACE
+━━━━━━━━━━━━━━━━━━━
+• Multiple Input Sources: Add all files in a folder, import direct subfolders, pick individual files, filter via fast local search, or receive files from other apps via Android Share.
+• Cross-Folder Collection: When items come from multiple folders, move or copy them into one unified folder with automatic _1 conflict handling and progress tracking before renaming.
+• Custom Ordering: Sort the workspace by name, modified time, or size, or drag items into your preferred order before numbering.
+
+━━━━━━━━━━━━━━━━━━━
+LOCAL &amp; PRIVATE
+━━━━━━━━━━━━━━━━━━━
+• Offline Execution: All rule evaluation, file renaming, and undo snapshots stay strictly on your device. No files or personal filenames are uploaded to any server.
+• Permission Transparency: Leaf Batch Rename requests All Files Access (MANAGE_EXTERNAL_STORAGE) solely to read, organize, and rename local files and folders you select across device storage.
+• Adaptive Interface: Supports Edge-to-Edge layout and Light / Dark themes.</div>
     </section>
   </main>
 
   <footer>
     <div class="footer-links">
-      <a href="https://ktlshu.github.io/privacy-policy/rename" target="_blank" id="uiPrivacy"></a>
-      <a href="../terms_of_service_rename.html" target="_blank" id="uiTerms"></a>
-      <a href="../index.html" id="uiFooterHome">OneLeaf Studio</a>
+      <a href="https://ktlshu.github.io/privacy-policy/rename" target="_blank" id="uiPrivacy">Privacy Policy</a>
+      <a href="../terms_of_service_rename.html" target="_blank" id="uiTerms">Terms of Service</a>
+      <a href="../index.html" id="uiFooterHome">All OneLeaf Apps</a>
       <a href="mailto:KTLShu@163.com">KTLShu@163.com</a>
     </div>
     <div>© 2026 OneLeaf Studio. All rights reserved.</div>
@@ -3307,15 +3360,31 @@
       if (lower.startsWith("ru")) return "ru-RU";
       if (lower.startsWith("ar")) return "ar";
       if (lower.startsWith("es")) {
-        return LANGS.find(l => l.code.startsWith("es"))?.code || "en-US";
+        const esItem = LANGS.find(l => l.code.startsWith("es"));
+        return esItem ? esItem.code : "en-US";
       }
       if (lower.startsWith("en")) return "en-US";
       return null;
     }
 
+    function getQueryParam(name) {
+      const search = window.location.search || "";
+      if (!search || search.length < 2) return null;
+      const pairs = search.slice(1).split("&");
+      for (let i = 0; i < pairs.length; i++) {
+        const part = pairs[i];
+        if (!part) continue;
+        const eq = part.indexOf("=");
+        const k = decodeURIComponent((eq === -1 ? part : part.slice(0, eq)).replace(/\+/g, " "));
+        if (k === name) {
+          return eq === -1 ? "" : decodeURIComponent(part.slice(eq + 1).replace(/\+/g, " "));
+        }
+      }
+      return null;
+    }
+
     function detectInitialLang() {
-      const params = new URLSearchParams(window.location.search);
-      const qLang = normalizeBrowserLang(params.get("lang"));
+      const qLang = normalizeBrowserLang(getQueryParam("lang"));
       if (qLang) return qLang;
       const list = Array.isArray(navigator.languages) && navigator.languages.length
         ? navigator.languages
@@ -3436,7 +3505,9 @@
 
     function updateLightboxPosition(animate = true, dragOffsetPx = 0) {
       lightboxTrack.style.transition = animate ? "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-      lightboxTrack.style.transform = `translateX(calc(${-currentSlideIdx * 100}% + ${dragOffsetPx}px))`;
+      lightboxTrack.style.transform = dragOffsetPx === 0
+        ? `translateX(${-currentSlideIdx * 100}%)`
+        : `translateX(calc(${-currentSlideIdx * 100}% + ${dragOffsetPx}px))`;
       lightboxCounter.textContent = `${currentSlideIdx + 1} / ${TOTAL_SLIDES}`;
       lbPrevBtn.disabled = currentSlideIdx <= 0;
       lbNextBtn.disabled = currentSlideIdx >= TOTAL_SLIDES - 1;
@@ -3520,31 +3591,30 @@
     let dragDeltaX = 0;
     let dragAxisLocked = null;
 
-    lightboxViewport.addEventListener("pointerdown", (e) => {
-      if (!lightboxOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+    function startDrag(x, y) {
       dragActive = true;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
+      dragStartX = x;
+      dragStartY = y;
       dragDeltaX = 0;
       dragAxisLocked = null;
       lightboxViewport.classList.add("dragging");
-      try { lightboxViewport.setPointerCapture(e.pointerId); } catch (_) {}
-    });
+    }
 
-    lightboxViewport.addEventListener("pointermove", (e) => {
-      if (!dragActive) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
+    function moveDrag(x, y) {
+      if (!dragActive) return false;
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
       if (dragAxisLocked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
         dragAxisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
       }
-      if (dragAxisLocked !== "x") return;
+      if (dragAxisLocked !== "x") return false;
       dragDeltaX = dx;
       const atLeftEdge = currentSlideIdx === 0 && dx > 0;
       const atRightEdge = currentSlideIdx === TOTAL_SLIDES - 1 && dx < 0;
       const visualOffset = (atLeftEdge || atRightEdge) ? dx * 0.28 : dx;
       updateLightboxPosition(false, visualOffset);
-    });
+      return true;
+    }
 
     function finishDrag() {
       if (!dragActive) return;
@@ -3563,8 +3633,33 @@
       dragAxisLocked = null;
     }
 
-    lightboxViewport.addEventListener("pointerup", finishDrag);
-    lightboxViewport.addEventListener("pointercancel", finishDrag);
+    if (window.PointerEvent) {
+      lightboxViewport.addEventListener("pointerdown", (e) => {
+        if (!lightboxOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+        startDrag(e.clientX, e.clientY);
+        try {
+          if (lightboxViewport.setPointerCapture) lightboxViewport.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+      lightboxViewport.addEventListener("pointermove", (e) => {
+        moveDrag(e.clientX, e.clientY);
+      });
+      lightboxViewport.addEventListener("pointerup", finishDrag);
+      lightboxViewport.addEventListener("pointercancel", finishDrag);
+    } else {
+      lightboxViewport.addEventListener("touchstart", (e) => {
+        if (!lightboxOpen || !e.touches || !e.touches.length) return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      });
+      lightboxViewport.addEventListener("touchmove", (e) => {
+        if (!dragActive || !e.touches || !e.touches.length) return;
+        if (moveDrag(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) {
+          e.preventDefault();
+        }
+      });
+      lightboxViewport.addEventListener("touchend", finishDrag);
+      lightboxViewport.addEventListener("touchcancel", finishDrag);
+    }
 
     document.addEventListener("keydown", (e) => {
       if (!lightboxOpen) return;
@@ -3575,7 +3670,7 @@
 
     document.getElementById("themeBtn").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const prefersDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
       let next = "dark";
       if (cur === "dark") next = "light";
       else if (cur === "light") next = "dark";

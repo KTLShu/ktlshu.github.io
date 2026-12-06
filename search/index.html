@@ -377,7 +377,10 @@
     /* Lightbox modal */
     .lightbox {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 100;
       background: rgba(2, 6, 23, 0.92);
       backdrop-filter: blur(8px);
@@ -395,7 +398,8 @@
     .lightbox.open { display: flex; }
 
     .lightbox-topbar {
-      width: min(460px, 94vw);
+      width: 94vw;
+      max-width: 460px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -433,15 +437,18 @@
 
     .lightbox-stage {
       position: relative;
-      width: min(510px, 96vw);
+      width: 96vw;
+      max-width: 510px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .lightbox-viewport {
-      width: min(410px, 84vw, calc(76vh * 9 / 16));
-      aspect-ratio: 9 / 16;
+      width: 84vw;
+      max-width: 380px;
+      height: 70vh;
+      max-height: 675px;
       border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
@@ -449,6 +456,16 @@
       touch-action: none;
       direction: ltr;
       cursor: grab;
+    }
+
+    @supports (aspect-ratio: 9 / 16) {
+      .lightbox-viewport {
+        width: min(410px, 84vw, calc(76vh * 9 / 16));
+        max-width: none;
+        height: auto;
+        max-height: none;
+        aspect-ratio: 9 / 16;
+      }
     }
 
     .lightbox-viewport.dragging { cursor: grabbing; }
@@ -579,20 +596,20 @@
     <section class="hero-card">
       <img src="../app_icon_search_512.png" alt="BX File Search" class="hero-icon" />
       <div class="hero-meta">
-        <span class="offline-pill" id="uiOfflineBadge"></span>
-        <h1 class="hero-title" id="appTitle"></h1>
-        <p class="hero-short" id="appShort"></p>
+        <span class="offline-pill" id="uiOfflineBadge">On-Device File Search · No Sign-In</span>
+        <h1 class="hero-title" id="appTitle">File Search: BX Fast Finder</h1>
+        <p class="hero-short" id="appShort">Instant offline file search &amp; manager. Find docs, videos, APKs &amp; hidden folders.</p>
         <div class="actions-row">
-          <a href="https://play.google.com/store/apps/details?id=com.oneleaf.filesearch.play" target="_blank" class="btn-primary" id="uiPlayBtn"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.oneleaf.filesearch.play" target="_blank" class="btn-primary" id="uiPlayBtn">▶ Get on Google Play</a>
         </div>
         <!-- 国内版后续正式发布后，可将下方链接替换为国内版独立 APK 下载地址 -->
         <details class="apk-fold">
-          <summary class="btn-secondary" id="uiApkFold"></summary>
+          <summary class="btn-secondary" id="uiApkFold">📦 Direct Download (GitHub / Mirrors)</summary>
           <div class="apk-links">
-            <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiDirectDl"></a>
-            <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror1"></a>
-            <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror2"></a>
-            <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror3"></a>
+            <a href="https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiDirectDl">Direct Download (GitHub)</a>
+            <a href="https://gh-proxy.com/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror1">Mirror 1</a>
+            <a href="https://ghproxy.net/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror2">Mirror 2</a>
+            <a href="https://wget.la/https://github.com/KTLShu/apps/releases/download/latest/OneLeaf-FileSearch-Play.apk" target="_blank" class="btn-secondary" id="uiMirror3">Mirror 3</a>
           </div>
         </details>
       </div>
@@ -600,32 +617,70 @@
 
     <section class="card-section">
       <div class="section-head">
-        <h2 class="section-title" id="uiScreenshotsTitle"></h2>
-        <span class="section-hint" id="uiTapToZoom"></span>
+        <h2 class="section-title" id="uiScreenshotsTitle">Feature Previews</h2>
+        <span class="section-hint" id="uiTapToZoom">Tap any preview to enlarge</span>
       </div>
       <div class="shots-rail" id="shotsRail"></div>
     </section>
 
     <section class="card-section">
       <div class="section-head">
-        <h2 class="section-title" id="uiBannerTitle"></h2>
+        <h2 class="section-title" id="uiBannerTitle">Feature Overview</h2>
       </div>
       <div class="fg-frame" id="fgFrame"></div>
     </section>
 
     <section class="card-section">
       <div class="section-head">
-        <h2 class="section-title" id="uiAboutTitle"></h2>
+        <h2 class="section-title" id="uiAboutTitle">About this app</h2>
       </div>
-      <div class="desc-body" id="appFullDesc"></div>
+      <div class="desc-body" id="appFullDesc">Find any file on your Android phone in milliseconds—no waiting, no endless loading spinners.
+
+BX File Search is a lightweight, offline local file search engine and file manager built for speed. Whether you need a downloaded PDF, a video saved from messaging apps, a buried ZIP archive, or a hidden folder, BX indexes your internal storage locally so results appear instantly as you type.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+KEY FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚡ Instant Search as You Type
+• Search across tens of thousands of local files and folders in milliseconds
+• Match by filename, extension (.pdf, .mp4, .apk, .zip), partial keywords, or smart relevance
+• Persistent local index with automatic incremental updates—stays fast without draining battery
+
+📂 Recent Files &amp; Smart Category Filters
+• One-tap category chips: Recent, Documents, Images, Videos, Audio, Archives, and APKs
+• Quickly locate newly downloaded, saved, or received files without digging through nested folders
+• Flexible sorting by relevance, modified date, file size, or filename
+
+📁 Deep Storage &amp; /Android/data Access
+• Full-featured local file explorer with multi-view modes (list, detailed list, and grid)
+• Browse deep system and app folders, including /Android/data via standard Android SAF authorization or optional Shizuku / Root support
+• Custom excluded folders and smart hidden-folder filters keep your results clean
+
+🎬 Built-in Viewers &amp; Full File Management
+• Preview images with smooth double-tap zoom, watch videos with gesture speed controls, read PDF / Word / Excel / PPT files, and view or edit plain text files—all inside the app
+• Complete file actions: multi-select, copy, move, rename, delete, share, pin favorites, locate parent folder, and compress or extract ZIP, RAR, and 7Z archives
+
+🌓 Clean Design &amp; Dark Mode
+• Modern Material interface with high-speed fast scroller and smooth animations
+• Adaptive Light and Dark themes designed for everyday comfort
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+ON-DEVICE &amp; PRIVATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+• All file indexing and searching happen strictly on your device
+• No cloud uploads and no account required
+• Permission transparency: BX File Search requests &quot;All Files Access&quot; (MANAGE_EXTERNAL_STORAGE) solely to build the local file index and enable instant search and file management across your storage.
+
+Stop scrolling through endless folders. Download BX File Search and find every file on your phone in an instant.</div>
     </section>
   </main>
 
   <footer>
     <div class="footer-links">
-      <a href="https://ktlshu.github.io/privacy-policy/search/" target="_blank" id="uiPrivacy"></a>
-      <a href="../terms_of_service.html" target="_blank" id="uiTerms"></a>
-      <a href="../index.html" id="uiFooterHome">OneLeaf Studio</a>
+      <a href="https://ktlshu.github.io/privacy-policy/search/" target="_blank" id="uiPrivacy">Privacy Policy</a>
+      <a href="../terms_of_service.html" target="_blank" id="uiTerms">Terms of Service</a>
+      <a href="../index.html" id="uiFooterHome">All OneLeaf Apps</a>
       <a href="mailto:KTLShu@163.com">KTLShu@163.com</a>
     </div>
     <div>© 2026 OneLeaf Studio. All rights reserved.</div>
@@ -2310,15 +2365,31 @@
       if (lower.startsWith("ru")) return "ru-RU";
       if (lower.startsWith("ar")) return "ar";
       if (lower.startsWith("es")) {
-        return LANGS.find(l => l.code.startsWith("es"))?.code || "en-US";
+        const esItem = LANGS.find(l => l.code.startsWith("es"));
+        return esItem ? esItem.code : "en-US";
       }
       if (lower.startsWith("en")) return "en-US";
       return null;
     }
 
+    function getQueryParam(name) {
+      const search = window.location.search || "";
+      if (!search || search.length < 2) return null;
+      const pairs = search.slice(1).split("&");
+      for (let i = 0; i < pairs.length; i++) {
+        const part = pairs[i];
+        if (!part) continue;
+        const eq = part.indexOf("=");
+        const k = decodeURIComponent((eq === -1 ? part : part.slice(0, eq)).replace(/\+/g, " "));
+        if (k === name) {
+          return eq === -1 ? "" : decodeURIComponent(part.slice(eq + 1).replace(/\+/g, " "));
+        }
+      }
+      return null;
+    }
+
     function detectInitialLang() {
-      const params = new URLSearchParams(window.location.search);
-      const qLang = normalizeBrowserLang(params.get("lang"));
+      const qLang = normalizeBrowserLang(getQueryParam("lang"));
       if (qLang) return qLang;
       const list = Array.isArray(navigator.languages) && navigator.languages.length
         ? navigator.languages
@@ -2439,7 +2510,9 @@
 
     function updateLightboxPosition(animate = true, dragOffsetPx = 0) {
       lightboxTrack.style.transition = animate ? "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-      lightboxTrack.style.transform = `translateX(calc(${-currentSlideIdx * 100}% + ${dragOffsetPx}px))`;
+      lightboxTrack.style.transform = dragOffsetPx === 0
+        ? `translateX(${-currentSlideIdx * 100}%)`
+        : `translateX(calc(${-currentSlideIdx * 100}% + ${dragOffsetPx}px))`;
       lightboxCounter.textContent = `${currentSlideIdx + 1} / ${TOTAL_SLIDES}`;
       lbPrevBtn.disabled = currentSlideIdx <= 0;
       lbNextBtn.disabled = currentSlideIdx >= TOTAL_SLIDES - 1;
@@ -2523,31 +2596,30 @@
     let dragDeltaX = 0;
     let dragAxisLocked = null;
 
-    lightboxViewport.addEventListener("pointerdown", (e) => {
-      if (!lightboxOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+    function startDrag(x, y) {
       dragActive = true;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
+      dragStartX = x;
+      dragStartY = y;
       dragDeltaX = 0;
       dragAxisLocked = null;
       lightboxViewport.classList.add("dragging");
-      try { lightboxViewport.setPointerCapture(e.pointerId); } catch (_) {}
-    });
+    }
 
-    lightboxViewport.addEventListener("pointermove", (e) => {
-      if (!dragActive) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
+    function moveDrag(x, y) {
+      if (!dragActive) return false;
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
       if (dragAxisLocked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
         dragAxisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
       }
-      if (dragAxisLocked !== "x") return;
+      if (dragAxisLocked !== "x") return false;
       dragDeltaX = dx;
       const atLeftEdge = currentSlideIdx === 0 && dx > 0;
       const atRightEdge = currentSlideIdx === TOTAL_SLIDES - 1 && dx < 0;
       const visualOffset = (atLeftEdge || atRightEdge) ? dx * 0.28 : dx;
       updateLightboxPosition(false, visualOffset);
-    });
+      return true;
+    }
 
     function finishDrag() {
       if (!dragActive) return;
@@ -2566,8 +2638,33 @@
       dragAxisLocked = null;
     }
 
-    lightboxViewport.addEventListener("pointerup", finishDrag);
-    lightboxViewport.addEventListener("pointercancel", finishDrag);
+    if (window.PointerEvent) {
+      lightboxViewport.addEventListener("pointerdown", (e) => {
+        if (!lightboxOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+        startDrag(e.clientX, e.clientY);
+        try {
+          if (lightboxViewport.setPointerCapture) lightboxViewport.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+      lightboxViewport.addEventListener("pointermove", (e) => {
+        moveDrag(e.clientX, e.clientY);
+      });
+      lightboxViewport.addEventListener("pointerup", finishDrag);
+      lightboxViewport.addEventListener("pointercancel", finishDrag);
+    } else {
+      lightboxViewport.addEventListener("touchstart", (e) => {
+        if (!lightboxOpen || !e.touches || !e.touches.length) return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      });
+      lightboxViewport.addEventListener("touchmove", (e) => {
+        if (!dragActive || !e.touches || !e.touches.length) return;
+        if (moveDrag(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) {
+          e.preventDefault();
+        }
+      });
+      lightboxViewport.addEventListener("touchend", finishDrag);
+      lightboxViewport.addEventListener("touchcancel", finishDrag);
+    }
 
     document.addEventListener("keydown", (e) => {
       if (!lightboxOpen) return;
@@ -2578,7 +2675,7 @@
 
     document.getElementById("themeBtn").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const prefersDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
       let next = "dark";
       if (cur === "dark") next = "light";
       else if (cur === "light") next = "dark";
